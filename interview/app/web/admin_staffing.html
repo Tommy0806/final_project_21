@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인력 요청 검토 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>.lv{display:flex;gap:8px;align-items:center;margin:4px 0}.lv select,.lv input,.f{padding:6px 8px;border:1px solid var(--line);border-radius:6px}.total.bad{color:var(--bad);font-weight:800}.warn{color:var(--warn);font-weight:700}.err{color:var(--bad);font-weight:700}
+ul.req{margin:4px 0 0 18px}.ro{background:#f3f4f6;border-radius:8px;padding:8px 10px;margin:6px 0}
+.sk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}.sk select,.sk input{padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.schips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.schip{display:inline-flex;align-items:center;gap:4px;background:#eff6ff;border:1px solid #93c5fd;border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.schip button{border:0;background:transparent;cursor:pointer;font-size:14px;line-height:1;color:#1e3a8a;padding:0 4px}.nodict{color:#9ca3af;margin-top:4px;font-size:13px}.noscore{color:var(--mut);font-size:12px;margin-left:6px}</style></head>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:4px"><a href="/admin/staffing">← 인력 요청 목록</a></div>
+  <h1 class="pt" id="hd">인력 요청 검토</h1>
+  <div id="info" class="muted"></div><div id="cards"></div>
+  <div class="card"><h3>공통 설정</h3>
+    <div class="row"><label>접수 마감(기본: 확정일 + 14일) <input class="f" type="datetime-local" id="until"></label><span class="muted">나머지 여섯 날짜는 접수 마감에서 자동으로 계산됩니다.</span></div>
+    <div class="row" style="margin-top:8px"><span>코딩 언어 <span id="langs"></span></span><label>코딩 시간(분) <input class="f" id="mins" type="number" style="width:90px"></label>
+      <label><input type="checkbox" id="pub"> 제품 공개(체크 전에는 공고에 '신규 프로젝트'로 나갑니다)</label></div></div>
+  <div id="diff" class="muted" style="margin:6px 0 10px"></div>
+  <div class="row"><button class="btn pri big" id="ok">확정</button><span id="count" class="muted"></span><span class="sp"></span><button class="btn danger" id="rej">거부</button></div>
+  <div id="msg" class="err" style="margin-top:8px"></div>
+</div>
+<datalist id="skilllist"></datalist>
+<script src="/static/admin.js"></script>
+<script>
+const RID = pathId(); let V = null, F = null; const LEVELS = ["신입", "주니어", "시니어"];
+const NOSCORE = "우대 기술은 점수에 반영되지 않습니다";                                       // UI-228
+const NODICT_NOTE = "사전에 없는 표현은 공고에 들어가지 않습니다";                                // UI-227
+async function findSkill(text) {                                                              // 사전의 표준 이름·별칭으로만 찾는다(UI-226, 맞추기는 서버 app/skills/link.py 한 곳). 없으면 칩을 만들지 않는다
+  if (!String(text || "").trim()) return null;
+  const r = await admApi(`/api/admin/skills/lookup?q=${encodeURIComponent(text)}`);
+  return r.ok && r.data.skill ? r.data.skill : null;
+}
+function langChoices() {                                                                      // 필수 언어 선택지: is_coding_lang 하나씩 + 둘 다(APP-36e)
+  const L = V.skills.coding_langs || [], out = L.map((x) => [x]);
+  if (L.length > 1) out.push(L.slice());
+  return out;
+}
+function skillBox(r, i) {
+  const ro = V.status !== "pending", cur = (r.required_langs || []).join("|");
+  const opts = [`<option value="" ${cur ? "" : "selected"}>고르세요</option>`].concat(langChoices().map((c) => `<option value="${esc(c.join("|"))}" ${c.join("|") === cur ? "selected" : ""}>${esc(c.join(" · "))}${c.length > 1 ? " (둘 다)" : ""}</option>`)).join("");
+  const chips = (r.preferred_skills || []).map((n, k) => `<span class="schip">${esc(n)}${ro ? "" : ` <button type="button" data-x="${i}" data-k="${k}" title="빼기">×</button>`}</span>`).join("") || '<span class="muted">없음</span>';
+  const nd = (r.preferred_unmatched || []).length ? `<div class="nodict">사전에 없음: ${r.preferred_unmatched.map(esc).join(", ")} · ${NODICT_NOTE}</div>` : "";
+  return `<div class="sk"><b>필수 언어</b> <select data-req="${i}" ${ro ? "disabled" : ""}>${opts}</select> <span class="muted">지원자는 고른 언어를 모두 보유해야 합니다</span></div>
+    <div class="sk"><b>우대 기술</b><span class="noscore">${NOSCORE}</span><div class="schips">${chips}</div>
+      ${ro ? "" : `<div class="row"><input list="skilllist" data-add="${i}" placeholder="사전에서 검색" style="width:220px"><button type="button" class="btn" data-addbtn="${i}">추가</button><span class="err" data-adderr="${i}"></span></div>`}${nd}</div>`;
+}
+const BUNDLE_NOTE = "묶은 공고는 레벨을 구분하지 않고 함께 평가하며, 1차 요건은 필수 요건만 봅니다";   // UI-223(N65·N73): 묶기를 고르면 보인다
+function total(r) { return LEVELS.reduce((s, l) => s + (r.headcount[l] || 0), 0); }
+function grand() { return F.requests.reduce((s, r) => s + total(r), 0); }
+function postingsCount() { return F.requests.reduce((s, r) => { const lv = LEVELS.filter((l) => r.headcount[l] > 0); return s + (lv.length > 1 && r.split !== "bundle" ? lv.length : (lv.length ? 1 : 0)); }, 0); }
+function preview(r) {                                                                         // → 공고 2개: 신입 모집 · 주니어 모집 / → 공고 1개: 신입·주니어 모집 (총 2명)
+  const lv = LEVELS.filter((l) => r.headcount[l] > 0);
+  if (!lv.length) return "→ 레벨별 인원을 넣어 주세요";
+  if (lv.length > 1 && r.split !== "bundle") return `→ 공고 ${lv.length}개: ${lv.map((l) => l + " 모집").join(" · ")}`;
+  return `→ 공고 1개: ${lv.join("·")} 모집 (총 ${total(r)}명)`;
+}
+function diffs() {                                                                            // AI 원본(llm_proposal)과 담당자가 고친 값의 차이
+  const orig = (V.llm_proposal && V.llm_proposal.requests) || [], out = [];
+  F.requests.forEach((r) => {
+    const o = orig.find((x) => x.dept === r.dept);
+    if (!o) { out.push(`${r.dept}: AI 원본에 없던 직무`); return; }
+    LEVELS.forEach((l) => { if ((o.headcount[l] || 0) !== (r.headcount[l] || 0)) out.push(`${r.dept} ${l}: ${o.headcount[l] || 0}명 → ${r.headcount[l] || 0}명`); });
+    const op = o.preferred_skills || [], np = r.preferred_skills || [];
+    np.filter((x) => !op.includes(x)).forEach((x) => out.push(`${r.dept} 우대 기술 추가: ${x}`));
+    op.filter((x) => !np.includes(x)).forEach((x) => out.push(`${r.dept} 우대 기술 뺌: ${x}`));
+    if ((o.required_langs || []).join("|") !== (r.required_langs || []).join("|")) out.push(`${r.dept} 필수 언어: ${(r.required_langs || []).join(" · ") || "없음"}`);
+    if ((o.split || "split") !== (r.split || "split")) out.push(`${r.dept}: 공고 나누기 ${o.split === "bundle" ? "묶기" : "나누기"} → ${r.split === "bundle" ? "묶기" : "나누기"}`);
+  });
+  orig.forEach((o) => { if (!F.requests.find((r) => r.dept === o.dept)) out.push(`${o.dept}: 직무를 지웠음`); });
+  return out;
+}
+function draw() {
+  const g = grand(), bad = g < 2 || g > 10;
+  $("cards").innerHTML = F.requests.map((r, i) => {
+    const lv = LEVELS.filter((l) => r.headcount[l] > 0);
+    return `<div class="card"><h3>${esc(r.dept)} <button class="btn danger" data-del="${i}" style="float:right">직무 삭제</button></h3>
+      ${LEVELS.map((l) => `<div class="lv"><select data-i="${i}" data-l="${l}" class="lvsel"><option>${l}</option></select><input type="number" min="0" value="${r.headcount[l] || 0}" data-i="${i}" data-hc="${l}" style="width:80px"> 명</div>`).join("")}
+      <div class="lv"><label>공고 나누기 <select data-split="${i}" ${lv.length < 2 ? "disabled" : ""}><option value="split" ${r.split !== "bundle" ? "selected" : ""}>레벨별로 공고 나누기</option><option value="bundle" ${r.split === "bundle" ? "selected" : ""}>한 공고로 묶기</option></select></label>
+        <span class="muted">직무 합계 ${total(r)}명</span></div>
+      <div class="lv" style="color:#2563eb;font-weight:600">${preview(r)}</div>
+      ${r.split === "bundle" && lv.length > 1 ? `<div class="warn bundle-note">${BUNDLE_NOTE}</div>` : ""}
+      <div class="ro"><b>이유</b> (볼 수만 있습니다): ${esc(r.reason)}</div>
+      <div class="ro"><b>요건</b> (문서에서 온 것이라 고칠 수 없습니다)<ul class="req">${r.requirements.map((q, n) => `<li>R${n + 1} · ${esc(q.kind)} · ${esc((q.levels || []).join("·"))} · ${esc(q.text)}</li>`).join("")}</ul></div>
+      ${skillBox(r, i)}
+      <div class="ro muted">알고리즘: ${esc((r.algos || []).join(", "))}</div>
+      ${V.warnings[r.dept] ? `<div class="warn">같은 직무에 열린 공고가 있습니다: ${esc(V.warnings[r.dept].join(", ").replace(/JP-[A-Z]+-\d+/g, "공고"))}. 막지는 않습니다.</div>` : ""}</div>`;
+  }).join("");
+  $("cards").querySelectorAll("select.lvsel").forEach((s) => (s.style.display = "none"));
+  $("cards").querySelectorAll("[data-hc]").forEach((el) => (el.onchange = () => { F.requests[el.dataset.i].headcount[el.dataset.hc] = Math.max(0, Number(el.value) || 0); draw(); }));
+  $("cards").querySelectorAll("[data-split]").forEach((el) => (el.onchange = () => { F.requests[el.dataset.split].split = el.value; draw(); }));
+  $("cards").querySelectorAll("[data-req]").forEach((el) => (el.onchange = () => { F.requests[el.dataset.req].required_langs = el.value ? el.value.split("|") : []; draw(); }));
+  $("cards").querySelectorAll("[data-x]").forEach((el) => (el.onclick = () => { F.requests[el.dataset.x].preferred_skills.splice(Number(el.dataset.k), 1); draw(); }));
+  $("cards").querySelectorAll("[data-addbtn]").forEach((el) => (el.onclick = async () => {
+    const i = el.dataset.addbtn, inp = $("cards").querySelector(`[data-add="${i}"]`), s = await findSkill(inp.value), r = F.requests[i];
+    if (!s) { $("cards").querySelector(`[data-adderr="${i}"]`).textContent = "사전에 없는 이름은 넣을 수 없습니다"; return; }
+    r.preferred_skills = r.preferred_skills || []; if (!r.preferred_skills.includes(s.name)) r.preferred_skills.push(s.name); draw();
+  }));
+  $("cards").querySelectorAll("[data-del]").forEach((el) => (el.onclick = () => { if (F.requests.length > 1) { F.requests.splice(Number(el.dataset.del), 1); draw(); } else $("msg").textContent = "직무를 전부 지울 수는 없습니다"; }));
+  $("count").innerHTML = `<span class="total ${bad ? "bad" : ""}">총 ${g}명${bad ? " (2~10명이어야 합니다)" : ""}</span> · <b style="color:#2563eb">공고 ${postingsCount()}개가 만들어집니다</b>`;
+  const dd = diffs();
+  $("diff").innerHTML = `<details><summary>AI 원본과 달라진 곳 보기 (${dd.length}곳)</summary>${dd.length ? `<ul>${dd.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<div class="muted">달라진 곳이 없습니다</div>'}</details>`;
+  $("ok").disabled = bad || V.status !== "pending";
+}
+async function load() {
+  const r = await admApi(`/api/admin/staffing/${RID}`); if (!r.ok) { $("info").textContent = "인력 요청을 찾을 수 없습니다"; return; }
+  V = r.data; F = JSON.parse(JSON.stringify(V.final || V.llm_proposal)); F.requests.forEach((x) => (x.split = x.split || "split"));
+  $("hd").textContent = `인력 요청 검토 · ${V.file_name}`; $("info").textContent = V.status === "pending" ? "LLM 이 제안한 값입니다. 고친 뒤 확정하세요." : V.status === "confirmed" ? "확정된 인력 요청입니다." : "거부된 인력 요청입니다: " + V.reject_reason;
+  F.requests.forEach((x) => { x.preferred_skills = x.preferred_skills || []; x.preferred_unmatched = x.preferred_unmatched || []; x.required_langs = x.required_langs || []; });
+  $("skilllist").innerHTML = V.skills.items.map((s) => `<option value="${esc(s.name)}">${esc(s.category)}</option>`).join("");
+  const pol = (V.policy.coding_langs || []).map((x) => x.toLowerCase());                     // 코딩 언어 선택지도 is_coding_lang 에서(APP-36e)
+  $("langs").innerHTML = (V.skills.coding_langs || []).map((n) => `<label style="margin-left:6px"><input type="checkbox" class="clang" value="${esc(n.toLowerCase())}" ${pol.includes(n.toLowerCase()) ? "checked" : ""}> ${esc(n)}</label>`).join("");
+  $("until").value = V.default_apply_until.slice(0, 16); $("mins").value = V.policy.coding_minutes; draw();
+}
+$("ok").onclick = async () => {
+  $("msg").textContent = "";
+  const noLang = F.requests.filter((r) => !(r.required_langs || []).length).map((r) => r.dept);
+  if (noLang.length) { $("msg").textContent = `필수 언어를 골라 주세요: ${noLang.join(", ")}`; return; }
+  const body = { final: { ...F, apply_until: new Date($("until").value).toISOString().slice(0, 19), coding_langs: [...document.querySelectorAll(".clang:checked")].map((x) => x.value), coding_minutes: Number($("mins").value), product_public: $("pub").checked ? true : null } };
+  const r = await admApi(`/api/admin/staffing/${RID}/confirm`, { method: "POST", body });
+  if (r.ok) location.href = "/admin/job-postings"; else { const d = r.data && r.data.detail; $("msg").textContent = (d && (d.errors ? d.errors.join(" / ") : d.message)) || "확정하지 못했습니다"; }
+};
+$("rej").onclick = async () => { const reason = prompt("거부 사유(필수)"); if (!reason) return; const r = await admApi(`/api/admin/staffing/${RID}/reject`, { method: "POST", body: { reason } }); if (r.ok) location.href = "/admin/staffing"; else $("msg").textContent = r.data.detail.message; };
+adminShell("staffing").then((m) => { if (m) load(); });
+</script></body></html>

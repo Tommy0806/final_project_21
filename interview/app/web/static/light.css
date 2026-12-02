@@ -1,0 +1,43 @@
+/* 지원자 화면(밝은 테마): CAN-007·008·009·011·013. 화면 사진의 구성(흰 카드, 남색 글자, 인디고 버튼)을 따른다 */
+:root{--bg:#f8fafc;--card:#fff;--line:#e5e7eb;--fg:#111827;--mut:#6b7280;--pri:#4338ca;--navy:#1e1b4b;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fff7ed;--bad:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+a{color:var(--pri)}
+.hd{background:#fff;border-bottom:1px solid var(--line)}
+.hd .in{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--navy);text-decoration:none}
+.logo i{width:28px;height:28px;border-radius:50%;background:var(--navy);position:relative;overflow:hidden;display:inline-block}
+.logo i:after{content:"";position:absolute;left:5px;bottom:-4px;width:18px;height:12px;border-radius:50%;background:#fb923c}
+.hd .sub{color:var(--mut);font-size:14px}.hd .sp{flex:1}
+.hd .nav{display:flex;gap:8px}
+.hd .menu{display:flex;gap:18px;font-size:14px;margin-left:10px}.hd .menu a{text-decoration:none;color:#374151}.hd .menu a:hover{color:var(--pri)}
+@media(max-width:860px){.hd .menu{display:none}.hd .sub{display:none}.hd .nav .btn{padding:6px 10px;font-size:13px}}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 1px 2px #0000000a}
+h1.t{font-size:26px;margin:0 0 18px}h2.t{font-size:17px;margin:0 0 10px}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--fg);padding:9px 16px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover:not(:disabled){background:#f3f4f6}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover:not(:disabled){filter:brightness(1.1);background:var(--pri)}
+.btn.danger{color:var(--bad);border-color:#fecaca}.btn.big{padding:12px 24px;font-size:16px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#e5e7eb;color:#374151}
+.badge.green{background:var(--okbg);color:var(--ok)}.badge.blue{background:#e0e7ff;color:#3730a3}.badge.red{background:#fee2e2;color:var(--bad)}.badge.gray{background:#f3f4f6;color:#4b5563}
+.muted{color:var(--mut);font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.hidden{display:none!important}
+.nextbox{border:2px solid var(--pri);background:#eef2ff;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
+.nextbox b{font-size:18px}
+.tl{display:flex;margin:18px 0 8px;position:relative}
+.tl .s{flex:1;text-align:center;font-size:13px;position:relative}
+.tl .s:before{content:"";position:absolute;top:7px;left:0;right:0;height:3px;background:#e5e7eb}
+.tl .s.done:before{background:var(--pri)}
+.tl .s i{display:block;width:16px;height:16px;border-radius:50%;background:#cbd5e1;margin:0 auto 8px;position:relative;z-index:1}
+.tl .s.done i{background:var(--pri)}.tl .s.cur i{background:#fff;border:4px solid var(--pri)}
+.tl .s b{display:block}.tl .s span{color:var(--mut)}
+.note{border:1px dashed #f97316;background:var(--warnbg);color:#9a3412;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600}
+.list li{margin:6px 0}
+.ok{color:var(--ok);font-weight:700}.err{color:var(--bad);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}.chk small{color:var(--mut);display:block}
+.cam{background:#0b0d16;border-radius:10px;overflow:hidden;aspect-ratio:4/3;position:relative}.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.meter{width:120px;height:8px;border-radius:4px;background:#e5e7eb;display:inline-block;overflow:hidden;vertical-align:middle}.meter i{display:block;height:100%;width:0;background:#22c55e;transition:width .08s}
+.res{padding:10px 14px;border-radius:8px;font-size:14px;margin-top:10px}.res.ok{background:#f0fdf4}.res.err{background:#fef2f2}.res.wait{background:#f3f4f6}

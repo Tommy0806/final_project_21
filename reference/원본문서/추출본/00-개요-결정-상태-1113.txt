@@ -1,0 +1,203 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+00 개요·결정·상태
+면접 시스템 구현 TRD (상세)
+ ​Nov 13, 2026 · ​@YOUNGCHAN
+문서 한 장이 들어와서 최종 합격 발표까지, 화면 23개·에이전트 2개·평가 단계 4개·DB 표의 구현 기준을
+한 문서에 모았다. 요약본(면접 시스템 종합 TRD)은 방향을, 이 문서는 구현 세부를 담는다. 충돌하면 이
+문서가 이긴다.
+1. 문서 구성
+탭 10개. 읽는 순서는 00 → 01(화면) → 자기 담당 탭. 탭마다 맨 앞에 '이 탭이 어느 원본을 합쳤는지'를 적
+었다.
+ 탭 다루는 것 합친 원본
+ 00 개요·결정· 결정 D1~D16, 상태 머신, 역할, ID 체계 종합 TRD(요약본) 3·10절, 메인 TRD 3.0
+ 상태 '합격 선택 뒤 흐름', DB 0033
+ 01 화면 상세 CAN 13 + ADM 10(새 ADM-021 포함) 화면정의서 6.1(11-12 개정 22화면 + 코딩
+ 화면마다 주소·구성·동작·API·읽고 쓰는 표 맞춤판 25화면), 테스트 화면 6.1
+ 02 문서 편입 doc_agent.py 도구·생성 규칙·검사·트랜 문서 편입 에이전트 TRD rev 21, 코퍼스
+ 에이전트 잭션 메타데이터 가이드
+ 03 인력 요청· LLM 인력 요청 → 검토 → 확정 트랜잭션 종합 TRD 5·6절 + D1~D16
+ 공고 → 공고
+ 04 1차 서류 S0 적재·하드 필터·검색 짝·프롬프트·출력 검사 1차 이력서 TRD v0.3, 메인 TRD 3.0
+ ·결정
+ 05 코딩 S1 1·2번 채점·등급·3번 출제·에이전트판·난이 코딩 테스트 TRD 11-11, AGENTIFY TRD
+ 도 판정 §2.2·§4.2, 코딩 맞춤 화면
+ 06 화상 S2 10문항 규칙·분기·방어·에이전트판·점수 메인 TRD 3.3~3.10, RAG 활용 TRD
+ v0.6.9, AGENTIFY TRD §2.1·§4.1,
+ LangGraph 확정본
+ 07 종합 S3·최 일괄 작업·judge·순위·예비 합격·최종 결정 S3 종합 평가 TRD v0.2, 메인 TRD 3.11
+ 종
+ 08 DB 표 정리 + 0034 변경 DDL
+ 0033 DB ERD 0033, 종합 TRD 8절
+ 09 API 전체 엔드포인트 표 화면정의서 '관련 API' + 새 API
+ 10 비기능·테스 보안·상한·장애·테스트·구현 순서 메인 TRD 8~10절, AGENTIFY
+ 트·순서 §5·§8·§9, 종합 TRD 9·11절
+00 개요·결정·상태
+읽는 규칙 두 가지. (1) 값이 적혀 있으면 그 값은 코드·DB·설정 파일에서 읽어 옮긴 것이고, {TBD}는 원본
+에서도 정해지지 않은 값이다. (2) 원본 사이에 다른 문장이 있으면 날짜가 늦은 원본(11-13 AGENTIFY
+> 11-12 화면 > 11-11 TRD들)과 00 탭의 결정이 이긴다.
+2. 결정 목록
+2.1 이 TRD에서 새로 정한 것 (2026-11-13, D1~D16)
+ # 결정 적용 탭
+ D1 공고 입력 화면을 없애고 LLM이 프로젝트 문서로 인력 요 01, 03
+ 청을 쓴다. ADM-020은 목록·마감·삭제만
+ D2 공고 날짜·코딩 언어·시간은 hiring_policy 기본값이 채워 03, 08
+ 지고 검토 화면에서 고친다. LLM은 날짜를 쓰지 않는다
+ D3 문서 한 건의 총인원 2~10명. 직무별 분배는 LLM 제안, 담 02, 03
+ 당자 수정
+ D4 직무 = job_families 5개(BE·AI·FE·EMB·DATA). 코퍼스 02, 03, 08
+ dept도 같은 코드
+ D5 직무마다 공고 1건, 레벨은 여러 개(career_levels[]) + 레 03, 04, 08
+ 벨별 인원 표
+ D6 새 제품 코드는 products 표 + FK (topic CHECK 삭제) 02, 08
+ D7 인사 담당자는 인력 요청만 본다. JD 요구역량·기술 카드는 02, 03
+ 검사 통과 시 자동 반영
+ D8 담당자 확정 = 요청 부서 확인 간주. 확정 즉시 공고 open, 03, 08
+ 생성자 system:doc_agent, decided_by 담당자
+ D9 날짜 기본값: 접수 14일 · 전형 마감 21일 · 발표 +7일 03, 08
+ D10 검토 화면에서 직무 추가 시 LLM이 그 직무 요건을 재생성 01, 03
+ (1회) 후 담당자 확인. 직무 전부 삭제 = 거부
+ D11 알림은 관리자 화면 알림만(notifications 표) 01, 03, 08
+ D12 등급 ↔ 밴드 = 코딩 TRD CT-37 규칙 밴드(L5·L4 상, L3 05
+ 중, L2·L1 하). 3번 검색은 직무 + grade_allowed_type
+ D13 문서 편입은 계속 외부 API. 기밀 유지는 화상·코딩 단계에 02, 10
+ 서만
+ D14 제품 공개 토글만 화면(ADM-021). 직무 목록은 DB 01
+00 개요·결정·상태
+ # 결정 적용 탭
+ D15 같은 직무에 열린 공고가 있어도 별도 공고. 검토 화면에 경 01, 03
+ 고, 담당자가 거부하거나 기존 공고를 닫음
+ D16 차단된 draft 공고는 다시 생성 또는 본문 직접 수정, 수정본 01, 03
+ 도 같은 검사를 다시 통과해야 open
+2.2 원본에서 이미 확정된 것 중 이 TRD가 기대는 것 (바꾸지 않음)
+ 결정 내용 출처
+ 사람 판단 두 곳 S0 담당관 결정(1차), S3 담당관 결정(최 메인 TRD 3.0, 1차 TRD D1
+ 종). AI는 추천(참고) 3값
+ 종합 점수 없음 코딩 3번 환산 점수와 화상 tech_score S3 TRD D6
+ 를 따로. 합치거나 가중하지 않음
+ 상태 변경은 코드 노드 한 곳 LLM 출력으로 상태를 바꾸지 않고 DB 메인 TRD 3.0 역할, 1차 TRD
+ 트리거가 전이를 막음 D29
+ 보류 3일 자동 불합격 1차·최종 모두, AI 판단이 아니라 규칙 11-11 A1,
+ hiring_policy.hold_days
+ 불합격·불참 기록 3일 파기 합격자·철회자 기한 미결 11-11 B1
+ retain_days 3.
+ 응시 링크 1회용·7일·재발송 담당관이 직접 발송. 코딩→화상 한 접속 메인 TRD 3.0
+ 없음 에서
+ 장치 점검은 화상 직전 1회, 코딩 전 점검 없음 11-12 화면
+ 3회 실패 → 문의하기
+ tier 1·2는 온프레미스 LLM 프롬프트에 하나라도 들어가면 사내 모 메인 TRD RAG-17,
+ 델. 외부 전송 직전 누출 검사 AGENTIFY §6
+ 화상 10문항, 1·2번 비기술 꼬리 깊이 2, 재질문 주제당 1, 분기 메인 TRD 3.6~3.8
+ 고정, 기술 최대 8 40·70, CE 0.4, NLI 0.3/0.6
+ 기술 점수 공식 Σ(답변 점수 × B × D) ÷ 10.1 × 100, B 하 메인 TRD 3.9
+ 중 0.8·상 1.0, D 본 1.0·꼬1 1.3·꼬2
+ 0.6·
+ 카드 가산 꺼 둔
+ 1.6,
+ 코딩 등급 표 평균 80+ L5(골드 2), 60~80 L4, 코딩 TRD §3
+ 40~60 L3, 20~40 L2, 20 미만 L1.
+ q3_scaled = 시작 + 40 × 통과율
+ 추천 gate 코딩 등급별 최소(L1 40·L2 51·L3~L5 S3 TRD D17·D19
+ 60), 화상 70, 예비 합격 5, 충원 75
+00 개요·결정·상태
+ 결정 내용 출처
+ AGENTIFY 에이전트판은 AGENT_LEAD_S1/S2=1 환경변수로 AGENTIFY 11-13
+ 플래그 만 기본 꺼짐 상태 스키마 기준값 불변
+ , , · ·
+ 코퍼스 판 load_docs --corpus-version 필수, 차 TRD D32
+ DB 0022, 1
+ chunk_versions 불변, 활성 판 1개
+3. 전체 흐름과 지원 건 상태
+문서 쪽 흐름(편입 → 인력 요청 → 공고)은 요약본 1절 그림, 지원자 쪽은 아래 상태 머신이다. 두 흐름은
+공고 한 행(job_postings)에서 만난다.
+지원 건 상태 머신 · 끝 상태 5개, 사람 판단 2곳
+ 전이 바꾸는 코드 조건
+ (없음) → submitted POST /api/site/applications 공고 open·접수 중, 외부 AI 처리
+ 동의, 진행 중 지원 없음
+ submitted → screen_passed S0.hr_screen 결정 저장 노드 담당관이 합격·불합격. 보류는 상태
+ / screen_rejected 유지 + hold 기록, 3일 뒤 스케줄러
+ 신호 → 코드 노드가 rejected
+ screen_passed → 같은 노드, 합격 저장 직후 합격 후 HyDE 적재
+ coding_waiting (load_resumes --post-pass)
+ coding_waiting → POST /api/admin/invite 담당관 응시 안내 발송. 링크 토큰·
+ invite_sent 만료 = min(발송 + 7일, 전형 마감)
+00 개요·결정·상태
+ 전이 바꾸는 코드 조건
+ invite_sent → coding GET /interview/{id}/guide 토큰 유효·미사용. 코딩 세션 생성
+ 링크 접속
+ invite_sent → no_show 스케줄러 신호 → 코드 노드 기한 경과
+ coding → interview S2.device_check 통과 노드 3번 제출 끝 + 장치 점검·동의·본인
+ 확인
+ interview → report_ready S3.report 10문항 끝 → 일괄 작업 → judge →
+ verify
+ interview → withdrawn 지원자 중단 (status=quit) ask → final
+ report_ready → final_pass / S3.hr_decide → 공고 평가 완료 + 순위 확정 뒤. 보
+ final_fail save_final_decision 류 3일 → final_fail
+금지 전이는 DB 트리거 guard_status_transition이 막는다. screen_failed는 옆 기록용 값이고 새 전
+이는 없다. 이 TRD의 문서·인력 요청·공고 경로는 applications.status를 건드리지 않는다.
+4. 역할과 권한
+ 역할 누구 할 수 있는 것 못 하는 것
+ 지원자 채용 사이트 지원서 작성·수정(마감 전), 응시 점수·판정·AI 근거 보기, 진
+ 회원 (링크로만), 현황·결과 보기 행 중 다른 공고 지원
+ 인사 담당자 ADM-021 인력 요청 검토·수정·확정·거부, 요건 R 문장 직접 편집(D10:
+ 권한 계정 제품 공개 토글, 차단 공고 수정 재생성만), 1차·최종 결정
+ 채용 담당 (= 면접 담 2단계 인증 1차 결정, 응시 안내 발송, 공고 마 평가 기준값 변경(설정·DB),
+ 당관) 관리자 감·삭제, 최종 결정, 모든 결과·이 HRQ·JD 문서 수정(코퍼스
+ 력서 원본 열람 경로로만)
+ 부서원 가입 승인된 공고 목록, 지원자 현황(인적사항 결정 전부
+ 일반 관리자 열람 범위는 E-02 미확정)
+ 최고관리자 1명 관리자 가입 승인, —
+ hiring_policy 수정
+ system:doc_agent 문서 편입 코퍼스 기술 문서·JD·카드 반영, applications 상태, 평가 표,
+ 에이전트 staffing_requests pending 지원자 데이터
+ 행, 공고 draft/open 행 생성,
+ products 행
+00 개요·결정·상태
+ 역할 누구 할 수 있는 것 못 하는 것
+ system:scheduler 시간 신호 보류 만료·응시 기한·보관 만료 신 상태 변경(그래프 코드 노드
+ 호만 보냄 가 함)
+ system:auto 코딩 문제 검증 통과 문제 자동 승인 —
+ 은행
+결정 기록 규칙: 사람이 한 결정은 decided_by = 계정 ID, 자동은 system:<이름>.
+screening_decisions·final_decisions·staffing_requests·job_postings 모두 같은 규칙. 빈 문자
+열은 DB CHECK가 거부한다.
+5. 용어와 ID 체계
+ 종류 형식 예 어디서 만드나
+ 제품(topic) 코드 대문자 3자 MED·DRN·TKT·PAY·FAC·CSB·COMMON, 에이전트 propose_tech_docs
+ 새 문서는 LLM 제안 예
+ ( DRY) → products 표. 예약 코드
+ LGX·EVC·REC·LRN은 쓰지 않음
+ 직무 job_families.code BE·AI·FE·EMB·DATA DB 고정 (D4)
+ 레벨 신입·주니어·시니어 경력 개월 0~23 · 24~59 · 60+ DB career_band SQL
+ 난이도 밴드 하·중·상 코퍼스 ct_band, 화상 start_band·band 코딩 CT-37 규칙 밴드 ↔ L1~L5
+ (D12)
+ 코딩 등급 L1~L5 실버 1 · 골드 5 · 골드 4 · 골드 3 · 골드 2 S1.grade
+ 문서 ID <종류>-<제품>-<번호·급> PRJ-MED-3A(3급), PRJ-MED-1(1급), RES- 코퍼스 파일 META doc=
+ MED-01, INC-MED-04 / INC-MED-04-P(공
+ 개판), ISS-MED-01, TST-MED-01
+ 단위 코드 UNT-A<NN> UNT-A01~A53 기존, 에이전트가 이어 번호 14 파일, algo 키 18개(DB
+ algo_type)
+ JD 역량 JDC-< 직무>-<NN> JDC-AI-31 13 파일, 문서 ID는 CRT-JDC-<직
+ 무 >
+ 기술 카드 직무>-<NN>
+ CRT-CARD-< CRT-CARD-AI-15, related=JDC ID 15 파일
+ 인력 요청 HRQ-<직무>-<제품> + 요건 - HRQ-AI-DRY, HRQ-AI-DRY-R1 17 파일, 요건 META sec=s5부터
+ R<n>
+ 공고 코드 JOB-< 직무>-<제품>-<NN> JOB-AI-DRY-01 에이전트 auto_post (기존 JP-
+ BE-02 같은 손 작성 코드는 그대로
+ 유지)
+ 인력 요청 행 request_id bigint 17 staffing_requests
+ 지원 건 application_id bigint, 공고 안 지 applications
+ 원 번호는 E-12
+ 코퍼스 판 문자열 에이전트 반영 뒤 코퍼스_버전.jsonl의 번 corpus_versions
+ 1110b,
+ 호
+ tier 0·1·2·3 0 기준 문서(공개), 3 공개 회사 문서, 2 기밀(2급· company_docs.tier
+ 장애 상세·07), 1 기밀(연구·1급)
+00 개요·결정·상태
+ 종류 형식 예 어디서 만드나
+ 상태 3절 그림 DB CHECK
+ (applications.status)
+ 인력 요청 상태 pending·confirmed·rejected staffing_requests.status
+ 공고 상태 draft·open·closed 는 draft + blocked_reason
+ blocked job_postings.status

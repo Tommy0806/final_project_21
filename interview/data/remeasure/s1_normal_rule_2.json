@@ -1,0 +1,94 @@
+{
+ "scenario": "normal",
+ "version": "rule",
+ "run": 2,
+ "seconds": 87.1,
+ "error": null,
+ "grade": "L5",
+ "avg": 100.0,
+ "path": "rule",
+ "fallback": false,
+ "flags": [],
+ "problem_id": "g3-3137-1",
+ "llm_calls_work": 4,
+ "llm_by_node": {
+  "review": 2,
+  "hyde": 1,
+  "generate": 1
+ },
+ "elapsed_s": 87.1,
+ "critic_ran": false,
+ "rewrites": 0,
+ "first_verify_ok": true,
+ "rejected": [],
+ "agent": null,
+ "calls": [
+  [
+   "generate",
+   "anthropic",
+   1,
+   0,
+   44912
+  ],
+  [
+   "hyde",
+   "anthropic",
+   1,
+   0,
+   7383
+  ],
+  [
+   "review",
+   "anthropic",
+   2,
+   0,
+   12465
+  ]
+ ],
+ "agent_calls": 0,
+ "grading_ms": [
+  3365,
+  4248
+ ],
+ "steps": [
+  {
+   "step": "review",
+   "at": 6.2,
+   "slot": 1
+  },
+  {
+   "step": "review",
+   "at": 12.5,
+   "slot": 2
+  },
+  {
+   "step": "hyde",
+   "at": 19.9,
+   "chars": 287
+  },
+  {
+   "step": "search",
+   "at": 20.4,
+   "n": 1,
+   "hits": 3
+  },
+  {
+   "step": "write",
+   "at": 65.3,
+   "type": "dp",
+   "docs": 0
+  },
+  {
+   "step": "verify",
+   "at": 87.0,
+   "ok": true,
+   "errors": [],
+   "after_fix": 0
+  },
+  {
+   "step": "persist",
+   "at": 87.1,
+   "problem_id": "g3-3137-1"
+  }
+ ]
+}

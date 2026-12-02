@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지원자 현황 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">지원자 현황 <select id="f_post" style="padding:7px;border:1px solid #d1d5db;border-radius:8px"><option value="">모든 공고</option></select>
+    <select id="f_status" style="padding:7px;border:1px solid #d1d5db;border-radius:8px"><option value="">모든 상태</option></select></h1>
+  <div class="cards4">
+    <div class="card stat"><div class="l">지원자</div><div class="v" id="s_n">-</div></div>
+    <div class="card stat"><div class="l">성별</div><div class="v" id="s_g">-</div></div>
+    <div class="card stat"><div class="l">나이</div><div class="v" id="s_a">-</div></div>
+    <div class="card stat"><div class="l">시험 지원자</div><div class="v" id="s_t">-</div></div>
+  </div>
+  <div class="cols2" style="grid-template-columns:1.3fr 1fr">
+    <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>지원 번호</th><th>이름</th><th>성별·나이</th><th>상태</th><th>AI 1차</th><th>코딩</th><th>면접</th><th>이력서</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="card" id="detail"><span class="muted">이름을 누르면 이력서가 열립니다.</span></div>
+  </div>
+  <div class="muted" style="margin-top:6px">성별·나이는 보이기만 하고 정렬·거르기 조건으로 쓰지 않습니다. AI 1차 결론은 참고 값이며, 1차 평가 전에는 비어 있습니다.</div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+function resumeHtml(d) {
+  const p = d.pii, r = d.resume || {};
+  const li = (a, f) => (a || []).map((x) => `<li>${f(x)}</li>`).join("") || '<li class="muted">없음</li>';
+  return `<div class="row" style="display:flex;gap:8px;align-items:center"><h3 style="margin:0">${esc(p.name)} 이력서</h3>${d.is_test ? '<span class="chip warn">시험</span>' : ""}<span style="flex:1"></span><a class="btn" href="/admin/applicants/${d.application_id}">이력서 전체 보기</a></div>
+    <dl class="kv" style="margin-top:10px"><dt>이름</dt><dd>${esc(p.name)}</dd><dt>성별</dt><dd>${esc(p.gender)}</dd><dt>생년월일</dt><dd>${esc(p.birth_date)} (만 ${p.age ?? "-"}세)</dd>
+      <dt>연락처</dt><dd>${esc(p.phone)}</dd><dt>이메일</dt><dd>${esc(p.email)}</dd><dt>주소</dt><dd>${esc(p.address)}</dd><dt>공고</dt><dd>${esc(d.posting_code)}</dd><dt>상태</dt><dd>${esc(d.status_label)}</dd></dl>
+    <h3 style="margin-top:12px">경력</h3><ul>${li(r.careers, (c) => `<b>${esc(c.company)}</b> ${esc(c.role)} · ${esc(c.start_ym)} ~ ${esc(c.end_ym)} (${esc(c.total_text)})`)}</ul>
+    <h3>보유기술</h3><ul>${li(r.skills, (s) => `<b>${esc(s.field_raw)}</b> ${esc(s.skill_text_raw)}`)}</ul>
+    <h3>프로젝트</h3><ul>${li(r.projects, (x) => `<b>${esc(x.title)}</b> · ${esc(x.role)}`)}</ul>
+    ${applicantExtras(d)}
+    <div style="margin-top:10px"><a class="btn pri" href="/admin/results/${d.application_id}/interview">평가 결과 보기</a></div>`;
+}
+async function open_(aid) { const r = await admApi(`/api/admin/applications/${aid}`); if (r.ok) $("detail").innerHTML = resumeHtml(r.data); }
+async function load() {
+  const q = new URLSearchParams(); if ($("f_post").value) q.set("posting", $("f_post").value); if ($("f_status").value) q.set("status", $("f_status").value);
+  const r = await admApi("/api/admin/applications?" + q); const d = r.data;
+  if ($("f_post").options.length === 1) d.postings.forEach((p) => $("f_post").add(new Option(p, p)));
+  if ($("f_status").options.length === 1) ["submitted", "coding", "interview", "report_ready", "no_show"].forEach((s) => $("f_status").add(new Option(s, s)));
+  $("s_n").textContent = d.count + "명"; $("s_g").textContent = `남 ${d.gender["남"]} · 여 ${d.gender["여"]}`; $("s_t").textContent = d.test_count + "명";
+  $("s_a").textContent = d.ages.length ? `${Math.min(...d.ages)} ~ ${Math.max(...d.ages)}세` : "-";
+  $("rows").innerHTML = d.items.map((i) => `<tr class="click" onclick="open_(${i.application_id})"><td>${i.application_id}</td><td>${i.purged ? '<span class="muted">삭제됨</span>' : esc(i.name)} ${i.is_test ? '<span class="chip warn">시험</span>' : ""}</td><td>${esc(i.gender)}·${i.age ?? "-"}</td><td>${esc(i.status_label)}</td><td class="muted">${i.ai_first ?? "—"}</td><td>${esc(i.coding)}</td><td>${esc(i.interview)}${i.tech_score != null ? " " + i.tech_score : ""}</td><td><a href="/admin/applicants/${i.application_id}" onclick="event.stopPropagation()">열기</a></td></tr>`).join("") || '<tr><td colspan="8" class="muted">지원자가 없습니다</td></tr>';
+  const first = d.items[0]; if (first && $("detail").textContent.includes("이름을 누르면")) open_(first.application_id);
+}
+$("f_post").onchange = load; $("f_status").onchange = load;
+adminShell("applicants").then((m) => m && load());
+</script></body></html>

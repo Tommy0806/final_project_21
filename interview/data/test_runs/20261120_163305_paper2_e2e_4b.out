@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_E2E_PAPER_document_to_final_backend_traced _______________
+tests\test_e2e_paper.py:97: in test_E2E_PAPER_document_to_final_backend_traced
+    t0 = t(); w.codes = publish_paper_posting(w); mark("1_D_document_to_posting", t0); reached = "posting"
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_e2e_paper.py:49: in publish_paper_posting
+    wait_stage(c, rid, "확인 대기", E.TO["stage"])
+tests\test_e2e_paper.py:40: in wait_stage
+    raise AssertionError(f"단계 {stage} 에 닿지 못했다: {it}")
+E   AssertionError: 단계 확인 대기 에 닿지 못했다: {'run_id': 639, 'file_name': '2611.26503v1.pdf', 'status': 'reading', 'label': 'tech', 'reject_reason': None, 'hold_reason': None, 'state': {'classify': True, 'set_label': True, 'read_document': True, 'propose_jd_items': True, 'propose_tech_docs': True, 'propose_open_issues': True, 'translate_and_store': True, 'propose_staffing_request': True}, 'created_at': '2026-11-20T07:33:11.142716+00:00', 'confirm': 'pending', 'llm_calls': 52, 'tool_errors': 0, 'steps': 8, 'duplicate_of': None, 'stage': '문서 생성', 'postings': []}
+----------------------------- Captured log setup ------------------------------
+WARNING  uvicorn.error:main.py:96 시험 판: 코딩 채점은 격리 컨테이너 없이 서버에서 지원자 코드를 그대로 실행합니다. 믿을 수 있는 사람만 응시하게 하세요.
+WARNING  trace:main.py:86 LangSmith 추적이 켜져 있습니다: 모든 LLM 호출의 입력·출력(기밀 tier 1·2 포함)이 기록됩니다. 실제 회사 문서·실제 지원자를 받기 전에 끄세요(tracing.langsmith_full=false).
+WARNING  uvicorn.error:main.py:87 LangSmith 추적이 켜져 있습니다: 모든 LLM 호출의 입력·출력(기밀 tier 1·2 포함)이 기록됩니다. 실제 회사 문서·실제 지원자를 받기 전에 끄세요(tracing.langsmith_full=false).
+=========================== short test summary info ===========================
+FAILED tests/test_e2e_paper.py::test_E2E_PAPER_document_to_final_backend_traced
+1 failed in 1204.81s (0:20:04)

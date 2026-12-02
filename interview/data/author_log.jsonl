@@ -1,0 +1,57 @@
+{"at": "2026-11-17T18:36:05", "slot": 1, "type": "shortest", "grade": "L3", "ok": true, "problem_id": "ai-s1-shortest-01", "attempts": 1, "errors": [], "seconds": 97.6}
+{"at": "2026-11-17T21:32:54", "slot": 1, "type": "bsearch", "grade": "L3", "ok": true, "problem_id": "ai-s1-bsearch-01", "attempts": 1, "errors": [], "seconds": 89.4}
+{"at": "2026-11-17T21:34:13", "slot": 1, "type": "greedy", "grade": "L3", "ok": true, "problem_id": "ai-s1-greedy-01", "attempts": 1, "errors": [], "seconds": 79.1}
+{"at": "2026-11-17T21:35:21", "slot": 1, "type": "hash", "grade": "L3", "ok": true, "problem_id": "ai-s1-hash-01", "attempts": 1, "errors": [], "seconds": 68.4}
+{"at": "2026-11-17T21:36:33", "slot": 1, "type": "heap", "grade": "L3", "ok": true, "problem_id": "ai-s1-heap-01", "attempts": 1, "errors": [], "seconds": 71.8}
+{"at": "2026-11-17T21:40:09", "slot": 1, "type": "impl", "grade": "L3", "ok": true, "problem_id": "ai-s1-impl-01", "attempts": 2, "errors": [["REF_TOO_SLOW:1145ms > 제한의 50%"]], "seconds": 216.1}
+{"at": "2026-11-17T21:41:26", "slot": 1, "type": "bfsdfs", "grade": "L3", "ok": true, "problem_id": "ai-s1-bfsdfs-01", "attempts": 1, "errors": [], "seconds": 77.0}
+{"at": "2026-11-17T21:42:26", "slot": 1, "type": "dp", "grade": "L3", "ok": true, "problem_id": "ai-s1-dp-01", "attempts": 1, "errors": [], "seconds": 59.3}
+{"at": "2026-11-17T21:43:47", "slot": 1, "type": "bsearch", "grade": "L3", "ok": true, "problem_id": "ai-s1-bsearch-02", "attempts": 1, "errors": [], "seconds": 81.7}
+{"at": "2026-11-17T21:45:08", "slot": 1, "type": "greedy", "grade": "L3", "ok": true, "problem_id": "ai-s1-greedy-02", "attempts": 1, "errors": [], "seconds": 80.8}
+{"at": "2026-11-17T21:46:09", "slot": 1, "type": "hash", "grade": "L3", "ok": true, "problem_id": "ai-s1-hash-02", "attempts": 1, "errors": [], "seconds": 61.0}
+{"at": "2026-11-17T21:47:25", "slot": 1, "type": "heap", "grade": "L3", "ok": true, "problem_id": "ai-s1-heap-02", "attempts": 1, "errors": [], "seconds": 76.2}
+{"at": "2026-11-17T21:48:49", "slot": 2, "type": "prefix", "grade": "L3", "ok": true, "problem_id": "ai-s2-prefix-01", "attempts": 1, "errors": [], "seconds": 83.1}
+{"at": "2026-11-17T21:50:13", "slot": 2, "type": "shortest", "grade": "L3", "ok": true, "problem_id": "ai-s2-shortest-01", "attempts": 1, "errors": [], "seconds": 84.1}
+{"at": "2026-11-17T21:51:25", "slot": 2, "type": "sort", "grade": "L3", "ok": true, "problem_id": "ai-s2-sort-01", "attempts": 1, "errors": [], "seconds": 72.9}
+{"at": "2026-11-17T21:53:15", "slot": 2, "type": "topo", "grade": "L3", "ok": true, "problem_id": "ai-s2-topo-01", "attempts": 1, "errors": [], "seconds": 109.1}
+{"at": "2026-11-17T21:54:58", "slot": 2, "type": "tree", "grade": "L3", "ok": true, "problem_id": "ai-s2-tree-01", "attempts": 1, "errors": [], "seconds": 103.8}
+{"at": "2026-11-17T21:55:59", "slot": 2, "type": "twoptr", "grade": "L3", "ok": true, "problem_id": "ai-s2-twoptr-01", "attempts": 1, "errors": [], "seconds": 60.7}
+{"at": "2026-11-17T21:58:04", "slot": 2, "type": "unionfind", "grade": "L3", "ok": true, "problem_id": "ai-s2-unionfind-01", "attempts": 1, "errors": [], "seconds": 125.0}
+{"at": "2026-11-17T21:59:07", "slot": 2, "type": "prefix", "grade": "L3", "ok": true, "problem_id": "ai-s2-prefix-02", "attempts": 1, "errors": [], "seconds": 63.3}
+{"at": "2026-11-17T22:00:16", "slot": 2, "type": "shortest", "grade": "L3", "ok": true, "problem_id": "ai-s2-shortest-02", "attempts": 1, "errors": [], "seconds": 68.9}
+{"at": "2026-11-17T22:01:44", "slot": 2, "type": "sort", "grade": "L3", "ok": true, "problem_id": "ai-s2-sort-02", "attempts": 1, "errors": [], "seconds": 87.8}
+{"at": "2026-11-17T22:03:54", "slot": 2, "type": "topo", "grade": "L3", "ok": true, "problem_id": "ai-s2-topo-02", "attempts": 1, "errors": [], "seconds": 129.6}
+{"at": "2026-11-17T22:07:10", "slot": 2, "type": "tree", "grade": "L3", "ok": true, "problem_id": "ai-s2-tree-02", "attempts": 2, "errors": [["REF_TOO_SLOW:2256ms > 제한의 50%"]], "seconds": 195.9}
+{"at": "2026-11-17T22:07:56", "slot": 3, "type": "sort", "grade": "L1", "ok": true, "problem_id": "ai-q3-L1-sort-01", "attempts": 1, "errors": [], "seconds": 46.6}
+{"at": "2026-11-17T22:09:19", "slot": 3, "type": "prefix", "grade": "L1", "ok": true, "problem_id": "ai-q3-L1-prefix-01", "attempts": 1, "errors": [], "seconds": 82.5}
+{"at": "2026-11-17T22:10:29", "slot": 3, "type": "hash", "grade": "L1", "ok": true, "problem_id": "ai-q3-L1-hash-01", "attempts": 1, "errors": [], "seconds": 70.3}
+{"at": "2026-11-17T22:11:23", "slot": 3, "type": "greedy", "grade": "L2", "ok": true, "problem_id": "ai-q3-L2-greedy-01", "attempts": 1, "errors": [], "seconds": 53.5}
+{"at": "2026-11-17T22:12:44", "slot": 3, "type": "bsearch", "grade": "L2", "ok": true, "problem_id": "ai-q3-L2-bsearch-01", "attempts": 1, "errors": [], "seconds": 81.7}
+{"at": "2026-11-17T22:13:55", "slot": 3, "type": "bfsdfs", "grade": "L2", "ok": true, "problem_id": "ai-q3-L2-bfsdfs-01", "attempts": 1, "errors": [], "seconds": 70.4}
+{"at": "2026-11-17T22:16:54", "slot": 3, "type": "tree", "grade": "L3", "ok": true, "problem_id": "ai-q3-L3-tree-01", "attempts": 2, "errors": [["WRONG_PASSES:2"]], "seconds": 179.5}
+{"at": "2026-11-17T22:18:25", "slot": 3, "type": "unionfind", "grade": "L3", "ok": true, "problem_id": "ai-q3-L3-unionfind-01", "attempts": 1, "errors": [], "seconds": 90.6}
+{"at": "2026-11-17T22:19:25", "slot": 3, "type": "greedy", "grade": "L3", "ok": true, "problem_id": "ai-q3-L3-greedy-01", "attempts": 1, "errors": [], "seconds": 60.0}
+{"at": "2026-11-17T22:21:00", "slot": 3, "type": "tree", "grade": "L4", "ok": true, "problem_id": "ai-q3-L4-tree-01", "attempts": 1, "errors": [], "seconds": 95.0}
+{"at": "2026-11-17T22:22:21", "slot": 3, "type": "shortest", "grade": "L4", "ok": true, "problem_id": "ai-q3-L4-shortest-01", "attempts": 1, "errors": [], "seconds": 81.0}
+{"at": "2026-11-17T22:24:37", "slot": 3, "type": "unionfind", "grade": "L4", "ok": true, "problem_id": "ai-q3-L4-unionfind-01", "attempts": 1, "errors": [], "seconds": 135.7}
+{"at": "2026-11-17T22:26:20", "slot": 3, "type": "tree", "grade": "L5", "ok": true, "problem_id": "ai-q3-L5-tree-01", "attempts": 1, "errors": [], "seconds": 103.1}
+{"at": "2026-11-17T22:28:27", "slot": 3, "type": "shortest", "grade": "L5", "ok": true, "problem_id": "ai-q3-L5-shortest-01", "attempts": 2, "errors": [["SAMPLE_MISMATCH"]], "seconds": 127.2}
+{"at": "2026-11-17T22:29:36", "slot": 3, "type": "bitmask", "grade": "L5", "ok": true, "problem_id": "ai-q3-L5-bitmask-01", "attempts": 1, "errors": [], "seconds": 69.0}
+{"at": "2026-11-18T09:38:56", "slot": 1, "type": "heap", "grade": "L3", "ok": true, "problem_id": "ai-s1-heap-03", "attempts": 1, "errors": [], "seconds": 106.8}
+{"at": "2026-11-18T09:40:16", "slot": 1, "type": "bsearch", "grade": "L3", "ok": true, "problem_id": "ai-s1-bsearch-03", "attempts": 1, "errors": [], "seconds": 79.6}
+{"at": "2026-11-18T09:41:55", "slot": 1, "type": "greedy", "grade": "L3", "ok": true, "problem_id": "ai-s1-greedy-03", "attempts": 1, "errors": [], "seconds": 99.2}
+{"at": "2026-11-18T09:43:05", "slot": 1, "type": "hash", "grade": "L3", "ok": true, "problem_id": "ai-s1-hash-03", "attempts": 1, "errors": [], "seconds": 70.4}
+{"at": "2026-11-18T09:45:00", "slot": 1, "type": "impl", "grade": "L3", "ok": true, "problem_id": "ai-s1-impl-02", "attempts": 1, "errors": [], "seconds": 115.2}
+{"at": "2026-11-18T09:49:14", "slot": 1, "type": "bfsdfs", "grade": "L3", "ok": true, "problem_id": "ai-s1-bfsdfs-02", "attempts": 2, "errors": [["REF_PYTHON_FAIL:timeout", "REF_TOO_SLOW:2320ms > 제한의 50%"]], "seconds": 253.2}
+{"at": "2026-11-18T09:51:23", "slot": 2, "type": "shortest", "grade": "L3", "ok": true, "problem_id": "ai-s2-shortest-03", "attempts": 1, "errors": [], "seconds": 129.0}
+{"at": "2026-11-18T09:52:42", "slot": 2, "type": "sort", "grade": "L3", "ok": true, "problem_id": "ai-s2-sort-03", "attempts": 1, "errors": [], "seconds": 79.4}
+{"at": "2026-11-18T09:54:31", "slot": 2, "type": "topo", "grade": "L3", "ok": true, "problem_id": "ai-s2-topo-03", "attempts": 1, "errors": [], "seconds": 108.5}
+{"at": "2026-11-18T09:56:31", "slot": 2, "type": "twoptr", "grade": "L3", "ok": true, "problem_id": "ai-s2-twoptr-02", "attempts": 2, "errors": [["INVALID_INPUTS:25/670 그룹별 {'1': 16, '2': 5, '3': 3, '4': 1}"]], "seconds": 120.6}
+{"at": "2026-11-18T09:57:52", "slot": 3, "type": "heap", "grade": "L2", "ok": true, "problem_id": "ai-q3-L2-heap-01", "attempts": 1, "errors": [], "seconds": 80.5}
+{"at": "2026-11-18T09:58:58", "slot": 3, "type": "greedy", "grade": "L2", "ok": false, "errors": [["UniqueViolation: duplicate key value violates unique constraint \"coding_problem_pkey\"\nDETAIL:  Key (problem_id, version)=(ai-q3-L2-greedy-01, 1) already exists."]], "attempts": 0}
+{"at": "2026-11-18T10:00:07", "slot": 3, "type": "heap", "grade": "L3", "ok": true, "problem_id": "ai-q3-L3-heap-01", "attempts": 1, "errors": [], "seconds": 69.3}
+{"at": "2026-11-18T10:01:34", "slot": 3, "type": "bitmask", "grade": "L4", "ok": true, "problem_id": "ai-q3-L4-bitmask-01", "attempts": 1, "errors": [], "seconds": 87.3}
+{"at": "2026-11-18T10:02:46", "slot": 3, "type": "string", "grade": "L5", "ok": true, "problem_id": "ai-q3-L5-string-01", "attempts": 1, "errors": [], "seconds": 71.8}
+{"at": "2026-11-18T10:04:36", "slot": 3, "type": "dp", "grade": "L5", "ok": true, "problem_id": "ai-q3-L5-dp-01", "attempts": 1, "errors": [], "seconds": 110.3}
+{"at": "2026-11-18T10:28:43", "slot": 3, "type": "twoptr", "grade": "L2", "ok": true, "problem_id": "ai-q3-L2-twoptr-01", "attempts": 1, "errors": [], "seconds": 71.4}
+{"at": "2026-11-18T10:37:17", "slot": 2, "type": "shortest", "grade": "L3", "ok": true, "problem_id": "ai-s2-shortest-04", "attempts": 2, "errors": [["REF_TOO_SLOW:1421ms > 제한의 50%"]], "seconds": 221.6}

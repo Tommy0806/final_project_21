@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지원자 이력서 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:6px"><a href="/admin/applicants">← 지원자 현황</a></div>
+  <h1 class="pt" id="ttl">지원자</h1>
+  <div id="body"></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+adminShell("applicants").then(async (m) => {
+  if (!m) return;
+  const r = await admApi(`/api/admin/applications/${pathId()}`);
+  if (!r.ok) { $("body").innerHTML = '<div class="card">지원자를 찾을 수 없습니다</div>'; return; }
+  const d = r.data, p = d.pii, x = d.resume || {};
+  $("ttl").innerHTML = `${esc(p.name)} <span class="chip">${esc(d.posting_code)}</span> <span class="chip blue">${esc(d.status_label)}</span> ${d.is_test ? '<span class="chip warn">시험 지원자</span>' : ""}`;
+  const list = (a, f) => (a || []).length ? `<ul>${a.map((i) => `<li>${f(i)}</li>`).join("")}</ul>` : '<div class="muted">없음</div>';
+  $("body").innerHTML = `<div class="cols2"><div>
+    <div class="card"><h3>인적사항 <span class="muted" style="font-weight:400">(관리자만 봅니다)</span></h3><dl class="kv"><dt>이름</dt><dd>${esc(p.name)}</dd><dt>성별</dt><dd>${esc(p.gender)}</dd><dt>생년월일</dt><dd>${esc(p.birth_date)} (만 ${p.age ?? "-"}세)</dd><dt>연락처</dt><dd>${esc(p.phone)}</dd><dt>이메일</dt><dd>${esc(p.email)}</dd><dt>주소</dt><dd>${esc(p.address)}</dd><dt>Github</dt><dd>${esc(p.github_url)}</dd></dl></div>
+    <div class="card"><h3>한 줄 소개</h3>${esc(x.headline || "—")}</div>
+    <div class="card"><h3>학력</h3>${list(x.educations, (e) => `${esc(e.school)} / ${esc(e.major)} / ${e.gpa ?? "-"}·${e.gpa_scale ?? "-"} · ${esc(e.status)} (${esc(e.start_ym)} ~ ${esc(e.end_ym)})`)}</div>
+    <div class="card"><h3>경력</h3>${list(x.careers, (c) => `<b>${esc(c.company)}</b> · ${esc(c.role)} · ${esc(c.start_ym)} ~ ${esc(c.end_ym)} (${esc(c.total_text)})<br><span class="muted">${esc(c.summary_line)}</span><br>${esc(c.duty_detail)}`)}</div>
+    <div class="card"><h3>수상 · 자격증 · 교육</h3>${list(x.awards, (a) => `수상 ${esc(a.name)} (${esc(a.issuer)}) ${esc(a.award_ym)}`)}${list(x.certs, (c) => `자격증 ${esc(c.name)} (${esc(c.issuer)}) ${esc(c.acquired_ym)}`)}${list(x.trainings, (t) => `교육 ${esc(t.course)} (${esc(t.institution)})`)}</div>
+  </div><div>
+    <div class="card"><h3>보유기술</h3>${list(x.skills, (s) => `<b>${esc(s.field_raw)}</b> ${esc(s.skill_text_raw)}<br><span class="muted">${esc(s.description)}</span>`)}</div>
+    <div class="card"><h3>프로젝트</h3>${list(x.projects, (q) => `<b>${esc(q.title)}</b> · ${esc(q.topic)} · ${esc(q.start_date)} ~ ${esc(q.end_date)} · ${q.team_size ?? "-"}명<br>${esc(q.role)}<br><span class="muted">${esc(q.process_result)}</span>`)}</div>
+    <div class="card"><h3>자기소개서</h3>${Object.entries(x.essays || {}).map(([k, v]) => `<b>${esc(k)}</b><p>${esc(v)}</p>`).join("") || "—"}</div>
+    <div class="card">${applicantExtras(d)}</div>
+    <a class="btn pri" href="/admin/results/${d.application_id}/interview">평가 결과 보기</a>
+  </div></div>`;
+});
+</script></body></html>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="455.738" timestamp="2026-11-20T16:25:28.401445+09:00" hostname="MegaIT-636"><testcase classname="tests.test_e2e_paper" name="test_E2E_PAPER_document_to_final_backend_traced" time="451.905"><failure message="AssertionError: 문서 작업이 보류: translate_and_store가 3회 연속 JSONDecodeError(Invalid control character, 약 900번째 문자)로 실패했습니다. 재시도와 describe_figures 후 재시도도 같은 결과였습니다. 원문에 제어 문자가 섞여 있거나 번역 응답을 파싱하는 단계에 문제가 있을 가능성이 큽니다. 문서는 기술 문서(연구 논문, JARVIS 회로기판 설계 에이전트)로 분류하고 확정했습니다. 번역과 저장 전에 사람이 확인해야 합니다.">tests\test_e2e_paper.py:97: in test_E2E_PAPER_document_to_final_backend_traced
+    t0 = t(); w.codes = publish_paper_posting(w); mark("1_D_document_to_posting", t0); reached = "posting"
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_e2e_paper.py:49: in publish_paper_posting
+    wait_stage(c, rid, "확인 대기", E.TO["stage"])
+tests\test_e2e_paper.py:38: in wait_stage
+    raise AssertionError(f"문서 작업이 {it['stage']}: {it.get('hold_reason') or it.get('reject_reason')}")
+E   AssertionError: 문서 작업이 보류: translate_and_store가 3회 연속 JSONDecodeError(Invalid control character, 약 900번째 문자)로 실패했습니다. 재시도와 describe_figures 후 재시도도 같은 결과였습니다. 원문에 제어 문자가 섞여 있거나 번역 응답을 파싱하는 단계에 문제가 있을 가능성이 큽니다. 문서는 기술 문서(연구 논문, JARVIS 회로기판 설계 에이전트)로 분류하고 확정했습니다. 번역과 저장 전에 사람이 확인해야 합니다.</failure></testcase></testsuite></testsuites>

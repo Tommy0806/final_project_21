@@ -1,0 +1,14 @@
+internal model: qwen3:8b fusion cfg: {'enabled': False, 'min_concepts': 2, 'max_concepts': 4, 'per_concept_k': 5, 'concept_min_chars': 4, 'concept_max_tokens': 500}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights:  22%|##2       | 45/202 [00:00<00:00, 449.00it/s]Loading weights:  45%|####4     | 90/202 [00:00<00:00, 444.73it/s]Loading weights: 100%|##########| 202/202 [00:00<00:00, 800.52it/s]
+This model was loaded in torch.float16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32. Consider comparing inference speeds by loading with `model_kwargs={"dtype": torch.float32}`.
+c01 tail1 concepts 4 off 363.92 s on 195.92 s
+c02 tail1 concepts 4 off 145.16 s on 157.38 s
+c03 tail1 concepts 4 off 87.82 s on 110.75 s
+c04 tail1 concepts 3 off 84.88 s on 133.0 s
+c05 tail1 concepts 4 off 98.77 s on 146.19 s
+c06 tail1 concepts 3 off 89.21 s on 114.35 s
+c07 tail1 concepts 3 off 103.52 s on 128.85 s
+c08 tail2 concepts 4 off 76.9 s on 119.79 s
+c09 tail2 concepts 4 off 86.05 s on 105.65 s
+c10 tail2 concepts 3 off 117.44 s on 92.78 s

@@ -1,0 +1,126 @@
+{
+ "scenario": "low",
+ "version": "agent",
+ "run": 1,
+ "seconds": 326.0,
+ "error": null,
+ "grade": "L3",
+ "avg": 50.0,
+ "path": "agent",
+ "fallback": false,
+ "flags": [],
+ "problem_id": "g3-3141-1",
+ "llm_calls_work": 5,
+ "llm_by_node": {
+  "review": 2,
+  "hyde": 1,
+  "generate": 1,
+  "editor": 1
+ },
+ "elapsed_s": 326.0,
+ "critic_ran": false,
+ "rewrites": 1,
+ "first_verify_ok": false,
+ "rejected": [],
+ "agent": {
+  "turns": 8,
+  "rejects": 0,
+  "ended": "done"
+ },
+ "calls": [
+  [
+   "agent",
+   "anthropic",
+   8,
+   0,
+   11516
+  ],
+  [
+   "editor",
+   "anthropic",
+   1,
+   0,
+   34625
+  ],
+  [
+   "generate",
+   "anthropic",
+   1,
+   0,
+   87380
+  ],
+  [
+   "hyde",
+   "anthropic",
+   1,
+   0,
+   6720
+  ],
+  [
+   "review",
+   "anthropic",
+   2,
+   0,
+   17479
+  ]
+ ],
+ "agent_calls": 8,
+ "grading_ms": [
+  3377,
+  3450
+ ],
+ "steps": [
+  {
+   "step": "review",
+   "at": 11.4,
+   "slot": 1
+  },
+  {
+   "step": "review",
+   "at": 20.8,
+   "slot": 2
+  },
+  {
+   "step": "hyde",
+   "at": 28.7,
+   "chars": 299
+  },
+  {
+   "step": "search",
+   "at": 30.7,
+   "n": 1,
+   "hits": 3
+  },
+  {
+   "step": "write",
+   "at": 120.0,
+   "type": "heap",
+   "docs": 4
+  },
+  {
+   "step": "verify",
+   "at": 201.5,
+   "ok": false,
+   "errors": [
+    "REF_TOO_SLOW:1255ms > 제한의 50%"
+   ],
+   "after_fix": 0
+  },
+  {
+   "step": "fix",
+   "at": 237.7
+  },
+  {
+   "step": "verify",
+   "at": 317.2,
+   "ok": true,
+   "errors": [],
+   "after_fix": 1
+  },
+  {
+   "step": "persist",
+   "at": 326.0,
+   "problem_id": "g3-3141-1"
+  }
+ ]
+}

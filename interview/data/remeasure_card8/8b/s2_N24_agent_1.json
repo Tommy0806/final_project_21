@@ -1,0 +1,453 @@
+{
+ "person": "N24",
+ "level": "good",
+ "version": "agent",
+ "run": 1,
+ "seconds": 1759.7,
+ "status": "done",
+ "graph_version": "s2-agent-1",
+ "flags": [
+  "agent_item_time_limit"
+ ],
+ "tech_score": 68.3,
+ "provisional": false,
+ "items": 10,
+ "tails": 5,
+ "retries": 0,
+ "supps": 0,
+ "fallbacks": 0,
+ "safe_frames": 2,
+ "rejected": 0,
+ "turns": [
+  {
+   "item": 1,
+   "kind": "q1",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "부품 불량 분류에서 모델 학습과 평가를 맡으셨는데, 평가는 어떤 방식으로 하셨고 그 방식을 택한 이유는 무엇인가요?",
+   "answer": "불량 분류는 불량이 극소수라 정확도는 의미가 없다고 보고, 불량 클래스의 recall과 precision, PR-AUC를 주 지표로 잡았습니다. 불량을 놓치는 비용이 과검출 비용보다 크기 때문에, 목표 recall을 먼저 정하고 그 조건에서 precision이 나오도록 임계값을 정했습니다. 데이터 분할은 랜덤 대신 생산 로트나 시간 기준으로 나눴는데, 같은 로트의 유사한 샘플이 train과 test에 섞여 성능이 부풀려지는 누수를 의심했기 때문입니다. 이 가설은 랜덤 분할과 로트 분할의 성능 차이로 확인했고, 혼동행렬과 오분류 샘플 로그를 불량 유형·라인별로 쪼개 어디서 놓치는지도 봤습니다. 일반 k-fold는 불량 샘플이 적어 분산이 크고 시간 순서도 지킬 수 없어서, 로트 단위 그룹 교차검증으로 안정성을 보고 최종 성능은 가장 최근 구간을 홀드아웃으로 확인하는 방식을 택했습니다. 이렇게 하면 수치가 보수적으로 낮게 나오지만, 실제 현장 배포 성능에 가까운 값이 의사결정에 더 중요하다고 판단했습니다.",
+   "answer_sentences": 6,
+   "answer_chars": 511,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 64,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 2,
+   "kind": "q2",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "맡았던 일이 중간에 막혀서 진행이 어려웠던 경험을 하나 말씀해 주세요. 그때 상황에서 가장 먼저 무엇을 했고, 그 일을 마무리하기까지 어떻게 이어 가셨나요?",
+   "answer": "특정 프로젝트를 꾸며 말씀드리기보다, 다른 팀 API 연동이 지연돼 일이 막히는 전형적인 상황을 기준으로 제가 일하는 방식을 말씀드리겠습니다. 가장 먼저 원인을 가설로 나눴습니다. 상대 팀 일정 문제인지, 스펙 불일치인지, 우리 쪽 환경 문제인지를 따로 봤습니다. 그리고 요청·응답 로그, 에러 코드, 스테이징 호출 실패율을 확인해 어디서 끊기는지 사실부터 잡았습니다. 원인이 상대 쪽 지연으로 좁혀지면 선택지는 기다리기, mock으로 먼저 개발하기, 범위를 줄여 먼저 출시하기였고, 기다리면 일정 리스크가 커지고 mock은 나중에 재작업 비용이 생긴다는 트레이드오프가 있었습니다. 저는 인터페이스 계약을 문서로 합의한 뒤 mock으로 우리 쪽 개발을 병행하고 핵심 기능부터 출시하는 쪽을 택했는데, 막힌 구간만 분리하면 나머지 진행은 지킬 수 있기 때문입니다. 이후 이해관계자에게 영향 범위와 새 일정을 공유하고 상대 팀과 짧은 주기로 점검하다가, 연동이 열리면 통합 테스트로 마무리했습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 500,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 87,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 3,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 76.0,
+   "question": "이 상황에서 추론 서버가 영상을 모델에 넣기 전에 무엇을 어떤 기준으로 확인해야 하는지, 그리고 문제가 있는 영상은 어떻게 처리할지 설계 선택과 그 이유를 말씀해 주세요.",
+   "answer": "가장 위험한 건 오류 없이 확률이 나오는 조용한 실패라고 보고, 원인 가설은 비트 깊이, MONOCHROME1 반전, Rescale·Window 태그 누락, 픽셀 간격 차이 때문에 입력 분포가 학습 때와 달라지는 것입니다. 그래서 모델 앞에 검증 게이트를 두고 BitsStored, PixelRepresentation, PhotometricInterpretation, 해상도, PixelSpacing, Modality, BodyPart·ViewPosition을 필수 스키마로 확인하고, 픽셀 배열도 min·max, 히스토그램, 분산 같은 통계로 학습 분포 범위와 비교합니다. 정규화는 태그를 맹신하지 않고 BitsStored 기준으로 스케일링하고 MONOCHROME1이면 반전하며, 학습과 서빙이 같은 전처리 모듈을 공유하게 해 불일치를 막습니다. 문제 영상 처리에는 전부 거부, 추정 보정 후 진행, 사람에게 넘기기라는 선택지가 있는데, 전부 거부하면 안전하지만 급한 환자의 우선순위가 비고, 무리한 보정은 틀린 값을 높은 확신으로 내놓을 위험이 있습니다. 저는 등급제를 택해서, 반전이나 비트 깊이 차이처럼 복구 가능한 문제는 규칙으로 보정하고 보정 내역을 로그에 남기며, 필수 태그가 없는 데다 통계까지 이상하거나 흉부 영상이 아닌 경우는 점수를 내지 않고 'AI 미분석'으로 표시해 일반 큐에서 판독자가 직접 보게 합니다. 운영에서는 장비·기관",
+   "answer_sentences": 7,
+   "answer_chars": 811,
+   "situation": "루미스캔 추론 서버가 PACS에서 받은 흉부 X-ray(DICOM)는 12비트·16비트 등 장비별로 다르고 태그가 비거나 비정상일 수 있는데, 학습 형식만 가정한 모델이 이런 영상도 오류 없이 확률을 내 판독 우선순위를 정합니다. 이때 무엇을 고려해야 할까요?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 95,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.0,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 0
+   }
+  },
+  {
+   "item": 4,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 75.0,
+   "question": "이 상황에서 검증 게이트의 기준이 학습 데이터와 실제 데이터의 분포 차이를 충분히 반영하고 있는지 확인하는 방법은 무엇일까요?",
+   "answer": "학습 데이터와 실제 데이터의 분포 차이를 확인하기 위해, 검증 게이트 기준값을 기준으로 실제 데이터의 분포를 시각화해 비교해야 합니다. 이상 의심 비율이 감소한 이유는 데이터 분포 차이로 인한 모델의 일반화 능력 저하일 수 있습니다. 히트맵과 비율 변화를 함께 분석해 특정 영역의 감지 능력 저하를 파악해야 합니다. 기준값 조정 시, 정밀도와 재현율의 균형을 유지하면서도 실제 데이터에 적응하는 방향으로 설정해야 합니다. 데이터 분포 차이를 반영하지 못하면 모델의 신뢰도가 떨어지기 때문에 검증 게이트의 적절성을 반드시 점검해야 합니다.",
+   "answer_sentences": 5,
+   "answer_chars": 300,
+   "situation": "새로 교체된 흉부 X-ray 장비에서 찍은 영상의 이상 의심 표시 비율이 감소했고, AI가 미리 표시해 주는 비율도 떨어졌습니다. 판독의가 직접 이상으로 판정한 영상은 기흉이나 결절처럼 눈에 띄는 소견이 있었지만, 확률이 판정 기준값 바로 아래에 몰려 있었고, 히트맵도 특정 부위를 가리키지 않았습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 70,
+    "nli": {
+     "neutral": 0.0017287124390413277,
+     "entailment": 0.9970478387662687,
+     "contradiction": 0.0012234487946901486
+    },
+    "card": {
+     "len": 169
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.06,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 5,
+   "kind": "tail2",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 2,
+   "fallback": false,
+   "score": 70.0,
+   "question": "이 상황에서 검증 게이트가 학습 데이터와 실제 데이터의 분포 차이를 충분히 반영하고 있는지 평가하는 방법은 무엇일까요?",
+   "answer": "검증 게이트의 정확도를 평가하기 위해 실제 데이터와 학습 데이터의 분포 차이를 비교해야 합니다. 이상 의심 비율이 감소한 이유는 데이터 분포가 달라졌을 수 있으므로, 분포 차이를 측정하는 지표인 Kullback-Leibler Divergence를 사용해 분석합니다. 또한, 히트맵과 판독의의 판단을 비교해 AI가 실제 이상 부위를 감지하지 못하는지 확인해야 합니다.",
+   "answer_sentences": 3,
+   "answer_chars": 204,
+   "situation": "새로 교체된 흉부 X-ray 장비로 찍은 영상에서 이상 의심 표시 비율이 감소했고, AI의 이상 의심 비율도 떨어졌습니다. 판독의가 직접 이상으로 판정한 영상은 기흉이나 결절처럼 눈에 띄는 소견이 있었지만, 확률이 판정 기준 바로 아래에 몰려 있었고, 히트맵도 특정 부위를 가리키지 않았습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 70,
+    "nli": {
+     "neutral": 0.011901773747234234,
+     "entailment": 0.9874683786570037,
+     "contradiction": 0.0006298475957621039
+    },
+    "card": {
+     "len": 164
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 1.0,
+     "attempts": 1,
+     "resolved": false,
+     "overlap_after": 0.85
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 6,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 72.0,
+   "question": "이 상황에서 의심 점수를 입장 제어에 어떻게 반영할지, 그 기준을 무엇을 보고 정할지 설명해 주세요. 그리고 오판했을 때의 피해를 줄이는 방법을 두 종류의 오판 비용을 비교하면서 말씀해 주세요.",
+   "answer": "원인 가설은 소수의 매크로가 요청 간격이 기계적이고 기기와 IP를 돌려 쓰면서 오픈 순간에 몰려 앞 순번을 잡았다는 것이고, 대기열 진입 로그의 시각 분포, 기기·IP 군집, 요청 간격 분산으로 확인하겠습니다. 의심 점수는 차단 기준으로 쓰지 않고 구간별로 마찰을 달리하는 데 쓰겠습니다. 낮은 구간은 그대로 통과시키고, 중간 구간은 입장 직전에 캡차나 본인 인증을 요구하며, 확신이 매우 높은 구간만 후순위 이동이나 결제 차단을 하겠습니다. 기준은 감으로 정하지 않고 과거 판매 로그에서 확인된 매크로 패턴과 정상 사용자 분포를 겹쳐서 구간별 정밀도를 보고 정합니다. 매크로가 1% 미만이면 임계값을 낮출수록 오탐된 정상 사용자 수가 매크로 수를 압도하기 때문입니다. 두 오판을 비교하면, 정상 사용자를 막는 오판은 신뢰 훼손이 크지만 추가 인증으로 풀 수 있어 복구가 가능합니다. 반면 매크로를 통과시켜 좌석을 놓치면 되돌릴 수 없으므로 가역적인 조치는 넓게, 비가역적인 차단은 좁게 적용하겠습니다. 사람이 확인할 수 없으니 인당 구매 수량 제한과 결제 단계 재검증을 두고, 캡차 통과율·이탈률·문의량을 실시간으로 보며 구간을 조정해 피해를 줄이겠습니다.",
+   "answer_sentences": 8,
+   "answer_chars": 592,
+   "situation": "매크로 계정이 1%도 안 되는데 일부가 대기열 앞 순번을 차지했습니다. 의심 점수 기준을 낮추면 정상 사용자가 걸러지고 높이면 매크로가 통과합니다. 사람이 확인할 수 없고 놓친 좌석은 되돌릴 수 없다면 어떻게 대응하시겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 108,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.19,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 0
+   }
+  },
+  {
+   "item": 7,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 70.0,
+   "question": "'원인 가설은 소수의 매크로가 요청 간격이 기계적이고 기기와 IP를 돌려 '라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+   "answer": "요청 간격이 규칙적이라면 서버 로그에서 일정 시간 간격으로 요청이 발생하는 패턴을 확인할 수 있습니다. 기기와 IP가 반복해서 변경되는 경우, 로그에서 같은 IP와 기기 조합이 반복적으로 나타나는지 확인했습니다. 이로 인해 요청이 기계적으로 생성된 것으로 판단했습니다.",
+   "answer_sentences": 3,
+   "answer_chars": 150,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 78,
+    "nli": {
+     "neutral": 0.028647122503126784,
+     "entailment": 0.9659570854016644,
+     "contradiction": 0.005395792095208818
+    },
+    "card": {
+     "dropped": [
+      "safe_frame"
+     ]
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.1,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": true,
+    "code_flags": [
+     "yes_no"
+    ],
+    "safe_frame": true,
+    "code_flags_after": [
+     "yes_no"
+    ],
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 8,
+   "kind": "tail2",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 2,
+   "fallback": false,
+   "score": 60.0,
+   "question": "같은 접속 환경을 사용하는 정상 사용자가 오차로 판단될 위험이 있는지, 구간별 마찰 달리기 방식을 적용할 경우 이를 어떻게 방지할 수 있을까요?",
+   "answer": "같은 환경에서 오차 발생 가능성을 줄이려면 사용자 행동 패턴 분석을 통한 이상 탐지 시스템 도입이 필요합니다. 구간별 마찰 달리기 방식은 정상 사용자에게 오차로 판단될 수 있으므로, 사용자 식별 기준을 강화하고, 경고 기준을 동적 조정해야 합니다. 정상 사용자 보호와 시스템 안정성 사이의 트레이드오프를 고려해, 행동 분석과 정책 유연성의 균형을 유지해야 합니다.",
+   "answer_sentences": 3,
+   "answer_chars": 203,
+   "situation": "같은 접속 환경을 쓰는 정상 사용자를 근사 단계에서 가려낼 수 없고, 예매 도중 경고를 받은 계정에 대한 조치 방안도 정하지 못했습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 80,
+    "nli": {
+     "neutral": 0.0021990427280560282,
+     "entailment": 0.9964839962456137,
+     "contradiction": 0.0013169610263302808
+    },
+    "card": {
+     "len": 76
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.04,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": true,
+    "code_flags": [
+     "no_quote"
+    ],
+    "safe_frame": false,
+    "code_flags_after": [],
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 9,
+   "kind": "main",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 76.0,
+   "question": "신뢰도가 '높음'인데 위치가 틀린 경우를 신뢰도 신호가 얼마나 잡는지 어떤 데이터와 지표로 평가하고, 경고 기준은 놓침과 오경보 중 무엇을 더 감수할지 근거를 들어 말씀해 주세요.",
+   "answer": "먼저 가설은 새 코팅으로 바닥 반사나 질감이 바뀌어 광류나 비전 기반 위치추정이 천천히 누적 드리프트를 일으켰고, 신뢰도는 센서 간 내부 일관성만 보기 때문에 계속 '높음'으로 나왔다는 것입니다. 확인은 해당 비행의 광류 품질, 특징점 수, 비전과 IMU의 속도 불일치, 필터 잔차 추이를 로그로 보고, 코팅 전후 바닥에서 같은 경로를 반복 비행해 비교하는 방식으로 합니다. 실제 위치 측정 장치가 없으니 테스트 구역에 바닥 격자나 마커, 천장 카메라 같은 임시 기준 위치를 깔아 정답 데이터를 만들겠습니다. 평가 지표는 '신뢰도 높음인데 오차가 0.5m를 넘은 비율', 보정 곡선과 ECE, 그리고 드리프트 구간을 얼마나 빨리, 몇 퍼센트나 잡는지 재현율과 탐지 지연입니다. 선택지는 신뢰도 임계값만 올리는 방법과 신뢰도와 독립된 신호를 더하는 방법인데, 전자는 오경보로 점검 범위를 깎으니 후자를 택하겠습니다. 구체적으로는 비전과 IMU의 불일치, 누적 드리프트 속도, 마커를 만났을 때의 위치 보정량을 독립 지표로 쓰겠습니다. 기준은 오경보보다 놓침을 더 감수하지 않겠습니다. 선반 충돌은 안전과 설비 손실이 큰 비용이라 재현율을 우선하고, 대신 경고 시 비행을 중단하지 않고 가까운 마커에서 재보정하도록 해 오경보의 비용을 낮추겠습니다.",
+   "answer_sentences": 8,
+   "answer_chars": 640,
+   "situation": "물류 공장 점검 드론이 새로 코팅한 바닥에서 2분 남짓 서서히 경로를 벗어나 1.4m 이탈 끝에 선반에 닿았지만, 관제 화면은 정상 경로였고 신뢰도도 계속 '높음'이었으며 실제 위치를 재는 장치도 없습니다. 경고를 늘리면 점검 범위가 줄어드는 상황에서, 이런 이탈을 어떻게 다루겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 100,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.09,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 1
+   }
+  },
+  {
+   "item": 10,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 65.0,
+   "question": "'먼저 가설은 새 코팅으로 바닥 반사나 질감이 바뀌어 광류나 비전 기반 위'라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+   "answer": "가설은 코팅 변경으로 인한 반사 및 질감 변화로 판단했습니다. 근거는 기존 코팅과 비교해 반사율이 15% 상승했고, 비전 센서의 정확도가 10% 감소했습니다. 확인 방법으로는 반사율 측정 데이터와 비전 센서 로그를 분석했습니다. 선택지는 코팅 재도포 또는 센서 교체였으나, 재도포는 비용이 적게 들고, 센서 교체는 시스템 변경이 필요해 재도포를 선택했습니다.",
+   "answer_sentences": 4,
+   "answer_chars": 200,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 78,
+    "nli": {
+     "neutral": 0.17276068134808328,
+     "entailment": 0.8221853742366743,
+     "contradiction": 0.005053944415242421
+    },
+    "card": {
+     "dropped": [
+      "safe_frame"
+     ]
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.49,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": true,
+    "code_flags": [
+     "yes_no"
+    ],
+    "safe_frame": true,
+    "code_flags_after": [
+     "yes_no"
+    ],
+    "card_forbid_masked": null
+   }
+  }
+ ],
+ "llm_calls": 60,
+ "llm_fail": 0,
+ "agent_calls": 30,
+ "calls": [
+  [
+   "anthropic",
+   "agent",
+   30,
+   0,
+   52394
+  ],
+  [
+   "anthropic",
+   "eval",
+   3,
+   0,
+   37647
+  ],
+  [
+   "anthropic",
+   "nontech_eval",
+   2,
+   0,
+   7768
+  ],
+  [
+   "anthropic",
+   "q1",
+   1,
+   0,
+   7420
+  ],
+  [
+   "anthropic",
+   "q2",
+   1,
+   0,
+   2179
+  ],
+  [
+   "anthropic",
+   "q_main",
+   3,
+   0,
+   48161
+  ],
+  [
+   "anthropic",
+   "q_shorten",
+   4,
+   0,
+   32784
+  ],
+  [
+   "anthropic",
+   "summary",
+   1,
+   0,
+   11542
+  ],
+  [
+   "ollama",
+   "eval",
+   5,
+   0,
+   832492
+  ],
+  [
+   "ollama",
+   "q_rewrite",
+   4,
+   0,
+   29972
+  ],
+  [
+   "ollama",
+   "q_shorten",
+   1,
+   0,
+   6321
+  ],
+  [
+   "ollama",
+   "q_tail",
+   5,
+   0,
+   367438
+  ]
+ ],
+ "leak_rows": 0,
+ "error": null,
+ "internal_model": "qwen3:8b",
+ "sim_prompt": "v3",
+ "family": [
+  "AI",
+  "MED"
+ ]
+}

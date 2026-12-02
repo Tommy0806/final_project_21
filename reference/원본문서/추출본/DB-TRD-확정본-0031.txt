@@ -1,0 +1,442 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ ​Nov 11, 2026 · ​@YOUNGCHAN
+개요
+정돌테크 면접 시스템의 데이터는 Postgres 하나에 담깁니다. 표(RDB)와 벡터(pgvector)가 같은 DB
+에 있어, 검색 근거·평가·결정을 FK로 직접 묶습니다. 이 문서는 migration 0031 기준 확정된 내용만 담
+습니다. 바뀐 결정의 이력은 DB TRD 원본의 [대체됨] 표시에 남아 있습니다.
+ 항목 내용
+ 범위 단일 회사(정돌테크) 프로토타입. 회사(테넌트) 칸 없음
+ 환경 Docker pgvector/pgvector:pg17 , Python 3.12,
+ psycopg3, Alembic( sql/NNNN_*.sql +
+ NNNN_down.sql )
+ 규모 테이블 78 · 뷰 27 · 함수 12(트리거 함수 제외) · 트리거 42
+ 벡터 bge-m3 1024차원, HNSW(코사인, 기본값 m
+ 16·ef_construction 64) —
+ doc_chunks.embedding · resume_text_units.embe
+ dding
+ 전체 칸 ERD·스키마 페이지 (실제 DB에서 뽑음)
+역할 원칙
+ 판단 = 사람(담당관). 사람 판단은 1차 합격 선택과 최종 선발 두 곳.
+ DB 쓰기·상태 변경 = 코드(LangGraph 노드). DB는 트리거·CHECK로 규칙을 한 번 더 막음.
+ 글 = LLM. 출력은 코드 검사 뒤 저장.
+ 사람·시스템 결정, 보고서, 순위 판, 코퍼스 판은 쌓기만 하고 고치지 않음.
+ 기간·기준 값은 DB 한 곳( hiring_policy , gate_coding_by_grade )에 두고 코드에 적지 않
+ 음.
+ tier 1·2 기밀 문서는 온프레미스 LLM만. 외부 API 호출 여부는 뷰로 항상 점검.
+전체 흐름과 상태 전이
+지원 건 상태는 허용된 전이만 갈 수 있고( status_transitions + 트리거), 사람의 판단은 1차 합격과
+최종 선발 두 곳뿐입니다.
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+지원 건 상태 흐름 · 11개 상태, 담당관 결정 2곳
+ 다음 상태 가 확인하는 조건
+ DB
+ screen_passed · screen_rejected 최근 1차 결정이 pass · reject
+ invite_sent 살아 있는 응시 안내가 있음
+ coding 응시 기한 안
+ no_show 응시 기한이 지남(안내 발송됨) 또는 공고가 닫힘(코딩·화상
+ 중)
+ report_ready 종합 보고서가 있음
+ final_pass · final_fail 최근 최종 결정이 pass · reject
+새 지원 건은 submitted로만 들어오고, 불합격·불참이 되면 보관 기한( retain_until , 3일)이 자동으
+로 채워집니다.
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+테이블 묶음
+테이블 78개는 8개 묶음으로 나뉩니다. 모든 단계 기록은 지원 건( applications.application_id )
+에 이어집니다. 칸·타입·CHECK·트리거는 ERD 페이지에 있습니다.
+ 묶음 테이블 역할
+ 공고·기 job_families, job_postings, posting_skills, 공고(직군·레벨·필수 언어·경력 범위·HRQ·
+ 준 job_descriptions, skills, skill_aliases, 제품·모집 인원·마감), 기술 사전, 루브릭, 알
+ skill_field_map, rubrics, 고리즘 유형 18개·등급별 허용
+ prompt_contexts, algo_type,
+ grade_allowed_type
+ 지원자· candidates, candidate_pii, applications, 개인정보는 candidate_pii로 분리. 서술
+ 이력서 resumes, resume_careers, 칸은 resume_text_units(100자 넘으면
+ resume_educations, resume_projects, 요약 → 벡터)
+ resume_awards, resume_certs,
+ resume_trainings, resume_essays,
+ resume_skills, resume_skill_items,
+ resume_text_units
+ 회사 문서 company_docs, doc_chunks, doc_chunks = 활성 판(검색),
+ ·검색 corpus_versions, chunk_versions, 판별 보관(기록 근거),
+ chunk_versions =
+ retrieval_pairs 검색 짝
+ 차 서류
+ 1 screening_filters, 하드 필터 비고, AI 요건 라벨·결론, 검색 근
+ 평가 screening_evaluations, screening_labels, 거·유사도
+ screening_similarity_opinions,
+ screening_dept_matches,
+ resume_evidence, resume_similarity
+ 결정·상 status_transitions, screening_decisions, 허용 전이, 담당관·시스템 결정, 정책 값, 응
+ 태·안내 final_decisions, hiring_policy, 시 안내·장치 점검·지원자 안내
+ gate_coding_by_grade, coding_invite,
+ device_check, applicant_notice
+ 코딩 테스 coding_session, coding_problem, 문제 판본·오답·채점 표본, 배정·제출·리뷰,
+ 트 coding_wrong_code, coding_case, 응시 결과
+ coding_attempt, coding_submission,
+ coding_review, coding_result
+ 화상 면접 interview_session, interview_turn, 세션·문항·근거·평가·결과, LLM 호출 감사
+ interview_evidence, interview_eval,
+ interview_result, interview_llm_call,
+ interview_context_eval
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 묶음 테이블 역할
+ 종합·순 final_report, final_report_ref, S3 보고서·근거·LLM 감사, LLM 순위, 감
+ 위·감정 final_report_llm_call, rank_comparison, 정 참고 수치
+ llm_ranking_run, llm_ranking,
+ interview_affect_run, interview_affect,
+ interview_affect_value,
+ interview_affect_pad,
+ interview_affect_trait, affect_note,
+ affect_axis, pad_map_version, pad_map,
+ trait_formula_version
+ schedules · schedule_changes ( 날짜 입력 일정) 2개는 기록 보관용으로만 남아 있고 쓰지 않습니
+다.
+회사 문서·코퍼스·검색
+코퍼스는 corpus_v3_1110b 19개 파일(366문서·2,154섹션)이고, 문서 메타데이터와 벡터가 같은 행에
+있어 필터와 벡터 검색을 SQL 한 번에 겁니다. 검색은 v_search_chunks 뷰로 합니다.
+문서 단위 ( company_docs ): doc_id·title,
+doc_type(incident·unit_code·criteria·project·research·open_issue·test_result·notice·tale
+ 차 차
+nt), tier, disclosure(public·abstract·internal), status, stages(1 ·2 ), topic, paired_doc( 공
+개판 상세판
+ ↔ ), version·is_active.
+청크 단위 ( doc_chunks ): sec·heading, topic, dept(팀, 여러 개), level(신입·주니어·시니어),
+ct_band(코딩 난이도 구간), related(관련 문서), forbid(밖으로 나가면 안 되는 낱말), algo(알고리즘
+유형 키), chunk_text·embed_text(문서 제목 > 섹션 제목 + 본문), embedding, embed_model.
+ 기준 값
+ tier 0 공통 기준 · 1·2 기밀(온프레미스만) · 3 공개. tier 4는 적
+ 재 거부
+ 1차(외부 LLM) 노출 tier 3 85문서(564섹션) + stages에 1차가 있는 tier 0 19
+ 문서(243섹션)
+ 제품 topic MED 루미스캔 · DRN 스카이패스 · FAC 팩토리워치 · TKT
+ 줄서기 · PAY 페이셈 · CSB 말동무 · COMMON
+ 팀 dept AI · BE · FE · EMB · DATA ( job_families )
+ 부서 HRQ(팀 × 사업부, 17번 부서인력요청서) → 공고
+ hrq_doc
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+코퍼스 판: 적재는 load_docs --corpus-version <이름> 으로 하고, 판 이름은 필수·중복 불가입니
+다. 적재 뒤 snapshot_corpus() 가 청크를 chunk_versions 에 쌓고(고치지 않음), 활성 판은 하나
+입니다. 1차·화상·종합의 근거는 모두 (판, 청크)를 가리켜, 문서가 바뀌어도 그때 본 글을 다시 볼 수 있습
+니다.
+검색 짝 ( retrieval_pairs , 사용 중 12개)
+ 단계 짝 대상 방식
+ 1차 strength_vs_jdcheck CRT-JDC-‹ 공고 직군› (criteria, tier 0) hybrid 상위
+ 5
+ 차
+ 1 resume_vs_hrq 공고 HRQ› (s2 제외)
+ ‹ hybrid 상위
+ 5
+ 차
+ 1 tech_vs_hrq_req 공고 HRQ› 요건 → 그 지원자 이력서 (s2 제외)
+ ‹ designated
+ 30
+ 차
+ 1 project_vs_project · project, tier 3 (dept·level 필터) hybrid 상위
+ tech_vs_project 3
+ 차
+ 1 tech_vs_incident incident 공개판, tier 3 hybrid 상위
+ 3
+ 합격 hyde_talent TAL-02 (인재상) HyDE 상위 3
+ 후
+ 화상 video_main project·incident, tier 3 hybrid 상위
+ (topic·dept·ct_band) 3
+ 화상 video_f1 incident·open_issue·project·test_result, hybrid 상위
+ tier 2 (topic·dept) 3
+ 화상 video_f2 research·project, tier 1 (topic) hybrid 상위
+ 3
+ 화상 video_card · CRT-CARD-% · TAL-02 (tier 0) designated
+ video_talent 3·5
+공고 직군›·‹공고 HRQ› 자리( <dept> · <hrq> )는 공고 값으로 바뀝니다. hybrid = BM25 + 벡터를
+‹
+RRF로 합침(BM25는 검색 코드, DB에는 순위· rrf_score 만 저장). 재정렬은 점수만 붙이고 순서는
+RRF를 따릅니다. HNSW 조정·양자화는 구현 뒤 측정하고 정합니다.
+1 차 서류
+차는 지원 마감( apply_until ) 뒤 일괄로 돌고, 점수·자동 탈락 없이 담당관 결정으로만 다음 단계가
+1
+열립니다.
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 1.하드 필터(SQL, screening_filters ): 필수 언어({python}·{java}·{python, java})와 IT 관련
+ 경력 구간(신입 0~23 · 주니어 24~59 · 시니어 60~개월)을 봅니다. 맞지 않아도 상태는
+ submitted 그대로이고, note 에 “필수 요건 없음: java”, “관련 경력 N개월 — 공고 범위와 다름”,
+ “미판정 경력 — 면접관 확인”을 남깁니다.
+ 2. AI 평가( screening_evaluations · screening_labels ): 요건 = 공고 HRQ 요건 항목
+ ( v_posting_requirements , 필수·우대). 요건별 라벨 + 근거 인용 + AI 결론(참고)
+ recommend·not_recommend·hold(+이유), NULL = 실패. 화면 conclusion_display = 추
+ 천·비추천·빈칸(hold·NULL), 원값은 상세 칸.
+ 3. 근거( resume_evidence · resume_similarity ): 이력서 단위 ↔ (코퍼스 판, 청크), 짝 이름,
+ BM25·벡터 순위와 RRF 점수. 1차 짝에는 tier 1·2 청크가 들어갈 수 없음.
+ 4. 담당관 결정( screening_decisions , 쌓기만): submitted일 때만 pass·reject·hold. 최근 결정
+ 이 pass면 screen_passed, reject면 screen_rejected. hold는 submitted에 머물고, 3일이 지
+ 나면 시스템이 system:hold_expired reject를 넣어 자동 불합격합니다.
+ 5. 합격 후 단계: 포부·성격 서술( phase = post_pass )은 1차 합격(최근 결정 pass) 뒤에만 적재되
+ 고, hyde_talent 검색이 열립니다. 끝나면 coding_waiting.
+이력서 서술 칸은 100자를 넘으면 요약해 벡터로 넣고, 요약이 두 번 실패하면 원문을 씁니다. 개인정보는
+candidate_pii 에만 두고, LLM에는 가린 글만 보냅니다.
+응시 안내·코딩 테스트
+담당관이 웹에서 응시 안내를 한 번 보내고, 지원자는 기한 안에 한 접속으로 코딩과 화상을 이어서 봅니
+다. 날짜 예약은 없습니다.
+응시 안내 ( coding_invite )
+ coding_waiting에서만 발송, 지원 건당 1회(재발송 없음). 발송자·발송 시각을 남기고 상태는
+ invite_sent.
+ 링크 토큰은 해시만 저장. 발송 시각·만료·토큰은 고치지 않음.
+ 응시 기한 = min(발송 + 7일, 전형 마감, 담당관이 공고를 닫은 시각) — invite_expiry() . 기한
+ 시각부터 접속 불가. 닫힌 공고에는 안내를 보낼 수 없음.
+ 기한 안 미응시 = no_show. 공고가 닫힌 뒤 코딩·화상 중 멈춘 건도 no_show.
+ 장치 점검( device_check ) = 화상 직전 한 번, 링크당 최대 3회. 실패 뒤 조치는 고객사 운영 몫.
+코딩 테스트
+ 표 확정 내용
+ coding_session 지원 건당 1개. invite_sent(기한 안 링크)·coding에서만
+ 생성. graph_thread_id·graph_version
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 표 확정 내용
+ coding_problem (problem_id, version) 판본 행 . slot 1·2·3, grade L1~L5,
+ 키
+ type = algo_type , mode stdin·func, origin
+ ai_written·ai_revised·ai_live, status draft →
+ validated → approved → retired. 1·2 번은 가 만들고
+ API
+ approved_by = 'system:auto'
+ coding_wrong_code·coding_case 1·2번을 로 올리려면 오답 2개 이상, 채점 표본 5
+ validated
+ × 20,모든 오답이 표본에서 걸려야 함. 시험에 쓰인 판본은
+ 고칠 수 없음 만
+ (retired )
+ coding_attempt 슬롯이 맞고 approved(ai_live는 validated도)만 배정.
+ 1·2번 유형 겹침 없음. 3번 배정 문제 등급 =
+ coding_result.q3_grade
+ coding_submission·coding_review 코드 원문(note ≤ 1500자), 문항별 리뷰·품질 판정
+ (quality_eval)
+ coding_result q1·q2_partial, q3_scaled(= 등급 시작 + 40 × 통과율),
+ q3_grade, related(tier 3 문서만 ),
+ weakness_summary, interview_band( 화상 시작 난이
+ 도 )·band 산출 기록 , nli_check, s1_trace
+코딩 추천 기준(gate)은 3번 문제 등급별입니다: L1 40 · L2 51 · L3·L4·L5 60
+( gate_coding_by_grade ). 등급별 최고점은 L1 40 · L2 55 · L3 70 · L4 85 · L5 100입니다.
+화상 면접
+화상은 코딩에 이어 같은 접속에서 열리고, 문항마다 근거를 (코퍼스 판, 청크)로 남기며 tier 1·2 글이 들
+어간 호출은 온프레미스로만 보냅니다.
+ 표 확정 내용
+ interview_session 지원 건당 1개, coding·interview에서만 생성.
+ thread_id·graph_version·corpus_version(판),
+ start_band·band_source(코딩 interview_band, 없으
+ 면 이력서 + '중'), topic_order, consent_api,
+ settings(jsonb)
+ interview_turn 세션
+ ( , item).비기술 기술
+ q1·q2 / 깊이
+ main·retry·f1·f2.
+ 문항별 난이도
+ main 0 · retry 0~1 · f1 1 · f2 2. band,
+ 공고 직군 목록
+ min_tier, jdc_id( JD ), card_ids,
+ 는 비어 있을 수
+ fallback, checks·meta(jsonb). answer
+ 있음
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 표 확정 내용
+ interview_evidence 판 청크 세션과
+ role question·gen·eval·card·talent, ( , ).
+ 같은 판만 청크는 그 문항 . tier 1·2 일 때만 min_tier ≤ tier
+ interview_eval 문항별 평가(잘한 점·부족한 점, 깊이·점수)
+ interview_result tech_score(100점), recommendation
+ recommend·extra_interview·not_recommend(S2 추
+ 천, 화면에서는 상세 칸만), final_route
+ interview_llm_call 호출 감사(provider·model·min_tier 등)
+ interview_context_eval 문맥 평가 기록
+ 난이도 이동: 본 질문 < 40점이면 한 단계 낮춘 같은 주제 새 문서로 재질문(retry), 꼬리로 갈 때마
+ 다 한 단계 올림. 문항별 사용 밴드는 interview_turn에 남음.
+ 기밀 경로 점검: v_interview_confidential_external = min_tier 1·2인데 provider가
+ ollama가 아닌 호출. 항상 0건이어야 함.
+ 화상 검색 짝 5개는 앞 절의 검색 짝 표(video_main·f1·f2·card·talent).
+ 원본 영상은 저장하지 않습니다.
+종합 평가·순위·예비 합격자·최종 결정
+종합 점수는 없습니다. 화면 점수는 코딩 3번 점수(q3_scaled)와 화상 tech_score를 따로 보여 주고,
+'AI 추천(참고)'은 S3 결론 하나입니다.
+종합 보고서 ( final_report )
+ 지원 건당 1개, interview 상태에서만 넣고 넣은 뒤 고치지 않음. 화상 세션과 같은 코퍼스 판.
+ status ok·delayed(judge 실패 = '보고서 지연', 결론 없음), checks(확인 필요),
+ judge(FinalJudge jsonb), conclusion
+ recommend·extra_interview·not_recommend·hold + 이유, auto_hold, verify, flags,
+ judge 호출 ≤ 3.
+ 근거 final_report_ref : src = turn(화상 문항)·coding(문항 1·2·3)·screening(1차 요건
+ ID)·resume_skill(resume_skills 행)·resume_essay('기술수행경험'). 그 지원 건 기록만 받음.
+ LLM 호출 final_report_llm_call : judge·affect_agent(affect_agent는 ollama만). tier
+ 1·2 외부 호출 점검 = v_final_confidential_external 0건.
+ 저장하면 상태 report_ready.
+추천 기준 (gate_pass): 코딩 3번 q3_scaled ≥ 등급별 기준(L1 40·L2 51·L3~L5 60) 그리고
+tech_score ≥ 70. 점수·등급이 없으면 미충족. v_final_ranking.gate_pass 로 계산하고 코드는
+이 칸을 읽음.
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+순위 ( v_final_ranking , 공고별, 저장하지 않는 뷰)
+ 1. recommend 중 LLM 최신 판에 있는 지원자 — LLM 순위(position) 순.
+ 2. recommend인데 아직 판에 없는 지원자 — '순위 대기', 점수 순.
+ 3. 그 밖(추가 면접·비추천·보류) — 점수 순(코딩 3번 ↓ → tech_score ↓ → 보고서 저장 시각 ↑).
+LLM 순위는 rank_comparison (둘씩 비교, 묻는 순서 ab·ba 두 번, 쌓기만)과
+llm_ranking_run · llm_ranking (갱신마다 새 판, source llm·score_fallback)에 남습니다. 비교·
+순위는 같은 공고의 recommend 지원자만. 점수 순은 score_rank 칸으로 함께 보여줍니다.
+예비 합격자 (표시 라벨, 상태 아님)
+ LLM 순위 상위 5명(preliminary_top).
+ 모자라면 충원: 추천 아님 그리고 (코딩 3번 > 75 또는 화상 > 75). 순서 = 보류 → 추가 면접 → 비추
+ 천, 같은 결론 안에서 gate_pass 먼저, 그다음 점수 순. L1~L3은 코딩 최고점이 75 이하라 화상 점수
+ 로만 들어옴.
+ 그래도 남으면 빈칸. 결론이 없는 보고서(지연)는 충원 대상 아님.
+ 칸: preliminary, preliminary_order, preliminary_reason(추천 / 충원 + 결론·gate·75 넘은 점
+ 수 종류).
+최종 결정 ( final_decisions , 쌓기만)
+ report_ready 상태에서만, 그 지원 건 보고서(report_id)와 함께.
+ 공고 평가 완료 뒤에만: 공고가 닫혔고(전형 마감 지남 또는 담당관이 닫음) 응시 중
+ (invite_sent·coding·interview)인 지원 건이 없어야 함.
+ 순위 확정 뒤에만: recommend가 없거나, 최신 순위 판이 확정 패스(finalize)이고 recommend
+ 전원을 담고 있어야 함.
+ 결정할 때 그때의 순위·예비 여부·예비 이유 사본을 트리거가 남김. 담당관은 예비 밖 지원자도 고를
+ 수 있음.
+ 최근 결정이 pass면 final_pass, reject면 final_fail. 보류는 3일 뒤 시스템 자동 불합격.
+화면 뷰: v_final_report_display (보고서 한 건, 감정 칸 없음), v_final_compare (공고별 나란
+히, 합산 칸 없음), v_posting_eval_status (공고별 진행·마감·평가 완료·순위 확정).
+감정 참고
+감정은 얼굴(DeepFace, emotion만) 7감정을 PAD를 거쳐 표정 기반 지표 5개로 바꾼 참고 수치입니
+다. 점수·판정·AI 추천·순위·judge 입력에 쓰지 않고, 감정 동의가 있고 기능이 켜져 있을 때만 저장합니
+다.
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 단계 표 값
+ 세션 interview_affect_run 동의·켜짐·상태(done·failed·no_consent·disabled), 얼
+ 굴 모델·백엔드, 계산 판
+ (pad_map_version·trait_formula_version, done이면
+ 필수), affect_agent 상태·도구 ≤ 2회·LLM ≤ 3회
+ 문항 interview_affect 뽑은 프레임·얼굴 찾은 프레임, 표본 부족(low_sample)
+ 원값 interview_affect_value 문항 × 얼굴 7감정
+ (angry·disgust·fear·happy·sad·surprise·neutral) 확
+ 률
+ PAD interview_affect_pad 문항별 P·A·D(−1~1) = Σ 확률 × 감정별 PAD 좌표
+ 지표 interview_affect_trait 문항별 자신감·안정감·긴장·개방성·열정(0~100)
+ 글 affect_note affect_agent 설명(문항별 또는 면접 전체 한 단락). '거짓·
+ 진실·숨김·의도·정직' 같은 해석 낱말은 DB가 거부
+ 설정: affect_axis (kind emotion 7 · trait 5), pad_map_version (출처 필수)· pad_map (감
+ 정 7개 → P·A·D), trait_formula_version (지표 식 판). 값은 DB에만 두고 코드에 적지 않음.
+ 뷰: 방사형 = v_interview_affect_avg (지표 5개 평균·표준편차, 표본 부족 문항 제외). 상세 =
+ v_interview_emotion_avg (7감정 평균), v_interview_affect_trait_z (문항별 z — 평
+ 소에서 벗어난 문항).
+ 격리: 감정 표를 읽는 뷰는 위 감정 뷰 3개뿐이고, 채점·보고서·비교·순위 뷰와 채점·judge가 읽는 표
+ 에는 감정 칸이 없음(테스트로 확인). affect_agent는 온프레미스(ollama)만.
+ 나이·성별·인종 추정은 하지 않습니다.
+정책 값·처리 작업·거부 규칙
+기간·기준 값은 두 표에만 있고, 값을 바꾸면 다음 건부터 바로 반영됩니다.
+ 값 ( hiring_policy ) 현재
+ invite_days 응시 기한 7일
+ device_tries 장치 점검 3회
+ notice_days 불합격·보류·불참 안내 3일 안
+ hold_days 보류 3일(지나면 자동 불합격)
+ retain_days 불합격·불참 보관 3일
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 값 ( hiring_policy ) 현재
+ gate_tech 화상 추천 기준 70점
+ preliminary_top 예비 합격자 공고별 5명
+ fill_score_min 충원 기준 75점 초과
+ gate_coding_by_grade 코딩 3번 기준 L1 40 · L2 51 · L3 60 · L4 60 · L5 60
+처리 작업 (LangGraph 코드 노드가 하루 단위로 읽음. 예약 작업은 신호만, 상태 변경은 노드. LLM 호출
+없음)
+ 뷰 대상 처리
+ v_invite_expired 기한 지난 응시 안내(장치 점검 no_show
+ 실패 수 포함)
+ v_posting_close_due 닫힌 공고에서 아직 응시 중인 건 no_show
+ v_hold_expired 보류 3일 지남(1차·최종) system:hold_expired reject →
+ screen_rejected·final_fail
+ v_notice_due 불합격·보류·불참 안내 대상 안내 후 applicant_notice 기록
+ (due_at·overdue)
+ v_retention_due 보관 기한 지남 지원자 데이터 삭제
+DB 가 거부하는 규칙 (오류 코드는 메시지 앞에 붙음)
+ 영 코드 막는 것
+ 역
+ 상 STATUS_TRANSITION · STATUS_INSERT 허용 전이 밖 변경, submitted 아닌 새 지원
+ 태 건
+ 상 STATUS_NEEDS_DECISION · 결정·응시 안내·보고서 없이 다음 상태
+ 태 STATUS_NEEDS_INVITE ·
+ STATUS_NEEDS_REPORT
+ 결 DECISION_APPEND_ONLY · 결정 수정·삭제, 다른 단계·다른 지원 건 보고
+ 정 DECISION_WRONG_STATUS · 서·세션
+ DECISION_STALE_REPORT ·
+ DECISION_OTHER_SESSION ·
+ DECISION_OTHER_EVALUATION
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 영 코드 막는 것
+ 역
+ 결 POSTING_EVAL_INCOMPLETE · 공고 평가 완료·순위 확정 전 최종 결정
+ 정 POSTING_RANK_NOT_FINAL
+ 결 SYSTEM_DECISION · HOLD_NOT_EXPIRED system:hold_expired reject 밖 시스템
+ 정 결정 보류 일 전 자동 불합격
+ , 3
+ 응 INVITE_WRONG_STATUS · 잘못된 상태·닫힌 공고에서 발송, 링크 수정,
+ 시 INVITE_POSTING_CLOSED · 기한 뒤 접속
+ INVITE_IMMUTABLE · INVITE_EXPIRED
+ 응 NO_SHOW_BEFORE_DEADLINE · 기한·마감 전 불참 처리, 장치 점검 4회째, 공
+ 시 NO_SHOW_POSTING_OPEN · 고 닫기 되돌리기
+ DEVICE_TRIES ·
+ POSTING_CLOSE_IMMUTABLE
+ 코 CODING_SESSION_STATUS · 상태 밖 세션, 쓰인 판본 수정, 검증 조건 미달
+ 딩 PROBLEM_USED ·
+ PROBLEM_WRONG_CODES ·
+ PROBLEM_GRADING_SET ·
+ PROBLEM_WRONG_NOT_KILLED
+ 코 ATTEMPT_SLOT · 배정 규칙, 3번 등급 불일치, 결과의 tier·유
+ 딩 ATTEMPT_NOT_APPROVED · 형키
+ ATTEMPT_SAME_TYPE ·
+ Q3_GRADE_MISMATCH ·
+ RESULT_RELATED_TIER ·
+ RESULT_ALGO_KEY
+ 근 EVIDENCE_OUT_OF_SCOPE · 차 짝 밖 청크, 다른 판, tier 1·2 경로, 판 없
+ 1
+ 거 EVIDENCE_OTHER_VERSION · 이 기록, 판 보관 수정
+ EVIDENCE_ROUTE ·
+ CORPUS_NOT_ACTIVE ·
+ CHUNK_VERSION_IMMUTABLE
+ 화 INTERVIEW_SESSION_STATUS coding·interview 밖 세션
+ 상
+ 종 REPORT_IMMUTABLE · 보고서 수정, 상태·세션·근거 범위
+ 합 REPORT_WRONG_STATUS ·
+ REPORT_OTHER_SESSION ·
+ REPORT_REF_SCOPE
+ 순 RANK_APPEND_ONLY · 비교·판 수정, recommend 아닌 지원자 비
+ 위 RANK_NOT_RECOMMEND 교
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ 영 코드 막는 것
+ 역
+ 감 AFFECT_NOT_ALLOWED · AFFECT_AXIS · 동의·켜짐 없이 저장, 축 종류 잘못, 목소리·거
+ 정 AFFECT_VOICE_UNUSED 리값
+ 적 FORBID_MISSING · PAIRED_DOC_INVALID · 금지어 누락, 짝 문서 오류, 판 이름 중복, 1차
+ 재 CORPUS_VERSION_EXISTS · 합격 전 합격 후 적재
+ POST_PASS_BEFORE_PASS
+실행·검증·남은 것
+PC 의 C:\big21\ProjectNewLab\db_lab 에서 Windows cmd 기준입니다.
+ rem 새로 만들 때
+ (DB 내용을 전부 지움)
+ docker compose down -v
+ docker compose up -d
+ pip install -r requirements-db.txt
+ alembic upgrade head
+ python -m load.load_docs "corpus\*.md" --corpus-version 1110b --embed bge-m3
+ python -m load.load_context company_overview "corpus_extra\00_ 프롬프트_회사개
+ 요.md"
+ python -m load.load_resumes "fixtures\*.json"
+ python -m load.screen
+ rem 판본만 올릴 때
+ alembic upgrade head
+ python -m load.load_docs "corpus\*.md" --replace --corpus-version < 새 판> --
+ embed bge-m3
+ 코퍼스만 검사(DB에 쓰지 않음): python -m load.load_docs "corpus\*.md" --check .
+ 판을 바꿔 적재해도 이전 기록은 옛 판을 가리킨 채 남습니다.
+ bge-m3는 기본 CPU에서 돕니다(6GB GPU를 Ollama와 나눠 쓰지 않기 위해).
+ migrations/versions 에는 DB 세션이 만든 파일만 둡니다.
+검증: 테스트 61개 통과(Postgres 16 + pgvector 0.8.1). 매 실행마다 전체 되돌리기·다시 올리기를 포함
+합니다.
+남은 것
+ PAD 좌표표 값(문헌 출처)·지표 식 판 넣기 — 실험실
+ 공고 9개 실제 날짜(apply_until, 필요하면 close_at) — 담당관이 닫기 전에는 열린 공고
+ 최종 합격자·철회자 보관 기한 — 계정주
+ 현장 응시 기록 방식(기한 안이면 같은 링크) — 운영 규칙
+DB TRD 확정본 — 면접 시스템 (migration 0031)
+ HNSW조정·양자화 — 구현 뒤 측정
+ 담당관 계정 표(지금 결정자는 text)
+ 기술 사전 밖 표기 9개, is_relevant 판정 주체, GDE s3 언어 확인

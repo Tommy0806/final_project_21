@@ -1,0 +1,25 @@
+{
+ "n": 12,
+ "arms": {
+  "off": {
+   "type_hit": 0.583,
+   "unit_hit": 0.417,
+   "judge_mean": 1.778,
+   "judge2_rate": 0.778,
+   "n_unit": 0.5
+  },
+  "on": {
+   "type_hit": 0.667,
+   "unit_hit": 0.5,
+   "judge_mean": 1.806,
+   "judge2_rate": 0.806,
+   "n_unit": 0.75
+  }
+ },
+ "same_top3": 1,
+ "hyde_s_mean": 8.4,
+ "win_loss_judge": [
+  3,
+  2
+ ]
+}

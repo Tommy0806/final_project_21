@@ -1,0 +1,275 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+02 문서 편입 에이전트
+02 문서 편입 에이전트 (doc_agent.py)
+1. 구성·실행·출력
+파일 3개: doc_pipeline.py(읽기·분류·번역·생성 함수·프롬프트), doc_agent.py(감독 LLM 루프·도구
+19개·가드레일·승인 대기·공고), test_agent.py(51개, API 없이). 모델: 감독·생성 모두 claude-
+sonnet-5-5(AGENT_MODEL·CLAUDE_MODEL 환경변수), 임베딩 bge-m3(Ollama 로컬), 벡터
+DB chromadb(로컬 폴더). 문서 편입은 D13에 따라 외부 API로 고정.
+실행
+ 명령 하는 일
+ doc_agent.py <pdf> --corpus <corpus_v3> 문서 1건 처리. 기술 문서·JD·카드는 검사 통과 시 반
+ --out out 영, 인력 요청은 승인 대기
+ --watch < 폴더> [--once] [--poll 10] 폴더 감시
+ --dry-run 가짜 LLM·임베딩, out/_dryrun/corpus_copy에
+ 만알
+ --no-apply 실제 LLM, 초안만(out/초안/<stem>/, _raw/에
+ LLM 원문)
+ --list-pending · --review <stem> · --approve 승인 대기 처리. 운영에서는 ADM-021이 같은 함수
+ <stem> [--only] [--yes] [--by < 계정 >] · -- (review·approve·reject)를 API로 부름
+ reject <stem> --why
+ --check-links · --fix-vocab 코퍼스 연결·어휘 검사 / 기존 태그 정리(.bak 남김)
+ --post <HRQ_ID> · --list-posts · --no-post · -- 공고 재생성·목록·훅
+ show-product · --on-posted <cmd> · --on-
+ applied <cmd>
+ --max-steps 25 · --max-llm-calls 80 · -- 상한·검증기
+ verifier <verify_1110.py> · --no-verify
+출력 폴더 (out/)
+ 경로 내용
+ <stem>_agent_log.json 도구 호출 전부(transcript: tool·args·result),
+ llm_calls, status
+ 초안/<stem>/.md · _raw/.txt 생성 문서 초안과 LLM 원문(stop_reason 포함)
+02 문서 편입 에이전트
+ 경로 내용
+ 승인대기/<stem>/proposal.json · LLM 원본 불변 편집 사본·안내. 운영에서는
+ ( )·
+ items/NN_*.md · 미리보기.md staffing_requests 행과 같은 내용
+ 백업/<시각>-v<N>/ 트랜잭션 전 스냅샷(롤백용)
+ 코퍼스_버전.jsonl 반영마다 한 줄(버전·파일·출처·시각)
+ 공고/게시됨 차단됨/*.md · 공고기록.jsonl
+ 보류/ · 거부/ hold_for_human · reject_document 결과
+ .corpus.lock 코퍼스 잠금(pid + 설명)
+ _vectordb/ · _ 번역/ chromadb, 번역 캐시(같은 PDF 재사용)
+2. 도구 19개 계약
+감독 LLM은 한 번에 도구 하나만 부른다(disable_parallel_tool_use). 도구는 JSON을 돌려주고, 거
+절은 error 필드로 돌아가 오류 카운터에 쌓인다. 거절된 도구는 실행되지 않는다.
+ 도구 입력 돌려주는 것 거절 사유
+ read_document — pages, body_chars, chunks, — (가장 먼저)
+ images, sparse, reference_chars,
+ excerpt
+ describe_figures — 비전으로 그림·스캔 쪽 설명을 본문에 덧 read_document 전
+ 붙임
+ classify — hr_chunk_ratio, thresholds(0.15 인 read_document 전
+ 사 LLM 확인, 0.5 비기술), hr_llm,
+ tech_llm, label
+ set_label 기술 비기술
+ label( / ), hr_content, allowed경로 인사 추가안 기술 문서/장 classify 전, 자동 판정과 다르면
+ ( /
+ doc_kind, reason 애 회고 reason 필수
+ ), differs_from_auto
+ reject_document reason held 파일 경로 set_label 전
+ translate_and_store — ko_chars, ko_chunks, set_label 전
+ vectordb{added, overwritten,
+ total}, translation_reused
+ propose_talent_values — 인재상(09)·행동지표(16) 후보, 중복 제 hr_content=false
+ 외 목록
+ propose_screening_gui — 서류 가이드(18) 추가 섹션 후보 비기술 아님
+ de_update
+ propose_tech_docs — product, topic_code, 기술
+ label≠
+ research_area, docs{종류 :
+ ok·sections·need_at_least·assigne
+ d_chunks·dropped·fixes},
+ coverage, vocab_notes
+ propose_open_issues — issues[1~2], dropped propose_tech_docs 전
+02 문서 편입 에이전트
+ 도구 입력 돌려주는 것 거절 사유
+ propose_incident_docs — 06 상세판 + 06b 공개판 한 쌍 사후분석
+ doc_kind≠
+ regenerate_doc kind, instruction 그 종류만 다시 쓴 결과 종류당 MAX_REGEN 2 초과
+ propose_staffing_requ dept?(D10 재생성용) staged, requests[dept, propose_tech_docs 전, 직무 코드 5
+ est headcount{ 신입 주니어 시니어
+ · · }, 개 밖, 총인원 2~10 밖(D3), 레벨별 필수
+ reason, requirements[], skills, 요건 없음
+ algos, awards, non_tech],
+ excluded, coverage
+ propose_jd_items — by_dept{staged, 인력 요청 전. 어휘 밖 유형·태그는 걸러
+ items[id·title·kind·algos·practical], 기록
+ skipped}
+ propose_tech_cards — cards[id·title·related(JDC ID)] 항목 전, 실무 역량 없음
+ JD
+ submit_for_approval — submitted[kind·title] 후보 없음. D7:
+ hrq·talent09·talent16·guide만 올림,
+ jd·card는 apply로
+ apply_to_corpus exclude_docs? applied, version, verify, changes[], 잠금 중, 기술 문서 없음, 기준 검증 실패
+ hook, coverage 또는 applied=false (어휘 오류면 --fix-vocab 안내)
+ +
+ stage(baseline/write/verify)·error
+ s·hint
+ hold_for_human reason held —
+ finish summary(3 문장) finished 미처리 후보 있음
+감독 프롬프트의 정해진 순서: read → (describe_figures) → classify → set_label →
+translate_and_store → 기술이면 propose_tech_docs → propose_open_issues →
+(propose_incident_docs) → propose_staffing_request → propose_jd_items →
+propose_tech_cards → submit_for_approval → apply_to_corpus → finish. 비기술이면
+propose_talent_values → propose_screening_guide_update → submit_for_approval →
+finish. 순서를 어기면 도구가 거절하고, 오류 6회 누적이면 보류.
+3. 분류·번역·기술 문서 생성 규칙
+읽기·분류: pymupdf로 본문 추출, 참고문헌 제거, 청크 200~500자. 임베딩 의미 라우팅으로 청크마다
+인사/기술 표시 → 인사 비율 ≥ 0.5 비기술, ≥ 0.15 인사 LLM 확인, 그 밖 기술 LLM 확인. 최종 label은 감
+독 LLM이 set_label로 확정(자동 판정과 다르면 이유 필수, 로그 기록). 회사 무관 문서는
+reject_document.
+번역: 한국어로 번역(3000자 단위), 같은 PDF는 캐시 재사용(--retranslate로 강제). 번역본 청크를
+chromadb에 저장하고 문서 종류별로 청크를 배정(라우팅 → 종류당 상위 16개).
+생성 (propose_tech_docs): 제품 이름·topic 코드·연구 분야를 LLM이 정하고(기존 코드와 중복 금
+지, D6: products 표에 없으면 등록 요청), 종류마다 프롬프트 1회. 출력은 섹션 단위 ## 제목 +
+@dept= @level= @ct_band= 헤더 + 본문. 코드가 헤더를 검사해 META 주석으로 바꾸고 범위 밖 섹
+션은 버린다(dropped에 기록).
+02 문서 편입 에이전트
+ 종류 파일 tier 섹션 규칙 최소 섹 본문 길이
+ 션
+ 3 급 프로젝트 01 3 1 문서 안내 구성 부서별 역할, 3.x 소주제(난이도 괄호 = 2
+ · ,2 lo~800
+ 개 일 단위 날짜 금지
+ ct_band) 3~6 . 자
+ 2 급 프로젝트 02 2 상세 N. 주제 — 역할 . 역할 6가지: 상황(배경·제약·남은 3 lo~800
+ 과제) / 숨김(현재 방식·결정 이유·운영 수치). 주제마다 상 자
+ 황≥1 + 숨김≥1. 상황 섹션에 답·수치 금지
+ 1 급 프로젝트 03 1 난제 문서 안내 + 난제 A/B/C (2~3개): 목표·어려운 점· 2 lo~800
+ 가설·막힌 지점 자
+ 연구 논문 04 1 # 제목 + 고정 순서 10섹션(초록→참고 문헌), 초록 첫 줄 4 lo~800
+ '(가상 사내 연구…)' 자
+ 단위 코드 14 0 단위 3~5개: ## 이름 (알고리즘 한글) + @algo=18키 + 1 —
+ ### 설명서(2문단) + 연결 약점 태그: + ### 코드
+ (python)
+ 장애 해결 과제 07 2 개 미해결 문제·한계만
+ 1~2 , — —
+ 장애 회고 상세/공 06/06b 2/3 사후분석 문서일 때만. 날짜·원인·조치 동일, 공개판 — —
+ 개 paired_doc=상세판
+공통 금지: 고객 이름·내부 시스템 이름·문서 ID 지어내기, 근거 청크 밖 사실, # 줄·HTML 주석·표. 기밀
+섹션(tier 1·2)에는 코드가 forbid 낱말(제품명·수치 토큰)을 뽑아 <!--forbid: a|b--> 를 붙인다.
+related: 3급 → 공개 장애(INC-<T>-01-P)·단위 코드, 2급 → 연구·1급, 단위 코드 → PRJ-<T>-3·INC 공
+개판.
+검증(트랜잭션 안): verify_1110.py(기존 코퍼스 검증기: META 형식·tier·stages·급별 섹션 수·기밀 낱
+말 누출) + check_links(4절). 둘 다 0 오류여야 반영. 실패하면 감독 LLM이 regenerate_doc(종류당
+2회)으로 고치거나 exclude_docs로 빼고 다시 apply.
+4. JD· 기술 카드·단위 코드 어휘와 연결 검사
+어휘 세 개가 문서와 문제를 잇는다. 코퍼스·DB·프롬프트가 같은 값을 쓴다.
+ 어휘 값 쓰이는 곳
+ algo 키 18개 impl, bfsdfs, brute, greedy, dp, 단위 코드 META algo=, DB
+ backtrack, bitmask, bsearch, algo_type·grade_allowed_type, 3번 출제 유
+ hash, heap, prefix, shortest, sort, 형
+ string, topo, tree, twoptr,
+ unionfind
+02 문서 편입 에이전트
+ 어휘 값 쓰이는 곳
+ 알고리즘 한 구현/시뮬레이션, DFS/BFS, 완전탐 JD 항목 '연결 알고리즘 유형', 단위 코드 제목 괄
+ 글 이름 색, 그리디, 동적 계획법, 백트래킹, 비 호
+ 트마스킹, 이진 탐색, 해시, 우선순위
+ 큐/힙, 누적 합, 최단 경로(다익스트
+ 라), 정렬, 문자열, 위상 정렬, 트리, 투
+ 포인터/슬라이딩 윈도우, Union Find
+ 약점 태그 13 경계값 처리, 구현 정확성, 그래프 탐 단위 코드 '연결 약점 태그', JD '약점 태그', 코딩
+ 개 색, 그리디 판단, 동적 계획법, 시간 복 리뷰 weakness_summary, 화상 3번 질의
+ 잡도, 예외 입력 처리, 오버플로·정밀
+ 도, 이분 탐색, 입출력 처리, 자료구조
+ 선택, 최단 경로, (구현 정확성 기본)
+어휘 밖 값은 normalize_weak_tags가 걸러내고(오버플로/정밀도→오버플로·정밀도, 이진 탐색→이분
+탐색 같은 표기만 맞춤), 비면 algo 키의 기본 태그(ALGO_WEAK)로 채운다.
+JD 항목 (13, propose_jd_items): 직무마다 3~6개. 필드 7개 고정 — 구분(필수/우대)·JD 문구·역량
+키워드·코딩 테스트 증거·약점 태그·연결 알고리즘 유형·화상 면접 질문 방향. 알고리즘 항목은 이 제품 단
+위 코드의 algo 키와 같은 이름·태그를 쓰고, 실무 항목은 '해당 없음 (화상 면접에서 확인)' + 유형 없음.
+ID는 승인 시점에 next_item_no로 번호 부여(JDC-<직무>-<NN>). 같은 직무 안 제목 중복 제외.
+기술 카드 (15, propose_tech_cards): 실무 JD 항목마다 1장. 필드 7개 — 키워드·역할·대안·트레이드
+오프·자주 하는 오해·파고들 지점·좋은 답변의 신호. META related=JDC ID(승인 시 확정 ID로 리맵).
+JD 항목이 빠지면 카드도 빠진다(의존).
+check_links(corpus) — 오류 0이어야 반영·적재
+ 규칙 오류 코드
+ 모든 related·paired_doc 대상이 코퍼스 ID 안에 있음 [link] <파일>: related 대상 없음
+ JD 항목 연결 알고리즘 유형이 18개 이름 안, 약점 태그가 13 [vocab] JDC-…
+ 개안
+ 단위 코드 algo 키 18개 안 + 연결 약점 태그 있고 어휘 안 [vocab] UNT-A…
+ 기술 카드 related가 있는 JDC ID [link] CRT-CARD-…
+ HRQ 요청 레벨마다 필수 요건 1개 이상 [hrq] 요청 레벨 … 에 필수 요건 없음
+ 직무×난이도마다 섹션 수(3급 밴드당 2, 2급 4, 1급 2)를 보고한다. D12 반영 때 바꿀 것: 단
+coverage:
+위 코드는 직무×등급(grade_allowed_type의 허용 algo 키)로 세고, 비면 알림에 '3번 출제 대체 문제
+가능성' 표시.
+02 문서 편입 에이전트
+5. 코퍼스 트랜잭션·버전·잠금·롤백
+CorpusGuard.transaction(desc, mutate) 한 함수가 코퍼스를 쓰는 유일한 경로다. 순서:
+ 1. 잠금: out/.corpus.lock 생성(pid + 설명). 있으면 "다른 작업이 코퍼스를 쓰는 중" 거절
+ 2. 기준 검증: verify_1110 + check_links. 실패 → stage=baseline, 아무것도 안 쓰고 hold 안내(어
+ 휘 오류면 --fix-vocab)
+ 3. 스냅샷: 백업/<시각>-v<N>/에 *.md 전부 복사
+ 4. mutate: 파일 덧붙이기(같은 doc ID면 교체)
+ 5. 검증: verify_1110 + check_links. 실패 → 스냅샷 복원, stage=verify, rolled_back=true
+ 6. 버전 올림: 코퍼스_버전.jsonl 한 줄(version, files, source, time)
+ 7. 훅: --on-applied <cmd>, 환경변수 AGENT_CORPUS·AGENT_VERSION·AGENT_FILES. 운
+ 영에서는 load_docs --corpus-version 호출
+ 8. 잠금 해제
+트랜잭션을 부르는 곳: apply_to_corpus(기술 문서 + JD + 카드, D7), approve(인력 요청·인재상·서
+류 가이드). 한 문서 처리에 트랜잭션은 최대 2번(자동 반영 1 + 승인 1).
+가드레일 값 (코드 상수, 설정 파일 없음)
+ 항목 값 넘으면
+ MAX_ERRORS 6 hold_for_human
+ MAX_REGEN ( 종류당) 2 regenerate_doc 거절
+ max_steps / 25 / 80 중단 → 보류
+ max_llm_calls
+ MIN_SECS 3급 2 · 2급 3 · 1급 2 · 연구 4 · 단위 1 그 종류 ok=false
+ COVERAGE_MIN 3급 2/밴드 · 2급 4 · 1급 2 보고만(반영은 함)
+ 총인원 (D3) 2~10 propose_staffing_request 거
+ 절
+ 직무 코드 (D4) 5 개 거절
+ 제품 코드 (D6) products 표 적재 훅에서 거부
+ 코딩 언어·시간 기본 (D2) python+java · 90 분 hiring_policy에서 읽음
+ 날짜 기본 (D9) 일
+ 14 · 21 · +7 hiring_policy에서 읽음
+02 문서 편입 에이전트
+ 항목 값 넘으면
+ POST_BIAS 정규식 나이·연령·만 N세·년생·성별·남성/여성· 공고 차단
+ 결혼·기혼/미혼·출신·학벌·명문대·국적·
+ 외모·용모·사진·종교·군필·병역·미필·젊은
+ ·체력·혈액형·가족 관계·신장·체중
+ 공고 본문 길이 500~1800자 차단
+롤백 수단: 스냅샷 폴더 복사(자동), 사람이 이전 버전으로 되돌릴 때도 같은 폴더. DB 적재는 판별로 독
+립이라 코퍼스 롤백이 이미 열린 공고에 영향을 주지 않는다(공고는 자기 corpus_version을 읽음).
+6. 승인 대기와 코퍼스 메타데이터 요약
+승인 대기 항목 종류 (D7 뒤)
+ kind 파일 생기는 경우 승인자 처리 순
+ 서
+ talent09 / 09 인재상 / 16 행동 비기술 문서에 인사 인사 담당자 0, 1
+ talent16 지표 내용
+ guide 18 서류 전형 가이드 비기술 문서 인사 담당자 2
+ hrq 17 부서 인력 요청서 기술 문서 인사 담당자 (ADM- 3
+ 021)
+ jd / card 13 / 15 기술 문서 없음 — 자동 반영 —
+ (D7)
+ 구조: pdf, created, items[{id, kind, title, reason, text(LLM 원본), ref_id,
+proposal.json
+depends_on, meta}], resolved{임시 ID → 확정 ID}. items/NN_*.md는 편집 사본이고 approve가
+원본과 diff를 보여 준 뒤 check_block(kind)으로 형식·어휘·레벨 규칙을 검사하고 renumber로 승인
+시점 문서 기준 번호를 다시 붙인다. 거부는 사유를 기록하고 코퍼스를 건드리지 않는다.
+코퍼스 메타데이터 (가이드 문서 요약) — 전체는 「코퍼스 메타데이터 가이드」
+ 칸 문서 META 섹션 META DB 컬럼
+ doc 문서 ID — company_docs.doc_id
+ doc_type project·incident·open_issue·test_result·research·uni — company_docs.doc_type (CHECK)
+ t_code·criteria·notice·talent
+ tier 0~3 — company_docs.tier. tier 0 ↔ doc_type
+ criteria/talent/unit_code/notice, tier 0·3
+ ↔ disclosure public (CHECK)
+02 문서 편입 에이전트
+ 칸 문서 META 섹션 META DB 컬럼
+ topic 제품 코드 — company_docs.topic → FK products
+ (D6)
+ disclosure public·abstract·internal — company_docs.disclosure
+ status 은 NULL)
+ done·ongoing·resolved·unresolved (tier 0 — company_docs.status.
+ incident=resolved,
+ open_issue=unresolved (CHECK)
+ stages 차 차
+ 1 ·2 — 에 1차 금지
+ company_docs.stages. tier 1·2
+ (CHECK)
+ related / 문서 ID 목록 / 상세판 ID — meta jsonb / company_docs.paired_doc
+ paired_doc (공개 장애는 필수 )
+ sec — s1~sN doc_chunks.sec
+ dept / level / — 직무 파이프 / 레벨 doc_chunks.dept·level·ct_band
+ ct_band 파이프 / 하·중·상 (CHECK)
+ algo — 단위 코드만, 18키 doc_chunks.algo → algo_type
+ forbid — tier 1·2 섹션의 금지 doc_chunks.forbid
+ 낱말
+면접 단계별 필터: 1차 = tier 3 검색 + tier 0 지정 조회, stages에 1차 · 코딩 3번 = tier 0 UNT-A·JDC,
+직무 필터 · 화상 본 = tier 3 project·incident(-P), stages 2차, PUB 제외, dept·level·ct_band 필터 ·
+꼬리 1 = tier 2 · 꼬리 2 = tier 1 (related로 범위 좁힘) · 평가 = 카드(related=JDC).

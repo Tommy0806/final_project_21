@@ -1,0 +1,88 @@
+{
+  "candidate_code": "N25",
+  "posting_code": "JP-FE-01",
+  "headline": "화면 낭독기 사용자도 쓸 수 있는 예약 화면을 만드는 프론트엔드 개발자입니다.",
+  "pii": {
+    "name": "황보은",
+    "gender": "여",
+    "birth_date": "2002-10-03",
+    "phone": "010-0000-3025",
+    "email": "n25@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n25"
+  },
+  "educations": [
+    {
+      "start_ym": "2021-03-01",
+      "end_ym": "2026-02-01",
+      "school": "가람대학교",
+      "major": "디지털미디어학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2025-10-01",
+      "name": "웹 접근성 공모전 우수상",
+      "issuer": "가상정보접근성협회",
+      "description": "2명 팀에서 예약 화면의 화면 낭독기 안내와 키보드 초점 순서를 직접 구현함"
+    }
+  ],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2025-03-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프론트엔드 개발",
+      "skill_text_raw": "TypeScript, React",
+      "description": "예약 화면, 좌석 선택 목록",
+      "is_empty": false
+    },
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Java",
+      "description": "수업에서 Spring Boot로 간단한 API를 만들어 화면과 연결",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "Testing Library",
+      "description": "키보드 조작과 낭독 이름 시험",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "도서관 좌석 예약 화면",
+      "topic": "학교 도서관 열람실 좌석 예약",
+      "url": "https://example.com/n25",
+      "start_date": "2025-04-01",
+      "end_date": "2025-09-30",
+      "team_size": 2,
+      "motivation": "학교 도서관 열람실 좌석 예약 화면이 화면 낭독기로 쓰기 어렵다는 학생 의견을 듣고 새로 만들었고, 한 학기 동안 학생 300여 명이 실제로 사용했습니다.",
+      "env_raw": "TypeScript, React, Testing Library, Java, Spring Boot",
+      "role": "화면 담당. 좌석 목록, 예약 확인 대화 상자, 접근성 시험을 맡았습니다.",
+      "process_result": "좌석 지도를 그림 대신 구역별 목록으로도 고를 수 있게 하고, 좌석 상태를 색과 글자로 함께 보여 주었습니다. 버튼과 대화 상자에 화면 낭독기가 읽는 이름을 붙이고 키보드 초점 순서를 정리했습니다. 키보드만으로 예약을 끝내는 시험 15개를 만들었고, 시각장애 학생 2명이 직접 예약을 마쳤습니다.",
+      "reflection": "색만으로 상태를 보여 주면 놓치는 사용자가 생긴다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "도서관 좌석 예약 화면을 고치며 누구나 쓸 수 있는 화면의 가치를 배웠습니다. 예매 화면의 좌석 지도처럼 그림으로 된 화면을 접근성 있게 만드는 일에 도전하고 싶어 지원했습니다.",
+    "기술수행경험": "도서관 좌석 예약 화면에서 화면 낭독기가 버튼을 '버튼'이라고만 읽어 예약을 끝낼 수 없다는 의견이 있었습니다. 낭독기로 직접 따라가며 막히는 곳을 적고, 버튼과 대화 상자에 이름을 붙이고 초점 순서를 고쳤습니다. 키보드만으로 예약하는 시험 15개로 확인했습니다.",
+    "입사후포부": "공통 화면 부품의 접근성 점검을 시험에 넣는 일부터 하겠습니다.",
+    "성격장단점": "장점은 사용자 의견을 끝까지 듣는 점입니다. 단점은 디자인 세부에 시간을 오래 쓰는 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N25_synthetic.json",
+  "warnings": [],
+  "file_sha256": "0c2d28eb423af96cdffc62d3382e80167ca118f65af7091552906675dcc7aaa7"
+}

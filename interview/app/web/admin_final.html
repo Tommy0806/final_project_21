@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>최종 합격 결정 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>
+.dbar{border:2px solid var(--pri);border-radius:10px;padding:14px 18px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:800;font-size:16px}
+.warnbox{border:2px dashed #f97316;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{appearance:none;border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:13px}.seg button:last-child{border-right:0}
+.seg button.on.pass{background:var(--pri);color:#fff}.seg button.on.fail{background:#dc2626;color:#fff}.seg button.on.hold{background:#d97706;color:#fff}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+tr.grp td{background:#eef2ff;font-weight:800;color:#3730a3}
+tr.grp2 td{background:#f9fafb;font-weight:800}
+.err{color:var(--bad);font-weight:700;margin:8px 0}
+.seg button{white-space:nowrap}.seg{flex-wrap:nowrap;white-space:nowrap}table.t td,table.t th{word-break:keep-all}table.t td:nth-child(1),table.t td:nth-child(2){white-space:nowrap}
+</style></head>
+<body><div id="page" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1 class="pt">최종 합격 결정</h1><select id="sel" class="btn" style="min-width:260px"></select></div>
+  <div id="bar"></div><div id="warn"></div><div id="err" class="err"></div>
+  <div id="closed" class="card hidden"></div>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>AI 순위</th><th>이름</th><th>코딩 3번</th><th>화상 기술</th><th>추천 기준</th><th>AI 추천(참고)</th><th>결정</th><th>사유</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="card" id="reason" style="display:none"></div>
+  <div class="warnbox" style="font-weight:600">전형 마감 + 응시 중 없음 + 순위 확정 뒤에 열립니다. 발표일까지 몇 번이든 바꿀 수 있고 보류·미결정은 불합격으로 확정됩니다. 모집 인원을 넘어도 막지 않으며, 종합 점수는 없고 예비 합격자 밖도 고를 수 있습니다. 안내는 발표일 다음 날 자동으로 나갑니다.</div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+let BOARD = null;
+const LABEL = { recommend: ["추천", "ok"], extra_interview: ["추가 면접", "warn"], not_recommend: ["비추천", "bad"], hold: ["빈칸", ""] };
+const D = { pass: "합격", fail: "불합격", hold: "보류" };
+const MSG = { POSTING_EVAL_INCOMPLETE: "아직 공고 평가가 끝나지 않았습니다", POSTING_RANK_NOT_FINAL: "순위 확정이 아직 끝나지 않았습니다", DECISION_STALE_REPORT: "보고서가 바뀌었습니다. 새로고침한 뒤 다시 결정해 주세요", DECISION_WINDOW_CLOSED: "결정 기간이 끝났습니다" };
+const md = (s) => (s ? `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일` : "");
+function aiCell(i) {
+  if (i.conclusion === null || i.conclusion === undefined) return '<span class="chip">빈칸</span><div class="muted" style="font-size:12px">AI 의견 없음</div>';
+  if (i.conclusion === "hold") return `<span class="chip">빈칸</span><div class="muted" style="font-size:12px">${esc(i.conclusion_reason || "자동 보류")}</div>`;
+  const [t, c] = LABEL[i.conclusion]; return `<span class="chip ${c}">${t}</span>`;
+}
+function row(i, open) {
+  const near = (i.tech_score != null && Math.abs(i.tech_score - 70) <= 5) ? ' <span class="chip warn">기준선 근처</span>' : "";
+  const seg = ["pass", "fail", "hold"].map((d) => `<button class="${i.decision === d ? "on " + d : ""}" ${open ? "" : "disabled"} onclick="decide(${i.application_id},${i.report_id},'${d}')">${D[d]}</button>`).join("");
+  const pos = i.preliminary && i.rank_source === "llm" ? `<b>${i.position}</b> <a href="#" onclick="why(${i.application_id});return false">이유</a>` : (i.preliminary ? `<span class="muted">충원</span>` : `<span class="muted">${i.rank_source === "score_pending" ? "순위 대기" : "—"}</span>`);
+  return `<tr><td>${pos}</td><td><a href="/admin/results/${i.application_id}/summary">${esc(i.name)}</a></td><td>${i.q3_scaled ?? "—"} <span class="muted">${esc(i.q3_grade || "")}</span></td>
+   <td>${i.tech_score ?? "—"}${near}</td><td>${i.gate_pass ? '<span class="chip ok">충족</span>' : '<span class="chip bad">미충족</span>'}</td><td>${aiCell(i)}</td>
+   <td style="white-space:nowrap"><div class="seg">${seg}</div></td><td class="muted">${i.preliminary && i.rank_source !== "llm" ? esc(i.preliminary_reason || "") : (esc(i.decision_reason || "—"))}</td></tr>`;
+}
+function render(b) {
+  BOARD = b; const s = b.status;
+  $("err").textContent = "";
+  const days = s.announce_at ? Math.ceil((new Date(s.announce_at) - Date.now()) / 86400000) : null;
+  if (!s.open) {
+    $("bar").innerHTML = ""; $("closed").classList.remove("hidden");
+    $("closed").innerHTML = `<b>${s.closed ? "아직 공고 평가가 끝나지 않았습니다" : "전형 마감(" + md(s.close_at) + ") 뒤에 열립니다"}</b><div class="muted">평가 완료 ${s.evaluated} / 대상 ${s.target}${s.closed && s.active_examinees ? " · 응시 중 " + s.active_examinees + "명" : ""}${s.closed && !s.rank_final ? " · 순위 확정 전" : ""}</div>`;
+  } else { $("closed").classList.add("hidden"); }
+  const c = b.counts;
+  $("bar").innerHTML = s.open || s.read_only ? `<div class="dbar"><span>${s.read_only ? "발표일이 지났습니다 · 읽기 전용" : "발표일까지 " + (days ?? "-") + "일"} · 미결정 ${c.undecided}명 · 보류 ${c.hold}명 · 합격 ${c.pass}명 / 모집 ${b.headcount ?? "-"}명</span><span class="muted" style="font-weight:400">${s.announce_at ? md(s.announce_at) + "에 지금 결정으로 확정됩니다. 확정 뒤에는 바꿀 수 없습니다." : ""}</span></div>` : "";
+  $("warn").innerHTML = b.warning ? `<div class="warnbox">${esc(b.warning)}</div>` : "";
+  const open = s.open && !s.read_only;
+  const pre = b.items.filter((i) => i.preliminary), rest = b.items.filter((i) => !i.preliminary).sort((x, y) => (y.q3_scaled ?? -1) - (x.q3_scaled ?? -1) || (y.tech_score ?? -1) - (x.tech_score ?? -1));
+  $("tb").innerHTML = (pre.length ? '<tr class="grp"><td colspan="8">예비 합격자 (AI 순위 상위 5)</td></tr>' + pre.map((i) => row(i, open)).join("") : "")
+    + '<tr class="grp2"><td colspan="8">나머지 평가 목록 (점수 순)</td></tr>' + (rest.map((i) => row(i, open)).join("") || '<tr><td colspan="8" class="muted">없음</td></tr>');
+}
+async function load(code) {
+  const r = await admApi("/api/admin/final" + (code ? "?posting=" + encodeURIComponent(code) : ""));
+  const sel = $("sel");
+  if (!sel.options.length) r.data.postings.forEach((p) => sel.add(new Option(`${p.code} · ${p.title}`, p.code)));
+  if (!r.data.board) { $("bar").innerHTML = '<div class="card">평가가 끝난 공고가 아직 없습니다</div>'; $("tb").innerHTML = ""; return; }
+  sel.value = r.data.board.posting; render(r.data.board);
+}
+async function decide(aid, rid, d) {
+  const reason = d === "pass" ? null : (prompt("사유(선택)") || null);
+  const r = await admApi("/api/admin/final/decide", { method: "POST", body: { application_id: aid, report_id: rid, decision: d, reason } });
+  if (r.ok) { render(r.data.board); return; }
+  const code = r.data && r.data.detail && r.data.detail.code; $("err").textContent = MSG[code] || (r.data && r.data.detail && r.data.detail.message) || "저장하지 못했습니다";
+  if (code === "DECISION_STALE_REPORT") load($("sel").value);
+}
+async function why(aid) {
+  const r = await admApi(`/api/admin/final/${aid}/rank-reason`); const box = $("reason"); box.style.display = "block";
+  box.innerHTML = "<b>순위 이유</b>" + (r.data.reasons.length ? r.data.reasons.map((x) => `<p>${x.opponent_position ? x.opponent_position + "위 지원자보다 위인 이유: " : ""}${esc(x.reason)}</p>`).join("") : '<p class="muted">순위 비교 없음(점수 순으로 놓였습니다)</p>');
+}
+$("sel").onchange = () => load($("sel").value);
+adminShell("final").then((m) => { if (m) load(); });
+</script></body></html>

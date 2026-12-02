@@ -1,0 +1,483 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ ​Nov 11, 2026 · ​@YOUNGCHAN
+S3 는 화상 면접이 끝나면 앞 단계 기록만 읽어 AI 평가 보고서를 만들고, 공고 평가가 끝나면 담당관 최종
+선발(⏸)을 받는다. 검색(RAG)은 하지 않는다. 숫자는 코드가 채우고, 글은 LLM이 쓰며, 결정은 사람이
+한다. 이 문서는 11-11 18:3x 기준 확정 내용만 담는다(이력·[대체됨]은 「S3 종합 평가 TRD v0.2 (11-
+11)」).
+1. 확정 결정 요약
+ 영역 확정 내용 근거
+ 역할 판단 = 사람(담당관), DB 쓰기·상태 변경 = 코드(그래프 노 11-08
+ 드 + DB 트리거), 글 = LLM. LLM 출력은 코드 검사 후 저
+ 장
+ 검색 S3는 RAG 없음. 앞 단계 기록 조회와 문서 ID 키 조회(TAL- D3·D4, FR-40
+ 02)만. 점수·깊이는 다시 계산하지 않음
+ judge 입력 본 질문 질문·답변·의견, 꼬리 질문·답변 원문(금지어 재검사 D1·D8·D9·D13·D16
+ 통과분), 문항별 잘한 점·부족한 점(꼬리는 방어 검사 통과
+ 분), 모든 점수·깊이 숫자, 코딩 1·2·3번, 가린 이력서 기술 원
+ 문, S2 추천. tier 1·2 근거는 문서 ID만
+ judge 경로 외부 API(입력에 tier 1·2 글 없음), 국외 전송 동의 필수 D2
+ 방어 검사 금지어 → 공개 정책 → 코드 점검. 공개 제품명 허용, 내부 시 D9·D10
+ 스템·고객사 이름과 tier 1·2에만 있는 방식은 빼기
+ 보고서 틀 확인 필요 → 기술 강점 → 기술 약점 → 비기술(TAL-02) → D7·D11
+ 종합평가 → AI 추천(참고) → 참고(감정·진행 기록). 문항표
+ 에 문항별 AI 의견. 강점·약점 개수 고정 없음
+ 코딩 쓰는 법 문제 번호 대신 알고리즘 유형·응용 능력, 이력서 기술과 대 D13
+ 조
+ 점수 표시 종합 점수 없음. 코딩 3번 점수와 화상 tech_score(100점) D6
+ 를 따로. 1·2번 점수는 '상세'
+ 추천 gate(코딩 3번 ≥ 등급별 기준 L1 40·L2 51·L3~L5 60, 화상 D16·D17·D24
+ ≥ 70) + judge의 직무 역량 판단. 담당관 화면 AI 추천 = S3
+ 결론 하나
+ 순위 추천 지원자는 LLM이 둘씩 비교해 이진 삽입, (A,B)·(B,A), D21~D23
+ 공고 완료 때 확정 패스
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 영역 확정 내용 근거
+ 예비 합격자 LLM 순위 상위 5. 모자라면 차순위 충원(코딩 3번 > 75 또 D19·D25
+ 는 화상 > 75). 표시 라벨일 뿐 상태 아님
+ 담당관 선택 공고 마감 + 응시 중 없음 + 순위 확정 뒤. 누구든 선택 가능. D20, 18:1x A1
+ 보류 3일 뒤 자동 불합격
+ 감정 DeepFace(얼굴)만, 7감정 → PAD → 표정 기반 지표 5개 D5·D12·D26·D27
+ (자신감·안정감·긴장·개방성·열정). 참고 수치로만, judge·
+ 채점·순위 입력 아님. 방사형 5축
+ 화면 사용자 = 고객사 내부 직원. 이력서 대조 문구는 원문으로 표 18:1x C1·C4·B1
+ 시. 보관 3일
+2. 노드 흐름
+S3 흐름 · 지원자별 7단계 + 공고 단위 순위, 사람 판단 1곳
+LLM 이 글을 쓰는 곳은 세 곳뿐이고 나머지는 코드다. 감정 일괄 작
+ judge·rank_agent·affect_agent
+업 은 면접 끝에 load 앞에서 따로 돈다.
+ (affect_batch → affect_compute → affect_agent)
+hr_decide는 공고가 마감되고 응시 중인 지원자가 없으며 순위 확정 패스가 끝난 뒤에만 재개된다.
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+3. 입력 (load)
+ 는 application_id 하나로 RDB만 읽는다. 체크포인트 State는 키만 갖고 내용은 다시 읽는다. 모든
+load
+입력은 면접 당시 코퍼스 판(interview_session.corpus_version)으로 읽는다.
+ 단계 읽는 곳 칸 judge입력 보고
+ 서
+ 표시
+ 차
+ 1 v_screening_display, 결론·종합 의견·수상·자격 의견 넣음 (PII 마 요약
+ 서류 screening_decisions ·업무 가능성, 담당관 1차 결정, 스킹 뒤) 한
+ 하드 필터 비고 줄
+ 이력 masking.resume_tech_for_judge(): 가린 원문 행, banned 낱말 넣음 (가린 대조
+ 서 resume_skills( 보유기술
+ ), 글) 문구
+ 기술 resume_essays ' 기술수행경험
+ ' 는
+ 원문
+ 합격 handoff (hyde_talent ↔ TAL-02) 결핍 가치, 입사후포부·성격 요 넣음 비기
+ 후 약 술
+ 칸
+ 코딩 coding_result, coding_review, 번 점수(q3_scaled), 문
+ 1·2·3 넣음 (점수 코딩
+ coding_attempt 항별 algo_type, 리뷰 품질 판 는 숫자로 칸
+ 정 만) (3번
+ (quality_eval.level·reason, 점수
+ attempt_id → slot 1·2·3), 만,
+ critic 판정, 1·2
+ weakness_summary 번은
+ '상
+ 세')
+ 화상 interview_turn (main·retry) 상황 카드·질문·답변, API 평가 넣음 문항
+ ·본 의견(잘한 점·부족한 점) 표
+ 질문
+ 화상 interview_turn (f1·f2) 질문·답변 원문 넣음 (금지 문항
+ ·꼬 어 재검사 표
+ 리 통과분만)
+ 1·2
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 단계 읽는 곳 칸 judge 입력 보고
+ 서
+ 표시
+ 화상 interview_eval ( 꼬리, 온프레미스) 잘한 점·부족한 점 방어 검사 문항
+ ·꼬 통과 문장만 표
+ 리 원문
+ 의견 (사
+ 내
+ 화면
+ 만)
+ 화상 interview_eval, interview_result 문항 점수, 난이도 B·깊이 D, 넣음 (숫자) 화상
+ ·점 repeat_capped, 칸,
+ 수 tech_score, S2 S2
+ recommendation 추천
+ 은
+ '상
+ 세'
+ 화상 interview_eval (nontech) 화상 1·2번 비기술 의견 넣음 비기
+ ·비 술
+ 기술 칸
+ 화상 interview_evidence → 판 청크), 역할
+ ( , tier 0·3만 '상
+ ·근 chunk_versions 원문, tier 세'
+ 거 1·2는 ID만
+ 인재 TAL-02 항목·행동지표 (키 조회, tier 0) 항목 ID·정의·행동지표 넣음 항목
+ 상 이름
+ 기준
+ 점수 v_final_ranking gate_pass, gate_pass 확인
+ 기준 gate_coding_min, 만 필요
+ coding_q3_grade
+ 는
+ (gate_tech
+ hiring_policy)
+ 기록 context_batch, 감독 이벤트(FR-07), 맥락 평가, 얼굴 없음·여러 명, 안 넣음 참고
+ 용 장애 기록, flags 끊김 (FR- 칸
+ 08·FR-41)
+ 감정 interview_affect_* (6 )절 표정 기반 5지표 안 넣음 참고
+ 칸·
+ 방사
+ 형
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 빠진 단계(결시, 맥락 평가 실패 등)는 멈추지 않고 '없음'으로 flags에 기록한다.
+ 방어 검사를 통과 못 한 꼬리 문항은 '꼬리 n번: 기밀 포함으로 제외'로 표시하고 점수·주제·깊이만 넘
+ 긴다.
+ judge 프롬프트 조립 함수는 tier 1·2 청크 본문이 들어가면 assert로 멈추고, 외부 전송 직전 프롬프
+ 트 전체에 banned 낱말을 다시 검사한다.
+ judge가 꼬리 답변에서 끌어내는 것은 정답 여부가 아니라 인재상 행동 근거, 답변 사이 일관성, 이력
+ 서·코딩 설명과의 대조, 깊어질 때 구체성 변화다. 정답 판단은 S2 점수만 쓴다.
+4. judge 출력과 verify
+ 는 새로 채점하지 않는다. 기록된 답변과 문항별 의견을 모아 묶고, 모든 문장에 근거를 붙인다. 숫
+judge
+자는 쓰지 않는다(report에서 코드가 채움).
+4.1 보고서 칸
+ 순 칸 만드는 곳 입력 규칙
+ 서
+ 0 확인 필 코드 (checks) 답변 사이 모순, 이력서 ↔ 답변, 맨 위. judge가 찾은 모순도 합
+ 요 코딩 점수 ↔ 3번 설명, 기준선 근 침
+ 처, 결시·장애·감독 이벤트
+ 1 기술 강 judge 코딩 1·2·3번, 본 질문 대화, 꼬리 개수 고정 없음, 항목마다 근거 1
+ 점 답변, 문항별 잘한 점, 이력서 기 개 이상
+ 술
+ 2 기술 약 judge 위와 같음 + 문항별 부족한 점 2개 문항 이상 반복이면 '반복
+ 점 약점'
+ 3 비기술 judge 화상 1·2번 대화·의견, 결핍 가치, TAL-02 항목 ID별 라벨 드러남·
+ TAL-02 항목·행동지표 일부·근거 없음 (FR-42)
+ 4 종합평 judge(글) + 코 1~3, 코딩 3번·화상 점수 점수는 코드가 표로, LLM은 해
+ 가 드(점수) 석만
+ 5 AI 추천 judge 1~4, gate_pass, S2 추천 3값 중 선택 + 근거 2개 이상, 추
+ (참고) 가 면접이면 확인 질문 2~3개.
+ S2와 다르면 이유가 드러나야
+ 함
+ 6 참고 코드 감정 방사형·affect_agent 글, LLM(judge) 입력 아님
+ 진행 기록, 맥락 평가
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+코딩 강점·약점은 문제 번호 대신 알고리즘 유형과 응용 능력으로 쓰고 이력서에 적은 기술과 대조한다.
+예: "그래프 탐색과 우선순위 큐 응용을 이력서에 적은 만큼 정확히 구현했고, 제약을 바꾼 응용 문제에서
+도 접근을 유지함." 문제 번호는 refs에만 남는다.
+4.2 출력 스키마 (pydantic)
+ class Ref(BaseModel):
+ src: Literal["turn", "coding", "screening", "resume_skill",
+ "resume_essay"]
+ id: str # 화상 item, 코딩 문항(1·2·3), 1차 요건 ID,
+ resume_skill_id, ' ' 기술수행경험
+ quote: str | None = None # 원문 인용(이력서는 가린 글)
+ class Point(BaseModel):
+ text: str 숫자·점수·합불 낱말 없음
+ #
+ refs: list[Ref] # 1개 이상
+ repeated: bool = False # 약점: 2개 문항 이상
+ algo_types: list[str] = [] # 코딩 근거면 필수, algo_type 키
+ resume_match: Literal["일치", "이력서보다 낮음", "이력서에 없음", "해당 없음"] =
+ "해당 없음"
+ class TalentItem(BaseModel):
+ talent_id: str # TAL-02 항목 ID
+ label: Literal["드러남", "일부", "근거 없음"]
+ text: str
+ refs: list[Ref] # 드러남·일부면 1개 이상
+ class FinalJudge(BaseModel):
+ tech_strengths: list[Point]
+ tech_weaknesses: list[Point]
+ nontech: list[TalentItem]
+ contradictions: list[Point] # → 확인 필요 칸
+ overall: str
+ conclusion: Literal["recommend", "extra_interview", "not_recommend"]
+ conclusion_reason: str
+ conclusion_refs: list[Ref] # 2 개 이상
+ followup_questions: list[str] # extra_interview 일 때 2~3개
+4.3 verify ( 코드)
+ ID 검사 어기면
+ V1 quote 가 그 문항 답변 원문에 있음 그 항목 버림
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ ID 검사 어기면
+ V2 의 가 그 지원 건 기록에 있음, talent_id는
+ refs id 그 항목 버림
+ TAL-02 목록 안
+ V3 글 칸에 숫자·점수·등급·합불 낱말 없음, 추천 낱말은 회 재요청
+ 1
+ conclusion에만
+ V4 꼬리 문항에 대한 정답 판단("정확하다·틀렸다") 없음 1회 재요청
+ V5 결론 근거 ≥ 2. recommend ← 강점·'드러남', 1회 재요청 → 결론만 hold
+ not_recommend ← 약점·'근거 없음'
+ V6 금지어(tier 1·2 forbid) 없음, 감정 낱말 없음 1회 재요청
+ V7 extra_interview면 확인 질문 2~3개 1회 재요청 → 결론만 hold
+ V8 코딩 근거 항목 text에 문제 번호 없음, algo_types 1회 재요청
+ 는 키 목록 안
+ V9 resume_match가 '일치'·'이력서보다 낮음'이면 이 그 대조 문구만 버림
+ 력서 quote 1개 이상. 대조는 judge에 넣은 가린 글에
+ 대고(공백 정규화, 머리 [resume_skill:N] 제외)
+ V10 recommend면 gate_pass = true 재요청 없이 결론만 hold, 이유 '점수 기준
+ 미충족'
+재요청은 모두 합쳐 1회다. 항목을 버려 강점·약점이 모두 비면 결론은 NULL이고, 보고서는 수치와 문항
+표만으로 나간다.
+4.4 결론 값
+ 결론 만드는 곳 담당관 화면 'AI 추천(참고)' 예비·순위
+ recommend judge (gate 충족일 때만) 추천 LLM 순위 대상
+ extra_interview judge 추가 면접 + 확인 질문 충원 2순위
+ not_recommend judge 비추천 충원 3순위
+ hold (auto_hold) verify V5·V7·V10 빈칸 + '자동 보류: 이유' 충원 1순위
+ NULL judge 실패·보고서 지연 빈칸 + 'AI 의견 없음' 충원 대상 아님
+담당관 본인의 보류 결정(final_decisions)은 이 결론과 별개로 결정 칸에 표시한다.
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+5. 추천 · 평가 목록 · 예비 합격자 · LLM 순위
+추천은 점수 기준(코드)과 직무 역량 판단(judge)을 둘 다 통과해야 나온다. 추천받은 지원자는 LLM이
+공고별로 줄 세우고, 상위 5명이 예비 합격자로 표시된다. 담당관 선택은 공고 평가와 순위가 확정된 뒤에
+열리고, 그때는 누구든 고를 수 있다.
+5.1 규칙
+ 항목 규칙 하는 곳
+ 점수 코딩 3번 점수 ≥ 3번 배정 문제 등급 DB v_final_ranking.gate_pass (기준값
+ 기준 기준(L1 40·L2 51·L3~L5 60) 그리고 gate_coding_by_grade·hiring_policy.gate_tech).
+ (gate) 화상 tech_score ≥ 70. 점수·등급이 코드에 기준값을 적지 않음
+ 없으면 미충족
+ 추천 gate 충족 + judge가 직무 역량 충분 judge + verify
+ 하다고 판단 → recommend. gate
+ 미충족이면 judge는
+ extra_interview·not_recommend
+ 중에서 고르고, 그래도 recommend
+ 면 V10이 hold로 바꿈
+ 기준선 코딩 3번이 gate_coding_min ±5 또 코드 (checks)
+ 근처 는 tech_score가 gate_tech ±5면
+ 확인 필요에 표시. gate_coding_min
+ 이 없으면 '3번 등급 없음'
+ 평가 보고서가 저장된(report_ready 이 DB 뷰
+ 목록 후) 지원자 전원. 묶음 = 부서(HRQ 부
+ 서·제품) → 공고
+ 순위 ① recommend: LLM 순위(5.2) → DB v_final_ranking (저장 안 함, 항상 최신)
+ ② recommend인데 아직 순위 대기:
+ 점수 순 → ③ 그 밖: 점수 순(코딩 3번
+ ↓ → tech_score ↓ → 보고서 저장
+ 시각 ↑). 합산 없음
+ 예비 LLM 순위 상위 5명 DB 뷰 라벨 + preliminary_reason
+ 합격자 (preliminary_top). 모자라면 차순
+ 위 충원: 추천 아님 AND (코딩 3번 >
+ 75 OR tech_score > 75), 순서
+ hold → extra_interview →
+ not_recommend, 같은 결론 안에서
+ gate_pass 먼저 → 점수 순. 그래도
+ 모자라면 빈칸. L1~L3 문제는 코딩 75
+ 초과가 불가능해 화상으로만 편입
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 항목 규칙 하는 곳
+ 상태 '예비 합격자'는 표시 라벨일 뿐 상태 —
+ 가 아니다. 상태는 report_ready 그
+ 대로
+ 선택 공고 마감(담당관 재량 마감 또는 API + DB
+ 열림 close_at) + 응시 중
+ (invite_sent·coding·interview) 없
+ 음 + 순위 확정 패스 끝. 그 전 결정은
+ 거부
+ (POSTING_EVAL_INCOMPLETE
+ →
+ POSTING_RANK_NOT_FINAL)
+ 결정 에 결정 당시 순위·예
+ final_decisions DB 트리거
+ 기록 비 여부 예비 사유 사본
+ ·
+ 화면 순서: 부서 → 공고(모집 인원, '평가 완료 n / 대상 m') → 예비 합격자(충원 자리는 사유 표시,
+ 예: '충원 미달 차순위 — 보류, 화상 82') → 나머지 평가 목록. 점수 순(score_rank)은 '상세'에 나란
+ 히.
+ gate는 AI 추천에만 걸린다. 담당관은 예비 합격자가 아닌 지원자도 고를 수 있다.
+5.2 LLM 순위 에이전트 rank_agent
+ 항목 규칙
+ 대상 결론 recommend인 지원자만
+ 시작 보고서 저장(report_ready) 트랜잭션에서 '순위 요청'을
+ 넣고, 공고 단위 작업이 하나씩 꺼내 처리
+ 방식 이진 삽입: 순위표 가운데와 비교 → 이기면 위 절반, 지면 아
+ 래 절반 (n명이면 약 log₂n회)
+ 비교 입력 두 지원자의 코딩 3번 점수·tech_score·judge 출력(강점·
+ 약점·비기술·총평·결론 이유). 보고서만 읽음, 감정·꼬리 원
+ 문 없음, 이름 대신 A·B
+ 위치 편향 (A,B)·(B,A) 두 번 물음. 엇갈리면 동급 → 점수 순
+ 출력·검사 {winner, 이유 2문장, refs}. refs는 두 보고서 칸에 있어야
+ 하고 감정·해석 낱말 없음. 어기면 1회 재요청 → 그 비교는
+ 점수 순
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 항목 규칙
+ 동시성 공고별 잠금, 한 번에 한 명. version PK 충돌 시 다시 읽고
+ 재시도
+ 확정 패스 공고 평가 완료 때 상위 6명의 인접 쌍(1-2 … 5-6) 재비교,
+ 바뀌면 자리 바꿈. 바뀐 게 없어도 finalize 판을 남김
+ LLM 경로 외부 API (judge 출력은 tier 0·3 + 가린 글)
+ 상한 삽입 1회당 비교 ≤ ⌈log₂(n+1)⌉(비교 1회 = 호출 2회) + 재
+ 요청, 확정 패스 비교 ≤ 10
+ 실패 그 지원자는 점수 순 자리(source score_fallback) + '순
+ 위 비교 없음'. 순위표는 멈추지 않음
+ 기록 비교마다 rank_comparison, 순위표는
+ llm_ranking_run·llm_ranking에 판을 쌓음. 화면에 'A가
+ B보다 위인 이유' 표시
+6. 감정 참고 수치 (표정 기반)
+감정은 DeepFace(얼굴)만 쓴다. 7개 감정 확률을 PAD 모델(쾌 P·각성 A·지배 D)로 옮겨 지표 5개(자
+신감·안정감·긴장·개방성·열정)를 만들고, 웹에서 방사형 5축으로 보여 준다. 점수·판정·AI 추천·순위에는
+들어가지 않는 참고 수치다. 화면 문구는 '표정 기반 참고 수치, 평가 미반영'(메인 TRD FR-04b).
+6.1 계산
+ 단계 계산 하는 곳
+ 1. 구간 답변 시작·끝 시각(STT)으로 영상 프레임 구간을 자름, 코드
+ interview_turn item과 1:1
+ 2. 얼굴 프레임을 듬성듬성 뽑아 감정 7개 확률. actions= DeepFace
+ ['emotion']만(나이·성별·인종 추정 호출 0건). 얼굴 못 찾
+ 은 프레임은 버림
+ 3. PAD 문항별 7개 확률 평균 → PAD = Σ pₖ·PADₖ (각 축 −1~1). 코드
+ 감정별 PAD 좌표는 pad_map(문헌 출처 필수)
+ 4. 지표 5개 PAD에서 고정 식으로 0~100. 방향: 자신감 ← D↑ / 안정감 코드
+ ← A↓·P≥0 / 긴장 ← A↑·P↓ / 개방성 ← P↑·D 중간 / 열정
+ ← P↑·A↑ (식은 실험 후 확정, 판 =
+ trait_formula_version)
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 단계 계산 하는 곳
+ 5. 면접 전체 문항별 지표 평균·표준편차(표본 부족 문항 제외) = 방사형, DB 뷰
+ 문항별 z = 튀는 문항
+ 실행: 면접이 끝난 뒤 일괄 작업(GPU 순차), S3 load 앞. 실패해도 면접·보고서는 진행, 참고 칸 = '분
+ 석 없음'.
+ 동의: 생체정보 동의와 따로 받는다. 거부해도 면접은 진행, 칸은 '동의 없음'. 동의 없이 분석 호출 0
+ 건.
+ 저장: 감정 수치는 동의 아래 저장, 원본 영상은 저장하지 않음. 얼굴 원본은 온프레미스에서만 처리
+ 하고 MCP·LangSmith에는 수치도 보내지 않음.
+ 막는 장치: judge 프롬프트 조립 함수는 감정 표를 읽지 않음(감정 값을 바꿔도 judge input_hash
+ 동일 테스트), 채점·보고서·순위 뷰는 감정 표에 의존하지 않음(DB 테스트).
+6.2 affect_agent (LLM + 도구, 온프레미스)
+숫자는 affect_compute(코드 노드)가 항상 먼저 계산·저장하고, affect_agent는 그 값을 도구로 읽어
+설명 글만 쓴다. LLM이 실패해도 방사형 수치는 남는다.
+ 도구 돌려주는 것 읽는 곳
+ interview_traits() 면접 전체 5지표 평균·표준편 v_interview_affect_avg
+ 차 = 방사형
+ list_shift(z=2.0) 평소에서 z 표준편차 이상 벗 v_interview_affect_trait_z
+ 어난 문항: item·지표·방향·
+ 값·PAD·표본 부족 여부
+ pad_traits(item) 그 문항 PAD와 5지표 interview_affect_pad·interview_affect_trait
+ get_affect(item) 그 문항 DeepFace 7개 확률 interview_affect_value
+ ·표본 수
+ 상한: 도구 ≤ 2회, LLM ≤ 3회. 기본 흐름 = LLM 1회에 interview_traits·list_shift 병렬 호출 →
+ LLM 1회로 글 → 남은 1회는 검사 실패 재요청. 병렬 호출이 안 되면 순차 2 + 글 1, 검사 실패 시 수치
+ 만.
+ 검사: 글의 수치·문항 = 도구 값, 해석 낱말(거짓·진실·숨김·의도·정직) 금지. 지표 이름은 '표정 기
+ 반'으로 표시.
+ LangGraph: affect_batch(DeepFace) → affect_compute → affect_agent(ToolNode,
+ recursion_limit )→ 명시 검사 → 저장. 외부 API·LangSmith 금지(final_report_llm_call node
+ affect_agent = ollama ). 만
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 웹: 방사형 5축 + '평소와 달랐던 문항' 목록과 한 단락. 원래 7감정·PAD는 '상
+ 세'(v_interview_emotion_avg).
+7. 저장 · 웹 · hr_decide
+화면은 RDB 뷰만 읽고(체크포인트는 읽지 않음), 담당관 결정은 FastAPI 재개 엔드포인트 하나로만 들
+어간다. 상태 변경은 그래프 노드 + DB 트리거에서만 일어난다.
+7.1 저장 (DB 0025~0031)
+ 표/뷰 내용 검사·규칙
+ final_report 지원 건·화상 세션 UNIQUE, graph_version, interview 상태에서만, 넣
+ corpus_version, status ok·delayed, 은 뒤 고침·삭제 불가
+ checks·judge·verify·flags, conclusion(4값 + NULL),
+ auto_hold, llm_provider·model·prompt_version,
+ judge_calls 0~3
+ final_report_ref (report, section, ord, n), src ref_id 가 그 지원 건 기록인
+ turn·coding·screening·resume_skill·resume_essay, 지
+ ref_id, quote( 가린 글), talent_id (REPORT_REF_SCOPE)
+ final_report_llm_call affect_agent = ollama만
+ node judge·affect_agent, attempt, provider,
+ 토큰 지연
+ min_tier, input_hash, ·
+ final_decisions 담당관 결정(쌓기만), report_id, 결정 당시 순위·예비 여 report_ready에서만, 오래
+ 부·예비 사유 된 보고서 거부, 공고 평가·순
+ 위 확정 전 거부
+ rank_comparison · llm_ranking_run · llm_ranking 비교 기록, 공고별 순위표 판 쌓기만, 둘 다 그 공고
+ recommend
+ hiring_policy · gate_coding_by_grade gate_tech 70, preliminary_top 5, fill_score_min 75, 값은 여기 한 곳
+ 등급별 코딩 기준
+ hold_days 3, retain_days 3 /
+ interview_affect_run·interview_affect·interview_aff 감정 참고 수치·affect_agent 글 얼굴만(목소리 칸은 거부),
+ ect_value·interview_affect_pad·interview_affect_tr 해석 낱말 CHECK
+ ait·affect_note
+ pad_map_version·pad_map·trait_formula_version·af PAD 좌표표, 지표 식 판, 축(emotion 7 · trait 5) 값은 실험실이 출
+ pad_map
+ fect_axis 처와 함께 넣음
+ v_final_report_display AI추천 결론, judge 칸, checks, 코딩 3번
+ = S3 감정 칸 없음
+ 상세' 코딩 1·2번·S2 추천
+ ·tech_score, '
+ v_final_ranking 부서 → 공고, 순위, 저장 안 함
+ gate_pass·gate_coding_min·coding_q3_grade,
+ preliminary·preliminary_order·preliminary_reason,
+ rank_source, score_rank
+ v_final_compare · v_posting_eval_status · 공고별 나란히 / 마감·평가·순위 확정 상태 / tier 1·2 외부 —
+ v_final_confidential_external 호출 0건
+ v_interview_affect_avg · v_interview_affect_trait_z · 방사형 5지표 / 문항별 z / 7감정 원값 감정 표를 읽는 뷰는 이 3개
+ v_interview_emotion_avg 뿐
+ 점수는 보고서에 복사하지 않고 뷰가 원 표(coding_result·interview_result)에서 읽는다.
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 상태: coding_waiting → invite_sent → coding → interview → report_ready →
+ final_pass·final_fail. invite_sent·coding·interview → no_show(기한·마감 뒤).
+ report_ready는 final_report가 있어야 함.
+7.2 hr_decide
+ class HrDecideResume(BaseModel):
+ phase: Literal["S3"]
+ graph_version: str
+ decision: Literal["pass", "reject", "hold"]
+ decided_by: str
+ reason: str
+ report_id: str
+ 부작용 없는 interrupt → 재개 값 검증(틀리면 API가 거절) → save_final_decision 노드가
+ final_decisions에 쌓음 → pass·reject면 END.
+ hold면 다시 대기. hold_days(3일) 안에 결정이 없으면 예약 작업이 재개 신호를 보내고, 코드 노드
+ 가 시스템 결정(decided_by = 'system:hold_expired', reject, 사유 '보류 3일 경과')을 남기고
+ report_ready → final_fail. LLM 없음. 담당관 화면은 보류를 고를 때 이 규칙을 알린다.
+ report_id가 그 지원 건의 최신 보고서가 아니면 거절. judge가 실패해도 선택은 열리고 화면에 'AI
+ 의견 없음'.
+ 합격·불합격 안내 발송은 별도 행동(자동 발송 없음, applicant_notice).
+7.3 화면 · LangSmith · MCP
+ 화면 사용자 = 고객사 내부 직원. 문항표에는 문항별 AI 의견(꼬리 의견 원문 포함)을 보여 준다. 한
+ 줄 = 문항 번호·종류·난이도·질문·답변·점수·AI 의견·평가 경로.
+ 이력서 대조 문구는 원문으로 보여 준다: ref_id가 가리키는 이력서 행 원문에서 같은 위치를 찾아 표
+ 시(가린 글을 역치환하지 않음).
+ LangSmith: judge·rank_agent 호출은 트레이스 가능(tier 0·3 + 가린 글). 태그 =
+ application_id·phase·report_id. affect_agent는 보내지 않음.
+ MCP: 보고서 조회는 읽기 전용. 꼬리 의견 원문·감정 수치는 내보내지 않는다. 범위는 구현 뒤 결정.
+8. 오류와 상한
+LLM 이 실패해도 그래프는 멈추지 않고, 담당관은 수치와 문항표만으로도 결정할 수 있다.
+ 오류 어디서 처리
+ 앞 단계 기록 없음(결시, 맥락 평 load 멈추지 않음, '없음' + flags
+ 가 실패)
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 오류 어디서 처리
+ 화상 판과 코퍼스 판 불일치 load 멈춤(EVIDENCE_OTHER_VERSION), 운영
+ 자 알림
+ 꼬리 문장 방어 검사 실패 judge 입력 조립 그 문항만 글 제외, 점수·주제·깊이만
+ 개인정보 재검사 judge 입력 조립 가림 표시로 바꿔 1회 재검사, 그래도 걸리면 그
+ (PII_IN_TEXT) 항목 제외
+ tier 1·2 본문이 프롬프트에 들 judge 입력 조립 assert로 멈춤, 보내지 않음
+ 어감
+ LLM 호출 실패·시간 초과 재시도 2회 → 보고서는 수치·문항표·확인 필요
+ judge
+ 만(status delayed, 결론 NULL), 담당자 알림.
+ 선택은 열림
+ API 키 오류(401·403) judge·rank_agent 재시도 없이 멈추고 운영자 알림
+ 구조화 출력 형식 오류 judge 1회 재요청 → 위 지연 경로
+ verify 재요청 뒤에도 걸림 verify V5·V7은 결론만 hold, V1·V2·V3·V4·V6·V8은
+ 그 항목 버림
+ rank_agent 비교 실패 rank_agent 그 지원자는 점수 순 자리(score_fallback)
+ affect_agent 실패 affect_agent 방사형 수치만, 글 없음
+ 오래된 report_id로 결정 hr_decide 재개 API 거절, 새로고침 안내
+ phase·graph_version 불일치 hr_decide 재개 무시하고 flags 기록
+ 상한 값
+ judge 호출 최초 1 + 형식 재요청 1 + verify 재요청 1 = 3 (재시도 제외)
+ S3 recursion_limit 20
+ rank_agent 삽입당 비교 ≤ ⌈log₂(n+1)⌉ + 재요청, 확정 패스 ≤ 10
+ affect_agent 도구 ≤ 2, LLM ≤ 3
+9. 아직 정하지 않은 것
+ MCP 보고서 조회 범위 — 구현 뒤 결정
+ 최종 합격자·철회자 보관 기한
+ 보류를 고를 때 '3일 뒤 자동 불합격' 안내 문구
+S3 종합 평가 TRD v0.2 확정본 (11-11)
+ 실험으로 정할 값: PAD 좌표표(문헌 출처)·지표 식·list_shift 문턱, judge 결론 안정성과 S2/S3 일
+ 치율, gate 기준선을 넘나드는 비율, 순위 위치 편향·도착 순서 영향, 4B 병렬 도구 호출
+ 화상 S2 evaluate 수정(문항별 잘한 점·부족한 점 + 꼬리 방어 검사)과 TAL-02 항목 ID 형태 — 각
+ 세션 작업 대기

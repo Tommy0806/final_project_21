@@ -1,0 +1,223 @@
+# 기준값은 여기에만 둔다(R8). 코드에 숫자를 쓰지 않는다. 접속 주소·키는 환경변수(DATABASE_URL, REDIS_URL, ANTHROPIC_API_KEY ...).
+corpus:
+  seed_dir: ../corpus          # 씨앗(판 1110c). 아무도 쓰지 않는다
+  runtime_dir: data/corpus     # 적재 때 씨앗을 복사. 운영 쓰기는 여기에만
+  version: 1110c
+  embed_model: bge-m3          # Ollama bge-m3 (1024차원, 밀집 벡터)
+  embed_batch: 16
+search:
+  rrf_k: 60
+  candidates_per_arm: 20       # BM25·벡터 각 후보 수
+  exact_vector: true           # 벡터 쪽을 정확한 거리 계산으로(HNSW 근사 색인을 쓰지 않음). 표 통계가 바뀌어도 같은 질의는 같은 결과(계정주 11-23)
+s2:
+  total_items: 10
+  tech_items: 8
+  max_tail_depth: 2
+  retry_per_topic: 1
+  rewrite_max: 1
+  pass_score: 70               # 꼬리 기준
+  fail_score: 40
+  near_line: [65, 74]          # "기준선 근처" 표시
+  ce_min: 0.4
+  nli: {contradict: 0.3, entail: 0.6}
+  q_max_chars: 110
+  dup_overlap: 0.5            # 앞 질문과 3글자 겹침이 이 값 이상이면 다시 만들거나 고쳐 쓴다(IV-41, 계정주 11-16)
+  card_max_chars: 200
+  think_seconds: {nontech: 10, tech: 20}
+  answer_seconds: 180
+  silent_seconds_nontech: 6
+  weights_B: {하: 0.6, 중: 0.8, 상: 1.0}
+  weights_D: {main: 1.0, retry: 1.0, tail1: 1.3, tail2: 1.6}
+  max_path_sum: 10.1
+  device_tries: 3
+  search_k: {topics: 40, main: 5, tail: 2, tail_pref: 1, retry: 1}   # FR-79 상위 k(본 질문 후보 5개 중 1개를 쓴다, 꼬리 2). topics: 주제 순서를 정하는 검색(IV-11). tail_pref: 꼬리 1의 상세판(paired_doc) 섹션 수
+  evidence_chunks: {main: 4, tail_situation: 3, eval: 8}   # 프롬프트에 넣는 근거 섹션 수: 본 질문·재질문 / 꼬리 생성(1위 문서의 상황 섹션) / 답변 평가(1·2위 문서 전체, IV-40)
+  eval_docs: 2                 # 답변 평가에 넘기는 근거 문서 수(1·2위, IV-40)
+  answer_chars: {chain: 600, eval: 2000}   # 프롬프트에 넣는 답변 글자 수: 대화 이어 보기·재질문·보충 질문 / 답변 평가
+  candidate_summary_chars: 160 # 에이전트가 받는 본 질문 후보 요약 글자 수(tier 3 만)
+  experience_units: 6          # 본 질문 프롬프트에 넣는 이력서 경험 단위 수
+  repeat_overlap: 0.6          # IV-54: 직전 답변과 겹침이 이 값 이상이면 반복 답변으로 보고 깊이 항목을 절반으로 상한
+  card_quote_min_chars: 10     # 카드 신호 인용의 최소 글자 수(N51, 기록만)
+  llm_max_tokens: 900          # S2 질문·평가 호출의 응답 토큰 한도(따로 정하지 않은 호출)
+  summary_points: 3            # 면접 요약에 넘기는·받는 잘한 점·부족한 점 수
+  tail_fusion:                 # RAG-Fusion(07장 7.2, RAG-20, RC-12). 꼬리 1·2 에서 답변이 개념 여러 개를 다루면 개념마다 검색해 RRF 로 합친다
+    enabled: true              # 켬(계정주 11-23: 끔/켬 비교 10건을 보고 결정). false 로 두면 바꾸기 전 검색과 똑같다
+    min_concepts: 2            # 라우터(RC-12): 답변의 개념 수가 이 값 이상이면 개념별 검색. 바꿀 때는 계정주 결정
+    max_concepts: 4            # 개념 상한(R7, 코드가 자른다)
+    per_concept_k: 5           # 개념마다 받는 후보 수(합치기 전). 합친 뒤 상위 search_k.tail 개를 쓴다
+    concept_min_chars: 4       # 개념 구절의 최소 글자 수. 답변 원문에 그대로 없는 구절은 코드가 버린다
+    concept_max_tokens: 500    # 개념 나누기(사내 모델) 응답 토큰 한도
+agent:
+  lead_s2: true                # AGENT_LEAD_S2. false면 규칙판
+  calls_per_item: 8
+  calls_total: 80
+  item_seconds: 300            # 문항당 처리 시간(응답 대기 제외, 사내 모델 시간 포함). TRD IV-A06 은 120. 계정주 11-21: 8b(평가 중앙값 ~190초 + 꼬리 생성 ~76초)에 맞춰 늘림
+  nudges: 2
+  recursion_limit: 400
+  rule_recursion_limit: 120
+  answer_chars_to_agent: 600
+llm:
+  external: {provider: anthropic, model: claude-sonnet-5-5}
+  internal: {provider: ollama, model: qwen3:8b, num_ctx: 12288}   # 계정주 11-21 결정: 8b(이전 11-16 qwen3.5:4b). 측정 data/measure_records.md 4~6절 — 8b 가 꼬리 질문 품질이 낫고 약 2.5배 느리다(6GB GPU 에 59%만 올라감). num_ctx: Ollama 기본 4096 이면 평가 입력(근거 문서 2개 전체)이 앞에서 잘려 평가가 실패했다(11-19 측정). 12288 은 GTX 1660 SUPER 6GB 에서 100% GPU 확인
+models:
+  ce: BAAI/bge-reranker-v2-m3   # 질문-답변 관련성(분기에만 사용)
+  nli: MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7   # 계정주 11-16 지정. 장애 때는 '검사 생략' 기록으로 진행(IV-43)
+tts:
+  provider: elevenlabs
+  plan: free                 # 무료 요금제는 상업 이용 불가 — 고객 시연·판매 전 Starter 이상으로(계정주 결정)
+  voice_id: EXAVITQu4vr4xnSDxMaL   # Sarah. 무료 요금제는 라이브러리 목소리를 API로 못 쓴다(402). data/voice_*.mp3 에 다른 후보 샘플이 있다
+  model_id: eleven_multilingual_v2
+  output_format: mp3_44100_64
+  audio_ttl_seconds: 3600
+tracing: {langsmith_full: true}   # 실제 지원자를 받기 전에 false
+retention:                     # 보관 기한(DB-TRD 6절). 코드에 숫자를 쓰지 않는다(R8)
+  fail_days: 3                 # 불합격 안내 뒤 · 전형 마감 뒤
+  withdraw_days: 7             # 코딩·화상 단계 철회 뒤(withdraw_retain_days)
+  pass_days: 365               # 최종 합격 안내 뒤(pass_retain_days)
+  draft_days: 30               # 제출하지 않은 초안 - TRD에 값 미정, 제안값
+coding:                        # S1 코딩 테스트(7-1단계). 숫자는 코드에 쓰지 않는다(R8)
+  minutes_policy: hiring_policy.coding_minutes   # 시험 시간은 정책 값(분). 3번 준비 대기는 시계에 넣지 않는다
+  groups: 5                    # 그룹 5개 × 20개 = 채점 표본 100개
+  recursion_limit_graph: 25    # S1 그래프 한 번 실행의 단계 상한(LG-07). 11-24 코드에서 설정으로 옮김(R8)
+  sample_per_group: 20
+  early_stop_per_group: true   # N70: 그룹 안에서 시간 초과가 나면 그 그룹의 남은 케이스는 실행하지 않는다
+  grading_target_seconds: 180  # 무한 루프 제출의 채점 목표(p95)
+  grading_workers: 5           # 그룹을 동시에 채점한다
+  recursion_limit: 100000      # Python 재귀 한도(시작 전 안내 NFR-CT-10)
+  java_stack_mb: 256
+  java_heap_mb: 512
+  java_startup_allowance_seconds: 1.5   # JVM 시작 시간은 풀이 시간에 넣지 않는다
+  compile_timeout_seconds: 30
+  time_limit_source: seed_limit_ms      # 케이스 제한 시간 = 문제의 제한(ms). 정답 코드 실행 시간 × 배수는 실측 뒤 계정주가 정한다(CT-22 TBD)
+  pool_target: {slot1: 20, slot2: 20, slot3_per_grade: 4}
+  score_table: {version: s1-score-1, L5: {start: 60, max: 100}, L4: {start: 45, max: 85}, L3: {start: 30, max: 70}, L2: {start: 15, max: 55}, L1: {start: 0, max: 40}}   # 추천 기준(gate)은 gate_coding_by_grade 한 곳에 둔다(R8)
+  fixed_grade_slots_12: L3       # 1·2번은 골드 4(L3) 고정(CT-01)
+  grading_queue_workers: 2
+  max_code_chars: 50000
+  note_max_chars: 1500          # 코드 설명(CT-36)
+  python_version_note: '3.12'
+  java_version_note: '17'
+  band_cuts: {low: 40, high: 80}  # 화상 시작 난이도: 3번 환산 점수 < 40 하, 40 이상 80 미만 중, 80 이상 상
+  band_adjust_max: 5            # LLM 이 화상 시작 난이도 점수를 조정할 수 있는 상한(±점). 도구·코드가 막는다(R7)
+  s1_llm_cap: 6                 # 3번 준비의 작업 LLM 호출 상한: 리뷰 2 + HyDE 1 + critic 1 + 출제 최대 2(R7, 코드가 막는다)
+  hyde_max_chars: 500
+  jd_keywords_max: 12
+  search_k: 3                   # RRF 상위 3
+  search_record_k: 10           # 관리자 화면에 남기는 검색 결과 수(상위 10, 쓰는 것은 상위 3)
+  related_per_doc: 2            # 따라간 문서마다 섹션 2개
+  related_max_sections: 6       # 전체 최대 6섹션
+  validity_counts: [200, 200, 200, 50, 20]   # 입력 검사: 그룹마다 만들어 검사기에 통과시키는 수(그룹 1~5). 큰 그룹은 입력 하나가 커서 시간이 걸리므로 줄였다. 채점 표본(그룹당 sample_per_group)은 전부 통과해야 한다(CT-03·21)
+  min_wrong_codes: 2             # 오답 코드 최소 수(CT-08)
+  default_time_limit_ms: 2000
+  verify_gen_timeout_seconds: 120
+  verify_time_fraction: 0.5      # 정답 코드의 최대 실행 시간은 제한의 이 비율 이하(CT-05)
+  generate_max_tokens: 12000
+  editor_draft_chars: 20000
+  doc_chars: 700
+  grade_labels: {L1: 실버 1, L2: 골드 5, L3: 골드 4, L4: 골드 3, L5: 골드 2}
+  finalize_llm_cap: 4           # 종료 노드의 LLM 호출 상한: 리뷰 최대 3 + 난이도 조정 1
+  agent_calls_max: 14           # 3번 준비의 에이전트 호출 상한(R7)
+  search_max: 2                 # 검색 최대 2번
+  search_extra_max_chars: 200   # 에이전트가 덧붙일 수 있는 검색 질의 길이
+  author_rewrites: 2            # AI 문제 작성기: 검증 실패 시 다시 쓰는 최대 횟수(그 뒤 버린다)
+  upgrade_margin: 5            # 평균이 다음 등급 기준선보다 이 점수 이내로 낮을 때만 상향 신호를 본다(CT-10)
+  scale_span: 40               # q3_scaled = 시작 점수 + 40 × p/100
+  slot3_wait_seconds: 600      # 3번 준비 대기 한도(CT-S06). 대기 중에는 시험 시계가 멈춘다
+  grade_bands: [[80, L5], [60, L4], [40, L3], [20, L2], [0, L1]]   # 1·2번 부분 점수 평균 → 3번 등급(4.2절)
+doc_agent:                     # D 문서 편입 에이전트(DOC-05·12). 상한은 도구 안에서 코드가 막는다(R7)
+  llm: external                # external = Anthropic(시험 판), internal = 사내 모델로 전환(N61)
+  max_steps: 25
+  max_llm_calls: 80
+  max_regen_per_kind: 2
+  max_tool_errors: 6
+  gen_max_tokens: 6000
+  thresholds: {hr_ratio_non_tech: 0.5, hr_ratio_check: 0.15}
+  tech_kinds: [project3, project2, project1, research, unit_code]
+  headcount: {min_total: 2, max_total: 10}
+  body_chars: {min: 500, max: 1800}
+schedule:                      # 접수 마감 T 에서 계산하는 간격(일). 담당자가 넣는 날짜는 접수 마감 하나다(N66)
+  apply_offset_days: 14        # 접수 마감 기본값 = 확정일 + 14일
+  edit_until: 6
+  screen_start: 7
+  screen_due: 14
+  exam_from: 14
+  close: 35
+  announce: 42
+  final_notice: 43             # 최종 안내(발표일 + 1일). 날짜 넘기기가 '최종 안내' 단계의 시각으로 쓴다. 안내 대상 뷰 v_notice_due 의 '발표일 + 1일'과 같아야 한다
+application:
+  max_text_chars: 3000          # 글 칸 상한(TEXT_TOO_LONG) - TRD 에 값이 없어 제안값
+  draft_retain_days: 30         # 제출하지 않은 초안 보관일 - TRD 에 값 미정, 제안값
+s0:
+  recursion_limit: 30           # S0 그래프 한 번 실행의 단계 상한(LG-07)
+  rerank: true                  # S0-13: 최종 근거에 bge-reranker 점수를 참고로 붙인다(순위·판정에 쓰지 않음). 11-24
+  career_band_months: {신입: 23, 주니어: 59}   # S0-07: 경력 개월 수가 이 값 이하면 그 레벨(경계 23·24·59·60). 넘으면 시니어
+  fit_rank_max: 3               # S0-17: 업무 가능성 후보 = 프로젝트 검색에서 BM25·벡터 모두 이 순위 안인 회사 프로젝트 청크
+  min_conclusion_evidence: 2    # 추천·비추천 결론의 근거 요건 최소 수
+  score_max_tokens: 16000      # 평가 응답 한도(3.12절: 요약 8000·평가 16000)
+  batch_concurrency: 4         # NF-35: T+7 일괄 평가의 동시 실행 수(그래프 체크포인트 연결 풀 8개 안). TRD 에 값이 없어 제안값
+  rate_limit_retries: 3        # NF-35: 호출 한도(429)에 걸린 건의 재시도 최대 횟수(지수 백오프)
+  backoff_base_seconds: 2      # NF-35: 재시도 대기 = 이 값 × 2^(n-1) 초(2·4·8). 제안값
+s3:
+  recursion_limit: 20           # S3 그래프 한 번 실행의 단계 상한(LG-07)
+  near_line_band: 5             # S3-42: 코딩 3번 등급 기준·tech_score 기준(hiring_policy.gate_tech)의 ±이 값이면 '기준선 근처'(N48)
+  final_top: 6                  # S3-66: 확정 패스는 상위 6명의 인접 쌍을 다시 비교
+  final_max_comparisons: 10     # S3-66: 확정 패스 비교 10회 이하
+  min_conclusion_refs: 2        # judge 결론 근거(서로 다른 칸) 최소 수
+  judge_max_tokens: 8000        # judge 응답 한도(11-25: 3500 이면 한국어 종합 평가가 잘려 JSON 이 깨졌다)
+  followup_questions: [2, 3]    # 결론이 '추가 면접'이면 확인 질문 수 범위
+  report_points: 3              # 보고서 입력에 넘기는 문항별 잘한 점·부족한 점 수
+  resume_gap_chars: 120         # 이력서 원문 찾기(S3-24): 가린 자리 하나가 덮을 수 있는 원문 길이(낱말·주소·이메일 한 개)
+  resume_edge_chars: 60         # 인용 맨 앞·맨 뒤의 가린 자리가 덮는 붙은 낱말 길이
+  resume_min_plain_chars: 2     # 가린 자리를 뺀 글이 이보다 짧으면 위치를 정하지 않는다
+  rank_recursion_limit: 200    # 공고 순위 그래프: 대기 요청을 하나씩 처리하는 반복 상한
+jobs:
+  tick_seconds: 600            # 날짜 신호·안내·보관 작업을 점검하는 간격(초). 안내는 시각이 지난 건만 대상이라 자주 돌아도 같은 결과
+  close_recursion_limit: 5     # 전형 마감(T+35) 그래프 한 번 실행의 단계 상한(LG-07). 노드 하나
+  notice_recursion_limit: 5    # 안내 발송 그래프(thread notice:{지원 건}) 한 번 실행의 단계 상한. 노드 하나(R2)
+  withdraw_recursion_limit: 5  # 철회 그래프(thread withdraw:{지원 건}) 한 번 실행의 단계 상한. 노드 하나(R2)
+notices:
+  max_attempts: 3
+  test_redirect_env: NOTICE_TEST_TO     # 시험 모드: 모든 이메일을 이 주소로만 보낸다(지원자 주소로 나가지 않는다)
+  templates_file: config/notice_templates.yaml   # 안내 4종·사이트 알림 문구(OP-15). 문구는 코드가 아니라 이 파일에 둔다
+ops:
+  delay_grace_minutes: 60      # OP-08: 날짜가 지나고 이만큼 지나도 처리가 남은 공고를 "처리 지연"으로 보인다. TRD 에 값이 없어 제안값(날짜 작업 주기 jobs.tick_seconds 600초의 여섯 배)
+answer:
+  confirm_enabled: true        # 인식 글 확인(E-07): 음성 답변 뒤 인식된 글을 보여 주고 고칠 수 있게 한다
+  confirm_seconds: 30          # 수정 가능 시간 - 계정주 확정(2026-11-19, TRD에 값 없음). 지나면 인식된 글 그대로 제출한다
+  max_chars: 3000              # 글로 답하기·고친 글의 글자 수 상한 - 계정주 확정(2026-11-19, TRD에 값 없음)
+stt:
+  model: large-v3-turbo      # faster-whisper. 서버 안에서 돈다(IV-86). small 은 한국어 문장 속 기술 용어를 자주 틀렸다
+  device: cpu
+  compute_type: int8
+  language: ko
+  beam_size: 5
+  hotwords_file: config/stt_hotwords.txt   # 기술 용어 힌트(합성 음성 비교에서 용어 적중 83% → 94%)
+web:
+  deadline_grace_seconds: 10 # 화면 시계가 죽었을 때 서버가 대신 마감하는 여유
+  session_secret_env: SESSION_SECRET
+  cookie_applicant: s2sess_app   # 지원자 세션(시험 지원자·지원자 계정). UI-08: 관리자 쿠키와 따로 둬 같은 브라우저에서 동시 로그인
+  cookie_admin: s2sess_admin     # 관리자 세션
+  ice_servers: []            # 같은 망에서는 비워 둔다. 인터넷 너머 응시는 STUN/TURN 이 필요하다(판매용에서 정한다. 외부 주소가 늘어난다)
+affect:
+  enabled: true                # 설정으로 기능을 끌 수 있다(IV-70). 동의가 없으면 켜져 있어도 계산하지 않는다
+  min_samples: 3               # 문항당 얼굴이 잡힌 표본이 이보다 적으면 low_sample
+  z_threshold: 1.5             # 평소와 달랐던 문항(지표 z 값 문턱) — 제안값
+  pad_map_version: pad-mehrabian-approx-1
+  trait_formula_version: trait-proposal-1
+  trait_weights:               # 지표 = 50 + 50 × (P·w + A·w + D·w) — 제안식, 계정주 확정 전
+    confidence: {P: 0.4, A: 0.0, D: 0.6}
+    stability:  {P: 0.5, A: -0.5, D: 0.0}
+    tension:    {P: -0.2, A: 0.6, D: -0.4}
+    openness:   {P: 0.5, A: 0.3, D: 0.2}
+    passion:    {P: 0.4, A: 0.6, D: 0.0}
+  agent: {max_tool_calls: 2, max_llm_calls: 3}
+face:
+  detector: yunet            # OpenCV 5 와 호환되는 검출기(opencv·ssd 는 이 환경에서 동작하지 않는다)
+  model: ArcFace             # 본인 확인 모델. 오인식·오거부율은 실측 뒤 기준을 정한다(FR-01)
+  antispoof: false           # 사진·화면 재촬영 판정(FR-05, S). 켜기 전에 위장 표본으로 확인한다
+  min_confidence: 0.6
+  min_area_ratio: 0.005      # 화면 대비 얼굴 면적이 이보다 작으면 얼굴로 세지 않는다(배경의 작은 얼굴도 "여러 명"에는 센다)
+  sample_seconds: 1.0        # 영상은 이 간격으로만 분석한다
+  event_samples: 3           # 같은 상태가 이만큼 이어지면 기록한다(깜빡임 제외)
+  reverify_seconds: 60       # 본인 재확인 간격 — 제안값(TRD에 값 없음)
+test_mode: true

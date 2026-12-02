@@ -1,0 +1,310 @@
+{
+ "case": "c09",
+ "file": "s2_N25_agent_1.json",
+ "prev_item": 4,
+ "kind": "tail2",
+ "family": [
+  "FE",
+  "CSB"
+ ],
+ "concepts": [
+  "정각 시 캐시 키가 일괄 만료되면",
+  "PostgreSQL에 과도한 부하가 걸립니다",
+  "응답 시간이 급격히 늘어납니다",
+  "정각 시 DB 부하를 분산하는 방안이 필요합니다"
+ ],
+ "off": {
+  "on": false,
+  "kind": "tail2",
+  "answer": "정각 시 캐시 키가 일괄 만료되면, 요청이 동시에 처리되면서 PostgreSQL에 과도한 부하가 걸립니다. CPU 사용률이 95%를 넘는 이유입니다. 사용자 요청이 캐시 없이 DB에 직접 가기 때문에 응답 시간이 급격히 늘어납니다. 정각 시 사용자 수가 많아지면 이 현상이 가속화되어, 고객센터 문의가 증가하게 됩니다. 캐시 만료 시간을 분산하거나, 정각 시 DB 부하를 분산하는 방안이 필요합니다.",
+  "concepts": {},
+  "search_s": 5.28,
+  "total_s": 86.05,
+  "evidence": [
+   {
+    "doc_id": "PRJ-TKT-1",
+    "chunk_id": "PRJ-TKT-1#s7",
+    "rank": 1,
+    "heading": "줄서기 난제 B. 초당 수천 건 좌석 선점의 정합성과 속도 — 지금까지 시도한 것",
+    "text": "부하 시험에서 Redis 한 대가 초당 입장 2,400명의 한계였습니다.\n\n연구에서는 좌석을 구역 단위로 나누고, 구역마다 선점 요청을 한 줄로 받아 차례로 처리하는 작성자를 두는 방식을 시험했습니다. 구역별 작성자를 여러 개 두면 처리량이 지금보다 몇 배로 늘고 응답도 빨라졌지만, 여러 구역을 함께 고르는 요청을 섞으면 처리량이 크게 떨어지고 응답이 늦어졌습니다. 이런 요청은 전체의 일부에 불과했지만 처리량을 절반 가까이 떨어뜨렸습니다. 인기 구역에 요청이 몰리면 그 구역의 작성자 하나가 병목이 된다는 문제도 남아, 구역을 얼마나 잘게 나눌지 기준을 정하지 못했습니다.",
+    "fusion": null
+   },
+   {
+    "doc_id": "RES-TKT-06",
+    "chunk_id": "RES-TKT-06#s2",
+    "rank": 2,
+    "heading": "문제 정의",
+    "text": "대기 화면은 수십만 명이 몇 분에서 수십 분을 보내는 곳이고, 이 시간 동안 사용자가 화면을 믿지 못하면 새로고침을 반복하거나 다른 기기로 다시 들어옵니다. 새로고침과 재접속은 순번 조회 요청을 늘려 대기열 서버의 부하를 키운 적이 있습니다(INC-TKT-07). 순번이 고르게 줄지 않는 것은 서버가 좌석 서비스의 여유에 맞춰 입장 속도를 바꾸기 때문인데, 화면은 이 사실을 설명하지 않습니다(ISS-TKT-03). 예상 시간을 보여 주면 도움이 되지만, 틀린 예상은 오히려 더 큰 불신을 낳습니다. 연구 질문은 \"대기 시간 안내를 어떤 모양으로 보여 주어야, 예상이 흔들리는 상황에서도 사용자가 화면을 믿고 기다리며 불필요한 재요청을 줄이는가\"입니다.",
+    "fusion": null
+   }
+  ],
+  "question": "이 상황에서 캐시 키가 매시간마다 일괄적으로 만료되는 경우, 동시에 요청이 들어올 때 발생할 수 있는 문제를 설명해 주세요.",
+  "situation": "정각 시각에 많은 사용자가 동시에 요청을 보내면서 대기 화면 API의 응답 시간이 급격히 늘고, PostgreSQL CPU 사용률이 95%를 넘는 현상이 발생했습니다. 사용자는 순번이 사라진 것처럼 보였고, 정각이 지나면 다시 정상 상태로 돌아왔습니다. 사흘 동안 고객센터에 문의가 130건 이상 들어왔습니다.",
+  "fallback": false,
+  "checks": {
+   "path": "tail",
+   "nli": {
+    "contradiction": 0.005692923139208786,
+    "entailment": 0.5694623094940888,
+    "neutral": 0.42484476736670246
+   },
+   "fixed": true,
+   "safe_frame": false,
+   "code_flags": [],
+   "len": 71,
+   "ok": true,
+   "dedup": {
+    "overlap": 1.0,
+    "attempts": 1,
+    "resolved": "rewrite",
+    "rewrote": true,
+    "overlap_after": 0.46
+   },
+   "card": {
+    "len": 173
+   },
+   "card_forbid_masked": null
+  },
+  "timing": {
+   "search_ms": 5283,
+   "write_ms": 80762,
+   "llm_ms": 75818
+  },
+  "fusion_meta": null,
+  "tail_doc_situation": "",
+  "calls": [
+   [
+    "q_tail",
+    "ollama",
+    "qwen3:8b",
+    "internal",
+    69637,
+    null
+   ],
+   [
+    "q_rewrite",
+    "ollama",
+    "qwen3:8b",
+    "internal",
+    6181,
+    null
+   ]
+  ],
+  "session_id": 3733
+ },
+ "on": {
+  "on": true,
+  "kind": "tail2",
+  "answer": "정각 시 캐시 키가 일괄 만료되면, 요청이 동시에 처리되면서 PostgreSQL에 과도한 부하가 걸립니다. CPU 사용률이 95%를 넘는 이유입니다. 사용자 요청이 캐시 없이 DB에 직접 가기 때문에 응답 시간이 급격히 늘어납니다. 정각 시 사용자 수가 많아지면 이 현상이 가속화되어, 고객센터 문의가 증가하게 됩니다. 캐시 만료 시간을 분산하거나, 정각 시 DB 부하를 분산하는 방안이 필요합니다.",
+  "concepts": {
+   "list": [
+    "정각 시 캐시 키가 일괄 만료되면",
+    "PostgreSQL에 과도한 부하가 걸립니다",
+    "응답 시간이 급격히 늘어납니다",
+    "정각 시 DB 부하를 분산하는 방안이 필요합니다"
+   ],
+   "ms": 17395
+  },
+  "search_s": 25.19,
+  "total_s": 105.65,
+  "evidence": [
+   {
+    "doc_id": "PRJ-TKT-1",
+    "chunk_id": "PRJ-TKT-1#s7",
+    "rank": 1,
+    "heading": "줄서기 난제 B. 초당 수천 건 좌석 선점의 정합성과 속도 — 지금까지 시도한 것",
+    "text": "부하 시험에서 Redis 한 대가 초당 입장 2,400명의 한계였습니다.\n\n연구에서는 좌석을 구역 단위로 나누고, 구역마다 선점 요청을 한 줄로 받아 차례로 처리하는 작성자를 두는 방식을 시험했습니다. 구역별 작성자를 여러 개 두면 처리량이 지금보다 몇 배로 늘고 응답도 빨라졌지만, 여러 구역을 함께 고르는 요청을 섞으면 처리량이 크게 떨어지고 응답이 늦어졌습니다. 이런 요청은 전체의 일부에 불과했지만 처리량을 절반 가까이 떨어뜨렸습니다. 인기 구역에 요청이 몰리면 그 구역의 작성자 하나가 병목이 된다는 문제도 남아, 구역을 얼마나 잘게 나눌지 기준을 정하지 못했습니다.",
+    "fusion": {
+     "concepts": 4,
+     "used": true,
+     "sources": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       3
+      ]
+     ]
+    }
+   },
+   {
+    "doc_id": "RES-TKT-04",
+    "chunk_id": "RES-TKT-04#s3",
+    "rank": 2,
+    "heading": "사내 기술 보고서",
+    "text": "- 정돌테크 기술보고서 TKT-TR-2026-09 「지문 해시를 이용한 예매 중 계정 무리 근사 탐지」: 무리 갱신 주기를 1분보다 줄여도 재현율이 더 오르지 않았다. 오탐은 회사·학교처럼 같은 접속 환경을 쓰는 정상 사용자에게서 주로 나왔다.",
+    "fusion": {
+     "concepts": 4,
+     "used": true,
+     "sources": [
+      [
+       0,
+       1
+      ],
+      [
+       3,
+       1
+      ]
+     ]
+    }
+   }
+  ],
+  "question": "동시에 요청이 처리될 때, 캐시 키가 정각마다 일괄적으로 만료되는 상황에서 발생할 수 있는 문제를 설명해 주세요.",
+  "situation": "정각 시각에 많은 사용자가 동시에 요청을 보내면서 대기 화면 API의 응답 시간이 급격히 늘고, PostgreSQL CPU 사용률이 95%를 넘는 현상이 발생했습니다. 사용자는 순번이 사라진 것처럼 보였고, 정각이 지나면 다시 정상 상태로 돌아왔습니다. 사흘 동안 고객센터에 문의가 130건 이상 들어왔습니다.",
+  "fallback": false,
+  "checks": {
+   "path": "tail",
+   "nli": {
+    "contradiction": 0.005692923139208786,
+    "entailment": 0.5694623094940888,
+    "neutral": 0.42484476736670246
+   },
+   "fixed": true,
+   "safe_frame": false,
+   "code_flags": [],
+   "len": 71,
+   "ok": true,
+   "dedup": {
+    "overlap": 1.0,
+    "attempts": 1,
+    "resolved": false,
+    "rewrote": true,
+    "overlap_after": 0.5
+   },
+   "card": {
+    "len": 173
+   },
+   "card_forbid_masked": null
+  },
+  "timing": {
+   "search_ms": 25186,
+   "write_ms": 80452,
+   "llm_ms": 93023
+  },
+  "fusion_meta": {
+   "concepts": 4,
+   "used": true,
+   "sources": {
+    "PRJ-TKT-1": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "RES-TKT-04": [
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      1
+     ]
+    ]
+   }
+  },
+  "tail_doc_situation": "",
+  "calls": [
+   [
+    "tail_concepts",
+    "ollama",
+    "qwen3:8b",
+    "internal",
+    17378,
+    null
+   ],
+   [
+    "q_tail",
+    "ollama",
+    "qwen3:8b",
+    "internal",
+    69266,
+    null
+   ],
+   [
+    "q_rewrite",
+    "ollama",
+    "qwen3:8b",
+    "internal",
+    6379,
+    null
+   ]
+  ],
+  "session_id": 3734
+ },
+ "judge": {
+  "concept_rel": {
+   "1|RES-TKT-06#s2": {
+    "score": 0
+   },
+   "2|PRJ-TKT-1#s7": {
+    "score": 2
+   },
+   "0|RES-TKT-04#s3": {
+    "score": 0
+   },
+   "2|RES-TKT-06#s2": {
+    "score": 2
+   },
+   "2|RES-TKT-04#s3": {
+    "score": 2
+   },
+   "3|RES-TKT-04#s3": {
+    "score": 0
+   },
+   "1|RES-TKT-04#s3": {
+    "score": 0
+   },
+   "3|PRJ-TKT-1#s7": {
+    "score": 2
+   },
+   "3|RES-TKT-06#s2": {
+    "score": 0
+   },
+   "0|RES-TKT-06#s2": {
+    "score": 0
+   },
+   "0|PRJ-TKT-1#s7": {
+    "score": 1
+   },
+   "1|PRJ-TKT-1#s7": {
+    "score": 2
+   }
+  },
+  "answer_rel": {
+   "PRJ-TKT-1#s7": {
+    "score": 0
+   },
+   "RES-TKT-06#s2": {
+    "score": 0
+   },
+   "RES-TKT-04#s3": {
+    "score": 0
+   }
+  },
+  "quality": {
+   "off": {
+    "on_topic": 2,
+    "uses_evidence": 2
+   },
+   "on": {
+    "on_topic": 2,
+    "uses_evidence": 2
+   }
+  }
+ }
+}

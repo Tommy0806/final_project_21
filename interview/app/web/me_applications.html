@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지원 현황 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+
+<div class="wrap" style="max-width:860px">
+  <h1 class="t">지원 현황</h1>
+  <div id="apps"><div class="muted">불러오는 중…</div></div>
+  <div class="card"><h2 class="t">알림</h2><div id="notes" class="muted">알림이 없습니다</div>
+</div>
+  <div class="note">점수·AI 결론·불합격 사유는 보이지 않습니다. 응시 링크는 없고 이 화면의 버튼으로 시작합니다.</div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+const md = (iso) => { if (!iso) return "—"; const d = new Date(iso); return `${d.getMonth() + 1}. ${d.getDate()}.`; };
+function stepClass(i, cur) { return i < cur ? "done" : i === cur ? "cur" : ""; }
+function curIndex(a) {   // 지금 어느 단계인가: 0 접수 마감 … 4 최종 발표
+  const lab = a.status_label;
+  if (lab.startsWith("접수")) return 1; if (lab.includes("응시 가능") || lab === "응시 중") return 3; if (lab.includes("응시 완료")) return 3; if (lab.includes("최종")) return 4; return 1;
+}
+async function load() {
+  const r = await api("/api/me/applications");
+  if (r.status === 401) { location.href = "/login?next=/me/applications"; return; }
+  const items = r.data.items;
+  if (!items.length) { $("apps").innerHTML = '<div class="card">지원한 공고가 없습니다. <a href="/">채용 공고 보기</a></div>'; return; }
+  $("apps").innerHTML = items.map((a) => {
+    const cur = curIndex(a);
+    const tl = a.timeline.map((t, i) => `<div class="s ${stepClass(i, cur)}"><i></i><b>${t.label}</b><span>${t.to ? md(t.date) + " ~ " + md(t.to) : md(t.date)}</span></div>`).join("");
+    const nx = a.next;
+    return `<div class="card"><div class="row"><div><h2 class="t" style="margin:0;font-size:20px">${esc(a.title)}</h2>
+      <div class="muted">지원 번호 ${a.application_id} · ${md(a.submitted_at)} 제출 · 개정 ${a.revision}${a.is_test ? " · 시험 지원자" : ""}</div></div>
+      <span class="sp"></span><span class="badge ${a.tone}">${esc(a.status_label)}</span></div>
+      <div class="tl">${tl}</div>
+      <div class="nextbox"><div><b>${esc(nx.title)}</b><div class="muted">${esc(nx.sub)}</div></div><span class="sp"></span>
+        ${nx.button ? `<a class="btn pri big" href="${nx.button.href}">${esc(nx.button.label)}</a>` : ""}</div>
+      <div class="row">${a.result_url ? `<a class="btn" href="${a.result_url}">1차 서류 결과</a>` : ""}${a.coding_done ? `<a class="btn" href="/interview/${a.application_id}/coding">코딩 결과 보기</a>` : ""}<a class="btn" href="/me/applications/${a.application_id}/edit">지원서 보기</a>
+        ${a.can_edit ? `<a class="btn" href="/me/applications/${a.application_id}/edit">지원서 수정${a.edit_until ? " (" + md(a.edit_until) + " 마감)" : ""}</a>` : `<button class="btn" disabled>지원서 수정${a.edit_until ? " (" + md(a.edit_until) + " 마감)" : ""}</button>`}<span class="sp"></span>
+        ${a.active ? `<button class="btn danger" data-wd="${a.application_id}">지원 철회</button>` : ""}</div><div class="err" id="wd${a.application_id}"></div></div>`;
+  }).join("");
+  document.querySelectorAll("button[data-wd]").forEach((b) => (b.onclick = async () => {                       // 확인 창을 거쳐 철회한다(UI-114)
+    const it = items.find((x) => String(x.application_id) === b.dataset.wd);
+    const when = it && it.purge_on_withdraw ? new Date(it.purge_on_withdraw).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }) : "보관 기한 뒤";
+    if (!confirm(`철회하면 되돌릴 수 없습니다. 자료는 ${when}에 삭제됩니다. 철회할까요?`)) return;                                    // UI-114 확인 창 문구
+    const w = await api(`/api/site/applications/${b.dataset.wd}/withdraw`, { method: "POST" });
+    if (w.ok) { load(); return; }
+    $("wd" + b.dataset.wd).textContent = w.status >= 500 ? "잠시 뒤 다시 시도해 주세요" : detail(w, "철회하지 못했습니다");
+  }));
+  const n = await api("/api/me/notifications");
+  if (n.ok && n.data.items.length) {
+    $("notes").innerHTML = n.data.items.map((x, i) => `<a class="row note-row" data-i="${i}" href="${esc(x.href || "#")}" style="padding:8px 0;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none">${x.new ? '<span class="badge blue">새 알림</span>' : ""}<span>${esc(x.text)}</span><span class="sp"></span><span class="muted">${md(x.at)}</span></a>`).join("");
+    document.querySelectorAll("a.note-row").forEach((el) => (el.onclick = async (e) => {                        // 누르면 읽음으로 바뀌고 해당 화면으로 간다(UI-134)
+      e.preventDefault(); await api("/api/me/notifications/read", { method: "POST" });
+      const href = el.getAttribute("href"); location.href = href && href !== "#" ? href : "/me/applications";
+    }));
+  }
+}
+(async () => { await header(); load(); })();
+</script></body></html>

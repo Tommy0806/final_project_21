@@ -1,0 +1,88 @@
+{
+  "candidate_code": "N16",
+  "posting_code": "JP-BE-03",
+  "headline": "큰 대회 경험이 있는 Java 개발 입문자입니다.",
+  "pii": {
+    "name": "류가온",
+    "gender": "여",
+    "birth_date": "2002-07-19",
+    "phone": "010-0000-3016",
+    "email": "n16@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n16"
+  },
+  "educations": [
+    {
+      "start_ym": "2021-03-01",
+      "end_ym": "2026-02-01",
+      "school": "하늘빛대학교",
+      "major": "컴퓨터공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2025-11-01",
+      "name": "전국 대학생 SW 경진대회 대상",
+      "issuer": "가상SW진흥원",
+      "description": "6명 팀에서 발표 자료와 시연 영상 정리를 맡음"
+    }
+  ],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2025-06-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Java, Spring Boot",
+      "description": "게시판 기능 일부",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "MySQL",
+      "description": "수업 실습에서 테이블 만들기",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Notion, Figma",
+      "description": "발표 자료와 기획 문서 정리",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "캠퍼스 분실물 찾기",
+      "topic": "학교 분실물 게시판",
+      "url": "https://example.com/n16",
+      "start_date": "2025-08-01",
+      "end_date": "2025-11-30",
+      "team_size": 6,
+      "motivation": "학교 분실물을 쉽게 찾도록 사진과 장소를 올리는 게시판을 팀으로 만들었고, 경진대회에서 대상을 받았습니다.",
+      "env_raw": "Java, Spring Boot, MySQL, React",
+      "role": "기획과 발표 담당. 서버에서는 게시글 목록 화면에 필요한 조회 기능 일부를 따라 만들었습니다.",
+      "process_result": "팀이 만든 게시판에 분실물 글을 올리고 장소별로 모아 보는 기능을 정리했습니다. 저는 요구사항을 정리하고 발표 자료와 시연 영상을 만들었으며, 서버의 조회 기능은 팀원이 짠 코드를 보고 비슷하게 하나를 더 만들었습니다. 결과는 팀원이 만든 저장 구조를 그대로 썼습니다.",
+      "reflection": "역할을 나눠도 서로의 코드를 읽어야 일이 빨리 끝난다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "전국 대회에서 대상을 받으며 팀 프로젝트의 힘을 느꼈습니다. 예매처럼 많은 사람이 쓰는 서비스를 만드는 팀에서 서버 개발을 제대로 배우고 싶어 지원했습니다.",
+    "기술수행경험": "분실물 게시판에서 장소별 목록이 늦게 뜬다는 의견이 있었습니다. 팀원과 함께 원인을 찾아 조회 조건을 바꿨고, 저는 바뀐 화면을 시연 영상에 담아 발표에 썼습니다.",
+    "입사후포부": "서버 코드를 직접 맡아 끝까지 만드는 경험을 쌓겠습니다.",
+    "성격장단점": "장점은 정리와 발표입니다. 단점은 직접 구현 경험이 적다는 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N16_synthetic.json",
+  "warnings": [],
+  "file_sha256": "30d2bad58861683167a2d8aab4d982b313435cd27eac495b80430d3d4b030bc0"
+}

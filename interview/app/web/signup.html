@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회원가입 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"><link rel="stylesheet" href="/static/auth.css"></head>
+<body>
+<div class="lw wide">
+  <h1 class="t">회원가입</h1>
+  <div id="sys" class="sysmsg hidden"></div>
+  <div class="card">
+    <div id="gbox" class="hidden"><a class="gbtn" href="/api/auth/social/google/start" id="gbtn">Google로 계속하기</a><div class="sep">또는 이메일로 가입</div></div>
+    <div id="msg" class="err"></div>
+    <form id="f" novalidate>
+      <label>이름<input class="f" id="name" autocomplete="name" placeholder="홍길동"></label><div class="fe" id="e_name"></div>
+      <label>이메일<input class="f" id="email" type="email" autocomplete="email" placeholder="name@example.com"></label><div class="fe" id="e_email"></div>
+      <span class="lab">휴대폰 *</span>
+      <div class="ph"><input class="f p1" id="p1" inputmode="numeric" placeholder="010" aria-label="휴대폰 앞자리"><span>-</span><input class="f p2" id="p2" inputmode="numeric" placeholder="0000" aria-label="휴대폰 가운데"><span>-</span><input class="f p3" id="p3" inputmode="numeric" placeholder="0000" aria-label="휴대폰 끝자리"></div><div class="fe" id="e_phone"></div>
+      <label>비밀번호<input class="f" id="pw" type="password" autocomplete="new-password" placeholder="••••••••"></label><div class="hint">8자 이상, 영문·숫자를 섞어 주세요</div><div class="fe" id="e_password"></div>
+      <div class="agree">
+        <label class="all"><input type="checkbox" id="ag_all"> 전체 동의</label>
+        <div class="sub"><label><input type="checkbox" id="ag_terms"> 이용 약관 (필수)</label><label><input type="checkbox" id="ag_privacy"> 개인정보 수집·이용 (필수)</label></div>
+      </div><div class="fe" id="e_agree"></div>
+      <button class="btn pri big" style="width:100%" type="submit">가입</button>
+    </form>
+    <p class="muted" style="text-align:center;margin:14px 0 0">이미 계정이 있으신가요? <a id="lg" href="/login"><b>로그인</b></a></p>
+  </div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+const phone = phoneBoxes(), agreed = agreeBoxes();
+$("gbtn").insertAdjacentHTML("afterbegin", GICON);
+(async () => {
+  await header();
+  const cfg = await api("/api/auth/config");
+  if (cfg.ok && cfg.data.google) $("gbox").classList.remove("hidden");                                     // 키가 없으면 Google 버튼과 구분선을 숨긴다
+  const n = nextUrl(); if (n) $("lg").href = "/login?next=" + encodeURIComponent(n);
+})();
+$("f").onsubmit = async (e) => {
+  e.preventDefault(); document.querySelectorAll(".fe").forEach((x) => (x.textContent = "")); $("msg").textContent = ""; $("sys").classList.add("hidden");
+  const r = await api("/api/auth/signup", { method: "POST", body: { name: $("name").value, email: $("email").value, phone: phone(), password: $("pw").value, agree: agreed() } });
+  if (r.ok) { location.href = nextUrl() || "/me/applications"; return; }
+  if (r.status >= 500) { $("sys").textContent = "잠시 뒤 다시 시도해 주세요"; $("sys").classList.remove("hidden"); return; }      // 서버 오류는 화면 위에
+  const d = r.data && r.data.detail;
+  if (d && d.field && $("e_" + d.field)) $("e_" + d.field).textContent = d.message; else $("msg").textContent = detail(r);
+};
+</script></body></html>

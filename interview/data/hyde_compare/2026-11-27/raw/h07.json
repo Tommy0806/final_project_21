@@ -1,0 +1,343 @@
+{
+ "case": "h07",
+ "family": "AI",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "dp",
+   "partial": 60.0,
+   "quality": "중",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "동적 계획법",
+    "오버플로·정밀도"
+   ],
+   "algorithms": [
+    "dp"
+   ],
+   "failed_groups": [
+    5
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "sort",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "sort"
+   ],
+   "failed_groups": []
+  }
+ ],
+ "summary_text": "1번(동적 계획법): 점수 60, 사용 알고리즘 ['동적 계획법'], 약점 태그 ['동적 계획법', '오버플로·정밀도'], 실패 그룹 [5]\n2번(정렬): 점수 100, 사용 알고리즘 ['정렬'], 약점 태그 없음, 실패 그룹 없음",
+ "needed": [
+  "dp"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-04",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-04 동적 계획법 기초",
+    "types": [
+     "bitmask",
+     "brute",
+     "dp"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 부분 문제로 나누어 점화식을 세우고 동적 계획법으로 풀 수 있는 분.\n- 역량 키워드: 동적 계획법, dynamic programming, DP, 점화식, 메모이제이션, memoization\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과, 접근 오류(완전탐색 그대로 제출). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 동적 계획법\n- 연결 알고리즘 유형: 동적 계획법, 완전탐색, 비트마스킹\n- 화상 면접 질문 방향: 상태를 무엇으로 정의했는지, 그 상태로 답을 만들 수 있는 이유를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-07",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-07 부동소수 정밀도",
+    "types": [
+     "dp",
+     "impl"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 확률 곱셈이나 작은 값 비교에서 생기는 정밀도 문제를 알고 대처할 수 있는 분.\n- 역량 키워드: 정밀도, precision, 부동소수점, floating point, 로그 확률, log-sum-exp, 언더플로\n- 코딩 테스트 증거: 그룹5 최대 입력에서 오답, 사소한 실수(실수 비교에 등호 사용). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 오버플로·정밀도\n- 연결 알고리즘 유형: 동적 계획법, 구현/시뮬레이션\n- 화상 면접 질문 방향: 확률을 여러 번 곱할 때 값이 0이 되는 문제를 로그로 바꿔 푸는 이유를 아는지 본다."
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "types": [
+     "dp"
+    ],
+    "related": [
+     "PRJ-MED-3",
+     "INC-MED-01-P",
+     "PUB-04"
+    ],
+    "text": "### 설명서\n루미스캔 추론 서버는 대기 중인 X-ray 영상을 한 번에 묶어 GPU에 올린다. 영상마다 필요한 메모리(MB 단위 정수)와 우선도 점수가 있다. 한 배치의 메모리 합은 한도를 넘으면 안 된다. 목표는 한도 안에서 우선도 합이 가장 큰 영상 묶음을 고르는 것이다. 출력은 최대 우선도 합과 고른 영상 번호 목록이다.\n각 영상을 넣거나 빼는 0/1 배낭 문제라서 동적 계획법을 쓴다. 우선도가 높은 순으로 담는 그리디는 큰 영상 하나가 작은 영상 여러 개를 밀어내 틀린 답을 낸다. 영상 수 N은 최대 100, 한도 M은 최대 8천이라 O(N×M) 80만 칸이면 충분하다. 고른 목록을 되짚기 위해 2차원 표를 쓴다. 영상이 없으면 (0, [])을 돌려준다. 한도가 0이면 메모리 0인 영상만 담긴다. 한도, 메모리, 우선도가 음수면 ValueError를 낸다. 이 코드는 1차원 표를 앞에서부터 갱신해 같은 영상을 두 번 담는 실수를 막는다.\n연결 약점 태그: 동적 계획법, 그리디 판단\n\n### 코드\n```python\ndef pack_batch(items, limit):\n    \"\"\"items=[(메모리, 우선도)]. 한도 안 최대 우선도 합과 고른 번호를 돌려준다.\"\"\"\n    if limit < 0 or any(m < 0 or s < 0 for m, s in items):\n        raise ValueError(\"한도, 메모리, 우선도는 0 이상이어야 한다\")\n    n = len(items)\n    dp = [[0] * (limit + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        mem, score = items[i - 1]\n        for cap in range(limit + 1):\n            dp[i][cap] = dp[i - 1][cap]  # i번째 영상을 넣지 않음\n            if mem <= cap:\n                dp[i][cap] = max(dp[i][cap], dp[i - 1][cap - mem] + score)\n    # 표를 거꾸로 따라가며 고른 영상을 찾는다\n    picked, cap = [], limit\n    for i in range(n, 0, -1):\n        if dp[i][cap] != dp[i - 1][cap]:\n            picked.append(i - 1)\n            cap -= items[i - 1][0]\n    return dp[n][limit], sorted(picked)\n\n\nif __name__ == \"__main__\":\n    imgs = [(600, 5), (300, 3), (300, 3), (400, 4)]\n    print(pack_batch(imgs, 1000))  # (10, [1, 2, 3])\n    print(pack_batch([], 1000))    # (0, [])\n    print(pack_batch([(0, 2), (500, 4)], 0))  # (2, [0])\n```"
+   }
+  ],
+  "queries": {
+   "vector": "동적 계획법 오버플로·정밀도 동적 계획법 정렬 동적 계획법",
+   "bm25": "동적 계획법 오버플로·정밀도 동적 계획법 정렬 그룹5 동적 계획법 모델 경량화 model compression 양자화 시간 복잡도 time complexity 벡터화 해시 hash 딕셔너리 객체 탐지 object detection 실시간 추론"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-04",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-04 동적 계획법 기초",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-07",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-07 부동소수 정밀도",
+    "rrf_rank": 2,
+    "rrf_score": 0.032,
+    "bm25_rank": 2,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 3,
+    "rrf_score": 0.03175,
+    "bm25_rank": 4,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "rrf_rank": 4,
+    "rrf_score": 0.03054,
+    "bm25_rank": 6,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-13",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-13 모델 경량화",
+    "rrf_rank": 5,
+    "rrf_score": 0.02854,
+    "bm25_rank": 5,
+    "vec_rank": 16
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-03",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-03 정렬과 기준값 탐색",
+    "rrf_rank": 6,
+    "rrf_score": 0.02845,
+    "bm25_rank": 18,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-02",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-02 해시 기반 집계",
+    "rrf_rank": 7,
+    "rrf_score": 0.02791,
+    "bm25_rank": 7,
+    "vec_rank": 17
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-26",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-26 하이퍼파라미터 탐색 가지치기",
+    "rrf_rank": 8,
+    "rrf_score": 0.02721,
+    "bm25_rank": 14,
+    "vec_rank": 13
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-16",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-16 매크로 계정 이상 탐지",
+    "rrf_rank": 9,
+    "rrf_score": 0.02721,
+    "bm25_rank": 8,
+    "vec_rank": 20
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-28",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-28 경로 비용 함수 설계",
+    "rrf_rank": 10,
+    "rrf_score": 0.02565,
+    "bm25_rank": 17,
+    "vec_rank": 19
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 단계별 최소 비용 누적 계산 모듈 설명서\n\n업무 상황: 물류 부서에서 여러 단계를 거치는 묶음 주문의 최소 처리 비용을 구한다. 단계 수가 많아 모든 경로를 비교할 수 없고 비용 합계가 매우 커질 수 있다. 그래서 단계별 최적값을 저장해 다음 단계 계산에 재사용한다.\n\n쓰는 알고리즘: 동적 계획법. 점화식으로 부분 문제의 최적값을 표에 저장하고, 이전 값에서 다음 값을 계산한다.\n\n흔한 실수: 초기값·경계 조건 누락, 점화식에서 일부 상태 빠뜨림, 누적합이 정수 범위를 넘는 오버플로, 실수 연산의 정밀도 오차, 나머지 연산 누락.",
+  "hyde_s": 7.13,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-04",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-04 동적 계획법 기초",
+    "types": [
+     "bitmask",
+     "brute",
+     "dp"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 부분 문제로 나누어 점화식을 세우고 동적 계획법으로 풀 수 있는 분.\n- 역량 키워드: 동적 계획법, dynamic programming, DP, 점화식, 메모이제이션, memoization\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과, 접근 오류(완전탐색 그대로 제출). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 동적 계획법\n- 연결 알고리즘 유형: 동적 계획법, 완전탐색, 비트마스킹\n- 화상 면접 질문 방향: 상태를 무엇으로 정의했는지, 그 상태로 답을 만들 수 있는 이유를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-07",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-07 부동소수 정밀도",
+    "types": [
+     "dp",
+     "impl"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 확률 곱셈이나 작은 값 비교에서 생기는 정밀도 문제를 알고 대처할 수 있는 분.\n- 역량 키워드: 정밀도, precision, 부동소수점, floating point, 로그 확률, log-sum-exp, 언더플로\n- 코딩 테스트 증거: 그룹5 최대 입력에서 오답, 사소한 실수(실수 비교에 등호 사용). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 오버플로·정밀도\n- 연결 알고리즘 유형: 동적 계획법, 구현/시뮬레이션\n- 화상 면접 질문 방향: 확률을 여러 번 곱할 때 값이 0이 되는 문제를 로그로 바꿔 푸는 이유를 아는지 본다."
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "types": [
+     "dp"
+    ],
+    "related": [
+     "PRJ-MED-3",
+     "INC-MED-01-P",
+     "PUB-04"
+    ],
+    "text": "### 설명서\n루미스캔 추론 서버는 대기 중인 X-ray 영상을 한 번에 묶어 GPU에 올린다. 영상마다 필요한 메모리(MB 단위 정수)와 우선도 점수가 있다. 한 배치의 메모리 합은 한도를 넘으면 안 된다. 목표는 한도 안에서 우선도 합이 가장 큰 영상 묶음을 고르는 것이다. 출력은 최대 우선도 합과 고른 영상 번호 목록이다.\n각 영상을 넣거나 빼는 0/1 배낭 문제라서 동적 계획법을 쓴다. 우선도가 높은 순으로 담는 그리디는 큰 영상 하나가 작은 영상 여러 개를 밀어내 틀린 답을 낸다. 영상 수 N은 최대 100, 한도 M은 최대 8천이라 O(N×M) 80만 칸이면 충분하다. 고른 목록을 되짚기 위해 2차원 표를 쓴다. 영상이 없으면 (0, [])을 돌려준다. 한도가 0이면 메모리 0인 영상만 담긴다. 한도, 메모리, 우선도가 음수면 ValueError를 낸다. 이 코드는 1차원 표를 앞에서부터 갱신해 같은 영상을 두 번 담는 실수를 막는다.\n연결 약점 태그: 동적 계획법, 그리디 판단\n\n### 코드\n```python\ndef pack_batch(items, limit):\n    \"\"\"items=[(메모리, 우선도)]. 한도 안 최대 우선도 합과 고른 번호를 돌려준다.\"\"\"\n    if limit < 0 or any(m < 0 or s < 0 for m, s in items):\n        raise ValueError(\"한도, 메모리, 우선도는 0 이상이어야 한다\")\n    n = len(items)\n    dp = [[0] * (limit + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        mem, score = items[i - 1]\n        for cap in range(limit + 1):\n            dp[i][cap] = dp[i - 1][cap]  # i번째 영상을 넣지 않음\n            if mem <= cap:\n                dp[i][cap] = max(dp[i][cap], dp[i - 1][cap - mem] + score)\n    # 표를 거꾸로 따라가며 고른 영상을 찾는다\n    picked, cap = [], limit\n    for i in range(n, 0, -1):\n        if dp[i][cap] != dp[i - 1][cap]:\n            picked.append(i - 1)\n            cap -= items[i - 1][0]\n    return dp[n][limit], sorted(picked)\n\n\nif __name__ == \"__main__\":\n    imgs = [(600, 5), (300, 3), (300, 3), (400, 4)]\n    print(pack_batch(imgs, 1000))  # (10, [1, 2, 3])\n    print(pack_batch([], 1000))    # (0, [])\n    print(pack_batch([(0, 2), (500, 4)], 0))  # (2, [0])\n```"
+   }
+  ],
+  "queries": {
+   "vector": "제목: 단계별 최소 비용 누적 계산 모듈 설명서\n\n업무 상황: 물류 부서에서 여러 단계를 거치는 묶음 주문의 최소 처리 비용을 구한다. 단계 수가 많아 모든 경로를 비교할 수 없고 비용 합계가 매우 커질 수 있다. 그래서 단계별 최적값을 저장해 다음 단계 계산에 재사용한다.\n\n쓰는 알고리즘: 동적 계획법. 점화식으로 부분 문제의 최적값을 표에 저장하고, 이전 값에서 다음 값을 계산한다.\n\n흔한 실수: 초기값·경계 조건 누락, 점화식에서 일부 상태 빠뜨림, 누적합이 정수 범위를 넘는 오버플로, 실수 연산의 정밀도 오차, 나머지 연산 누락. 동적 계획법 오버플로·정밀도 동적 계획법 정렬 동적 계획법",
+   "bm25": "동적 계획법 오버플로·정밀도 동적 계획법 정렬 그룹5 동적 계획법 모델 경량화 model compression 양자화 시간 복잡도 time complexity 벡터화 해시 hash 딕셔너리 객체 탐지 object detection 실시간 추론"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-04",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-04 동적 계획법 기초",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-07",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-07 부동소수 정밀도",
+    "rrf_rank": 2,
+    "rrf_score": 0.03175,
+    "bm25_rank": 2,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 3,
+    "rrf_score": 0.03175,
+    "bm25_rank": 4,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "rrf_rank": 4,
+    "rrf_score": 0.03054,
+    "bm25_rank": 6,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-06",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-06 슬라이딩 윈도우 집계",
+    "rrf_rank": 5,
+    "rrf_score": 0.02942,
+    "bm25_rank": 9,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-28",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-28 경로 비용 함수 설계",
+    "rrf_rank": 6,
+    "rrf_score": 0.02886,
+    "bm25_rank": 17,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-13",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-13 모델 경량화",
+    "rrf_rank": 7,
+    "rrf_score": 0.02872,
+    "bm25_rank": 5,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-03",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-03 정렬과 기준값 탐색",
+    "rrf_rank": 8,
+    "rrf_score": 0.02753,
+    "bm25_rank": 18,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "UNT-A24#s1",
+    "doc_id": "UNT-A24",
+    "heading": "UNT-A24 추론 작업 마감 맞추기 (그리디)",
+    "rrf_rank": 9,
+    "rrf_score": 0.0274,
+    "bm25_rank": 12,
+    "vec_rank": 14
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-26",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-26 하이퍼파라미터 탐색 가지치기",
+    "rrf_rank": 10,
+    "rrf_score": 0.02601,
+    "bm25_rank": 14,
+    "vec_rank": 20
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-AI#JDC-AI-07": 2,
+  "CRT-JDC-AI#JDC-AI-04": 2,
+  "UNT-A05#s1": 2
+ },
+ "same_top3": true,
+ "metrics": {
+  "off": {
+   "type_hit": 1.0,
+   "unit_hit": true,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 1
+  },
+  "on": {
+   "type_hit": 1.0,
+   "unit_hit": true,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 1
+  }
+ }
+}

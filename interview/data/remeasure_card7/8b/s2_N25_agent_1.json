@@ -1,0 +1,425 @@
+{
+ "person": "N25",
+ "level": "good",
+ "version": "agent",
+ "run": 1,
+ "seconds": 1295.9,
+ "status": "done",
+ "graph_version": "s2-agent-1",
+ "flags": [
+  "s3_failed:TypeError"
+ ],
+ "tech_score": 63.97,
+ "provisional": false,
+ "items": 10,
+ "tails": 4,
+ "retries": 0,
+ "supps": 0,
+ "fallbacks": 0,
+ "safe_frames": 1,
+ "rejected": 0,
+ "turns": [
+  {
+   "item": 1,
+   "kind": "q1",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "접근성 시험을 맡으셨다고 했는데, 어떤 항목을 어떤 방법으로 확인하셨는지 한 가지만 예를 들어 말씀해 주시겠어요?",
+   "answer": "한 가지만 말씀드리면 가입이나 로그인 같은 폼에서 오류 안내가 보조기기 사용자에게 제대로 전달되는지를 확인한 항목입니다. 흔한 원인 가설은 오류 문구가 빨간 글씨로만 보이고, 입력창과 프로그램적으로 연결되지 않았거나 포커스 이동이 없어서 스크린리더가 아무것도 읽지 않는 경우입니다. 확인은 먼저 axe나 Lighthouse 같은 자동 도구로 label 누락, 명암 대비, aria 속성 오류를 훑었습니다. 그다음 키보드만으로 폼을 제출해 포커스 순서와 오류 시 포커스 이동을 보고, NVDA나 VoiceOver로 오류 문구가 실제로 읽히는지, 개발자 도구의 접근성 트리에서 aria-describedby 연결이 되어 있는지 확인했습니다. 자동 도구는 빠르고 반복 가능하지만 읽히는 순서나 맥락 문제는 못 잡고, 수동 점검은 정확한 대신 시간이 들고 사람마다 편차가 있다는 트레이드오프가 있습니다. 그래서 자동 점검은 CI에 넣어 회귀를 막고, 수동 점검은 가입이나 결제 같은 핵심 흐름에 집중하는 방식으로 정했습니다.",
+   "answer_sentences": 6,
+   "answer_chars": 513,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 63,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 2,
+   "kind": "q2",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "맡은 일을 진행하다 예상치 못하게 막혔던 경험을 들려주세요. 그때 어떤 행동을 했고, 팀과는 무엇을 어떻게 공유했으며, 일은 어떻게 마무리됐나요?",
+   "answer": "릴리스를 이틀 앞두고 야간 배치가 갑자기 시간 내에 끝나지 않아 일정이 막힌 적이 있습니다. 처음엔 데이터량 증가와 최근 배포된 쿼리 변경, 두 가지를 원인으로 의심했고, 실행 로그의 단계별 소요 시간과 DB 슬로우 쿼리 로그, 실행 계획을 비교해 확인했습니다. 그 결과 새로 추가된 조인에서 인덱스를 타지 않아 풀스캔이 발생하는 것이 병목이었습니다. 선택지는 인덱스를 추가하는 방법과 쿼리를 분리해 재작성하는 방법이었는데, 인덱스는 빠르지만 쓰기 부하가 늘고 재작성은 안전하지만 일정이 더 걸렸습니다. 일정상 인덱스 추가를 먼저 적용하고 재작성은 후속 과제로 넘기기로 했습니다. 팀에는 원인과 영향 범위, 선택지별 트레이드오프를 한 페이지로 정리해 바로 공유했고 결정 근거도 함께 남겼습니다. 결과적으로 배치는 정상 시간 안에 끝나 일정에 맞춰 릴리스했고, 이후 쿼리 변경 시 실행 계획을 리뷰 체크리스트에 넣어 재발을 막았습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 466,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 81,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 3,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 77.0,
+   "question": "이 상황에서 문제가 정각에만 나타나는 원인을 어떻게 추정하고 어떤 데이터로 확인하시겠습니까? 또 고친다면 어떤 방식을 고르실지, 그 이유와 감수할 점까지 말씀해 주세요.",
+   "answer": "정각에만 생기고 40초 뒤 사라진다면, 데이터 양보다 그 시각에 동시에 일어나는 일이 원인이라고 봅니다. 가장 유력한 가설은 예매 오픈 직후 클라이언트가 같은 주기로 폴링하면서 요청이 몰리고, 정각에 맞춰 만료되는 캐시나 같은 시각에 도는 크론 배치가 겹쳐 같은 쿼리가 DB로 한꺼번에 쏟아지는 경우입니다. 먼저 정각 전후의 RPS, 캐시 히트율, 커넥션 수를 겹쳐 보고, pg_stat_statements로 그 구간에 calls와 total_time이 급증한 쿼리를 찾겠습니다. 이어서 pg_stat_activity의 wait_event로 락 대기인지 순수 CPU 소모인지 가르고, auto_explain 로그와 크론 스케줄도 대조하겠습니다. 해결은 대기 순번 조회를 Redis나 짧은 TTL 캐시로 막고, TTL에 jitter를 주며 캐시 미스 시 한 요청만 DB에 가게 하는 방식을 먼저 고르겠습니다. 여기에 서버가 폴링 간격을 내려주되 무작위 지연을 섞어 요청이 정각에 몰리지 않게 하겠습니다. 이렇게 하면 순번이 1~2초 늦게 보일 수 있지만, 대기 화면은 정확성보다 가용성이 중요하다고 판단해 그 정도 지연은 감수하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 579,
+   "situation": "공연 예매 대기열 서비스의 대기 화면 API(PostgreSQL)가 매 정각 직후 40초간 p95가 120ms에서 4.8초로 늘고 DB CPU가 95%를 넘으며 일부 요청이 시간 초과됩니다. 정각이 아니면 정상일 때, 원인을 어떻게 진단하고 해결하시겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 94,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.0,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 0
+   }
+  },
+  {
+   "item": 4,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 70.0,
+   "question": "이 상황에서 정각에만 발생하는 현상이 특정 시점에 집중되는 이유는 무엇일까요?",
+   "answer": "정각 시 DB가 정기적으로 데이터를 갱신하며 CPU 사용률이 급증했을 가능성이 높습니다. 정각에만 집중되는 요청이 특정 시점에 몰려들어 시스템 부하가 증가했을 수 있습니다. 정각 후 데이터가 재同步되면서 사용자 순번이 일시적으로 중복되거나 누락된 것으로 보입니다. 정각 전후에 로그를 확인해 정확한 트랜잭션 처리 여부를 파악해야 합니다.",
+   "answer_sentences": 4,
+   "answer_chars": 188,
+   "situation": "정각 직후 대기 화면 API의 응답 시간이 급격히 늘고, DB CPU 사용률이 95%를 넘는 현상이 발생했다. 사용자는 순번이 사라졌다가 다시 나타나는 것처럼 보였고, 정각이 지나면 다시 정상 상태로 돌아왔다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 43,
+    "nli": {
+     "neutral": 0.5288066834969466,
+     "entailment": 0.42594674797230614,
+     "contradiction": 0.04524656853074733
+    },
+    "card": {
+     "len": 117
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.16,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 5,
+   "kind": "tail2",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 2,
+   "fallback": false,
+   "score": 75.0,
+   "question": "특정 시점에 정각에만 집중되는 요청이 시스템 부하를 증가시키는 원인은 무엇이라고 생각하세요?",
+   "answer": "정각 시 DB 갱신 과정에서 임시 테이블이나 중간 저장소에 데이터가 누적되면서 순번이 중복되거나 누락된 것으로 보입니다. 이로 인해 시스템 부하가 증가한 것으로 추정되며, 정각 전 데이터를 일시적으로 저장해 주는 메커니즘이 문제의 원인일 가능성이 높습니다.",
+   "answer_sentences": 2,
+   "answer_chars": 143,
+   "situation": "대기 화면에서 사용자가 순번이 사라졌다가 다시 나타나는 현상이 발생했고, 정각 후 정상 상태로 돌아왔습니다. 이는 정각 시 DB가 데이터를 갱신하면서 일시적으로 순번이 중복되거나 누락된 것으로 보입니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 56,
+    "nli": {
+     "neutral": 0.010423274597298462,
+     "entailment": 0.971846138039796,
+     "contradiction": 0.017730587362905496
+    },
+    "card": {
+     "len": 113
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.66,
+     "attempts": 1,
+     "resolved": "rewrite",
+     "overlap_after": 0.22
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 6,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 78.0,
+   "question": "이 상황에서 백엔드 담당자로서 원인을 어떤 순서와 데이터로 좁히고, 저장된 결과와 새 영상은 각각 어떻게 다루며 무엇을 감수하시겠습니까?",
+   "answer": "가장 먼저 환자 안전을 위해 해당 장비 영상만 AI 점수를 대기 순서에서 빼고 도착순에 담당자 수동 확인을 붙이는 장비 단위 플래그를 켜겠습니다. 모델과 오프라인 평가가 정상이니 모델보다 입력 차이를 먼저 의심하는데, 특히 DICOM의 MONOCHROME1/2 반전, Rescale slope·intercept, 비트 깊이, 픽셀 간격, 윈도우 설정이 전처리에서 다르게 해석됐을 가능성이 큽니다. 확인은 장비·스테이션별로 DICOM 태그 분포, 전처리 후 픽셀 히스토그램과 입력 텐서 통계, 확률 분포를 기존 장비와 비교하고, 추론 로그의 전처리 버전과 입력 해시로 범위를 확정하는 순서로 합니다. 이미 처리된 수백 건은 장비와 기간으로 추려 결과를 삭제하지 않고 '신뢰 불가'로 표시한 뒤, 판독 큐에서 재정렬하고 영상의학과에 위급 후보 우선 검토를 요청합니다. 동시에 보존된 원본 DICOM을 수정 전처리로 섀도우 재추론해 기존 결과와 비교하고, 검증이 끝나면 버전을 분리해 교체하되 이전 결과는 감사용으로 남깁니다. 새 영상은 수정된 전처리를 해당 장비에만 적용해 섀도우로 검증한 뒤 점수 반영을 다시 켭니다. 그동안 그 장비는 AI 보조 없이 판독자 부담과 일부 지연을 감수하지만, 잘못된 확률로 위급 환자가 밀리는 위험보다 낫고 재학습 없이 하루 안에 복구할 수 있어 이 방식을 택하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 672,
+   "situation": "새 촬영 장비의 흉부 X-ray만 소견 확률이 극단적이고 히트맵이 어긋나 대기 순서가 이상합니다. 모델과 오프라인 평가는 정상인데 위급 영상 판독이 늦어질 수 있을 때, 재학습이나 장시간 중단 없이 원인 파악과 이미 처리된 수백 건 대응을 어떻게 하시겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 76,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.23,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 1
+   }
+  },
+  {
+   "item": 7,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 65.0,
+   "question": "이 상황에서 입력 데이터의 전처리 설정이 다른 장비와 차이가 있을 수 있는데, 이 차이를 어떻게 확인하고, 이미 처리된 영상과 새 영상의 대응 방식에 어떤 변화가 있을까요?",
+   "answer": "입력 데이터 전처리 설정 차이를 확인하기 위해 기존 장비와의 전처리 파라미터를 비교하고, 히트맵과 대기 순서 이상 지표를 추적합니다. 차이가 있으면 전처리 파라미터를 조정해 영상 처리 방식을 일관되게 변경합니다.",
+   "answer_sentences": 2,
+   "answer_chars": 118,
+   "situation": "특정 장비의 흉부 X-ray 영상에서 AI의 소견 확률이 극단적이며 히트맵이 어긋나고 대기 순서도 이상한 현상이 발생해, 위급 영상의 판독이 늦어질 수 있는 상황",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 96,
+    "nli": {
+     "neutral": 0.2829234680337598,
+     "entailment": 0.7161483710242886,
+     "contradiction": 0.0009281609419515027
+    },
+    "card": {
+     "len": 90
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.12,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 8,
+   "kind": "main",
+   "track": "tech",
+   "topic": "PAY",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 81.0,
+   "question": "이 상황에서 백엔드 담당자로서 원인을 어떤 데이터로 좁히고 조회 방식을 어떻게 바꿀지 말씀해 주세요. 그 선택이 감수해야 할 점과, 이미 문의한 판매자에게 어떻게 대응할지도 함께 말씀해 주세요.",
+   "answer": "가장 유력한 원인은 offset 기반 페이징입니다. 판매가 몰릴 때 새 주문이 앞쪽에 계속 끼어들면 페이지 경계가 밀려 중복이 생기고, 취소나 상태 변경으로 행이 빠지면 누락이 생깁니다. 정렬 키가 생성 시각처럼 유일하지 않아 동률 행의 순서가 흔들리거나, 페이지마다 다른 리플리카를 읽는 경우도 의심됩니다. 확인은 API 액세스 로그의 offset·정렬 파라미터와 응답 주문 ID를 세션별로 대조해 중복·누락 건을 시간대별로 세고, 쿼리의 ORDER BY 유일성과 리플리카 지연 지표를 보는 방식으로 하겠습니다. 해결은 (정산 기준 시각, 주문ID)처럼 유일한 복합 키 기반 커서 페이징으로 바꾸고, 첫 요청 시점의 상한을 커서에 담아 스크롤 중 새로 들어온 주문은 섞이지 않게 하겠습니다. 합계는 클라이언트가 행을 더하지 않고 같은 조건의 서버 집계값을 따로 내려주겠습니다. 감수할 점은 임의 페이지 점프가 안 되고, 새로고침 전에는 최신 주문이 안 보이며, 복합 인덱스 비용이 늘어난다는 것입니다. 이미 문의한 판매자는 로그로 영향 구간을 특정해 원장 기준으로 다시 계산한 금액을 안내하고, 지급액 자체는 원장에서 나가므로 표시 오류였음을 확인해 설명한 뒤 수정 후 선제적으로 공지하겠습니다.",
+   "answer_sentences": 8,
+   "answer_chars": 614,
+   "situation": "페이셈 판매자 정산 화면에서 조회 API가 나눠 준 행을 이어 붙여 보여 주는데, 판매가 몰리는 시간대에 오래 넘겨 보면 주문이 중복되거나 누락되어 합계가 지급 예정 금액과 어긋납니다. 원인은 무엇이고 어떻게 해결하겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 108,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.39,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 0
+   }
+  },
+  {
+   "item": 9,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "PAY",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 40.0,
+   "question": "'가장 유력한 원인은 offset 기반 페이징입니다. 판매가 몰릴 때 새 '라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+   "answer": "offset 기반 페이징은 페이지 당 데이터 수가 적을 때도 마지막 페이지에서 데이터가 없어지는 문제가 발생합니다. 판매가 몰릴 때 새가 생성되면서, 마지막 페이지의 데이터가 빠지지 않도록 확인했습니다. 로그를 통해 마지막 페이지의 데이터 수를 확인하고, offset 값이 너무 커지지 않도록 조정했습니다.",
+   "answer_sentences": 3,
+   "answer_chars": 171,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "nli": {
+     "neutral": 0.002320452245761996,
+     "entailment": 0.010850840787821654,
+     "contradiction": 0.9868287069664163
+    },
+    "card": {
+     "dropped": [
+      "safe_frame"
+     ]
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.05,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "safe_frame": true,
+    "nli_verdict": "contradiction",
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 10,
+   "kind": "main",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 78.0,
+   "question": "서버 기록은 맞는데 화면이 틀린 상황에서, 원인 가설을 어떻게 세우고 어떤 데이터로 좁히며, 확정 전후 조치에서 무엇을 감수하시겠습니까?",
+   "answer": "서버 기록은 맞고 오류율도 정상이니, 서버 생성이 아니라 응답이 화면에 붙는 클라이언트 쪽 문제로 보고 시작하겠습니다. 가장 유력한 가설은 탭을 빠르게 바꿀 때 이전 고객 요청의 응답이 늦게 도착해 현재 탭 패널을 덮어쓰는 경쟁 상태입니다. 다음은 캐시 키나 전역 상태에 고객·상담 ID가 빠졌거나, 중간 캐시가 개인별 응답을 공유했을 가능성입니다. 이를 가리려면 요청 ID, 고객 ID, 상담 세션 ID를 응답과 렌더 로그에 남기고, 요청 순서와 응답 도착 순서가 뒤바뀐 건, 렌더 시점의 활성 탭 고객 ID와 응답 고객 ID가 다른 건을 찾겠습니다. 캐시 헤더와 Vary 설정도 같이 확인하고, 탭을 빠르게 전환하면서 응답에 지연을 주는 방식으로 재현해 보겠습니다. 요금제와 미납 금액은 개인정보라 원인 확정 전에 기능 플래그로 요약 패널을 끄거나 직전 버전으로 롤백해 노출을 먼저 막겠습니다. 이 경우 상담 효율 저하는 감수하고, 확정 후에는 요청 취소와 '응답 고객 ID가 현재 고객 ID와 같을 때만 렌더' 검증, 캐시 키 보강으로 고친 뒤 점진 재배포하며 이미 노출된 건은 보안 담당에 공유하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 566,
+   "situation": "AI 요약 패널이 있는 상담 서비스의 새 버전 배포 후, 상담원이 탭을 빠르게 바꾸면 다른 고객의 요금제·미납 금액이 섞인 요약이 보였습니다. 오류율은 평소와 같고 서버 기록상 요약도 맞았습니다. 원인을 어떻게 찾고 대응하시겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 76,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.3,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 1
+   }
+  }
+ ],
+ "llm_calls": 62,
+ "llm_fail": 0,
+ "agent_calls": 33,
+ "calls": [
+  [
+   "anthropic",
+   "agent",
+   33,
+   0,
+   58717
+  ],
+  [
+   "anthropic",
+   "eval",
+   4,
+   0,
+   36146
+  ],
+  [
+   "anthropic",
+   "nontech_eval",
+   2,
+   0,
+   6484
+  ],
+  [
+   "anthropic",
+   "q1",
+   1,
+   0,
+   7364
+  ],
+  [
+   "anthropic",
+   "q2",
+   1,
+   0,
+   2728
+  ],
+  [
+   "anthropic",
+   "q_main",
+   4,
+   0,
+   60390
+  ],
+  [
+   "anthropic",
+   "q_shorten",
+   6,
+   0,
+   42170
+  ],
+  [
+   "anthropic",
+   "summary",
+   1,
+   0,
+   11207
+  ],
+  [
+   "ollama",
+   "eval",
+   4,
+   0,
+   594228
+  ],
+  [
+   "ollama",
+   "eval_short",
+   1,
+   0,
+   7168
+  ],
+  [
+   "ollama",
+   "q_rewrite",
+   1,
+   0,
+   5788
+  ],
+  [
+   "ollama",
+   "q_tail",
+   4,
+   0,
+   278832
+  ]
+ ],
+ "leak_rows": 0,
+ "error": null,
+ "internal_model": "qwen3:8b",
+ "sim_prompt": "v2",
+ "family": [
+  "FE",
+  "CSB"
+ ]
+}

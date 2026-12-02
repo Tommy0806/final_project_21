@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 화상면접 · 정돌테크</title><link rel="stylesheet" href="/static/app.css"></head>
+<body class="font-normal">
+<header class="top">
+  <span class="brand">정돌테크 AI 화상면접</span>
+  <span class="pill" id="count">1 / 10</span><span class="pill" id="kind">경험·가치</span>
+  <span class="spacer"></span>
+  <span class="muted">글자 크기</span>
+  <button class="btn" data-font="normal">보통</button><button class="btn" data-font="large">크게</button><button class="btn" data-font="xlarge">아주 크게</button>
+  <span class="pill timer" id="timer">준비 시간 00:20</span>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div class="orb" id="orb"></div>
+      <div class="qlabel" id="qlabel">면접관 질문 · 음성으로 읽어 줍니다</div>
+      <div class="qtext" id="qtext">질문을 불러오는 중…</div>
+      <div id="sit" class="sitcard hidden"><b>상황 카드</b><span id="sittext"></span></div>
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="b_replay" disabled>다시 듣기 · 1회 남음</button>
+        <span class="muted">준비 시간 안, 문항당 1회</span>
+      </div>
+      <div id="ttsnote" class="notice hidden">음성 안내를 쓸 수 없어 글로 진행합니다.</div>
+    </div>
+    <div class="card sample hidden" id="sample" style="margin-top:16px">
+      <b>시험용 예시 답변</b> <span class="muted">— 소리 내어 읽으면 인식·평가·꼬리 질문이 동작하는지 확인할 수 있습니다 (시험 모드에서만 보이며 점수에 쓰이지 않습니다)</span>
+      <div id="sampletext" style="margin-top:8px;line-height:1.7">예시 답변을 만드는 중…</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="muted" style="margin-bottom:8px">진행</div>
+      <div class="progress" id="dots"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="cam"><video id="cam" autoplay muted playsinline></video>
+        <span class="tag">영상은 저장되지 않습니다</span>
+        <span class="mic"><span id="miclabel">마이크</span><span class="meter"><i id="lv"></i></span></span></div>
+      <div class="muted" style="margin-top:6px;font-size:12px">응시 기록: 얼굴 없음 · 여러 명 · 본인 불일치 · 화면 이탈 (기록만 하며 경고나 자동 종료는 없습니다)</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div id="phase" style="font-weight:700;color:#ffb45e">● 준비 중</div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="muted" id="hint">준비가 끝나면 답변이 시작됩니다</div>
+      <div class="captions" id="captions"></div>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn" id="b_begin">답변 시작</button>
+        <button class="btn primary big hidden" id="b_end">답변 끝</button>
+        <button class="btn" id="b_text">글로 답하기</button>
+      </div>
+      <div id="textbox" class="hidden" style="margin-top:10px">
+        <textarea id="ta" rows="8" placeholder="여기에 답변을 붙여 넣거나 입력하세요. 제출하면 음성 녹음은 쓰지 않고 이 글로 평가합니다." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#222a40;color:inherit;font-size:15px;line-height:1.6"></textarea>
+        <div class="row" style="justify-content:flex-start"><button class="btn primary" id="b_tsend">글로 제출</button><button class="btn" id="b_tcancel">취소(음성으로 답하기)</button><span class="muted" id="tcount"></span></div>
+      </div>
+      <div id="confirmbox" class="hidden" style="margin-top:10px">
+        <div style="font-weight:700;margin-bottom:4px">인식된 답변을 확인해 주세요 <span class="muted" id="ccount"></span></div>
+        <textarea id="ctext" rows="7" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#222a40;color:inherit;font-size:15px;line-height:1.6"></textarea>
+        <div class="muted" style="font-size:12px">잘못 인식된 부분이 있으면 고친 뒤 제출하세요. 시간이 지나면 인식된 글 그대로 제출됩니다.</div>
+        <div class="row" style="justify-content:flex-start"><button class="btn primary" id="b_csend">이대로 제출</button></div>
+      </div>
+      <div id="wait" class="notice hidden">다음 질문을 준비하고 있습니다…</div>
+      <div id="micerr" class="notice hidden">마이크를 확인해 주세요. 문항 시간은 계속 갑니다.</div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/common.js"></script>
+<script>
+let st = null, curItem = null, phase = "idle", thinkLeft = 0, answerEl = 0, tickT = null, audioEl = null, ttsPlayed = {}, ttsNoted = false;
+let pc = null, dc = null, stream = null, sentStart = false, answered = false, textMode = false;
+
+function dots(n) { const d = $("dots"); d.innerHTML = ""; for (let i = 1; i <= 10; i++) { const x = document.createElement("div"); x.className = "dot" + (i < n ? " done" : i === n ? " cur" : ""); x.textContent = i; d.appendChild(x); } }
+
+async function startMedia() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (e) { $("micerr").classList.remove("hidden"); return; }
+  $("cam").srcObject = stream;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 512;
+  ctx.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize);
+  (function tick() { an.getByteTimeDomainData(buf); let m = 0; buf.forEach((v) => (m = Math.max(m, Math.abs(v - 128)))); $("lv").style.width = Math.min(100, m * 2.2) + "%";
+    $("miclabel").textContent = m < 4 ? "소리 들림 없음" : "소리 들림"; requestAnimationFrame(tick); })();
+  // WebRTC: 마이크·카메라·DataChannel 을 서버로 보낸다(브라우저가 외부 서비스를 직접 부르지 않는다)
+  pc = new RTCPeerConnection({ iceServers: [] });
+  stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  dc = pc.createDataChannel("ctrl");
+  dc.onopen = () => { if (phase === "answering") sendCtrl({ type: "answer_start" }); };
+  await pc.setLocalDescription(await pc.createOffer());
+  await new Promise((res) => { if (pc.iceGatheringState === "complete") res(); else pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && res(); setTimeout(res, 2500); });
+  const r = await api(`/api/interview/${AID}/webrtc/offer`, { method: "POST", body: { sdp: pc.localDescription.sdp, type: pc.localDescription.type } });
+  if (r.ok) await pc.setRemoteDescription(r.data); else $("micerr").classList.remove("hidden");
+  pc.onconnectionstatechange = () => { if (["failed", "disconnected"].includes(pc.connectionState)) $("micerr").classList.remove("hidden"); };
+}
+let sampleFor = null, samplePoll = null;
+async function loadSample(item) {
+  clearInterval(samplePoll);
+  const el = $("sampletext");
+  const get = async () => {
+    const r = await api(`/api/test/interview/${AID}/sample/${item}`);
+    if (!r.ok || item !== curItem) return true;
+    if (r.data.status === "pending") { el.textContent = "예시 답변을 만드는 중…"; return false; }
+    el.textContent = r.data.status === "ready" ? r.data.text : "예시 답변을 만들지 못했습니다.";
+    return true;
+  };
+  if (!(await get())) samplePoll = setInterval(async () => { if (await get()) clearInterval(samplePoll); }, 2000);
+}
+function sendCtrl(o) { if (dc && dc.readyState === "open") dc.send(JSON.stringify(o)); }
+
+async function playAudio(url, method = "GET") {
+  try {
+    const r = await fetch(url, { method, credentials: "same-origin" });
+    if (!r.ok) return false;
+    const blob = await r.blob(); if (audioEl) audioEl.pause();
+    audioEl = new Audio(URL.createObjectURL(blob));
+    $("orb").classList.add("speak"); audioEl.onended = () => $("orb").classList.remove("speak");
+    await audioEl.play(); return true;
+  } catch (e) { $("orb").classList.remove("speak"); return false; }
+}
+
+function render(s) {
+  st = s;
+  if (s.stage === "done") { location.href = `/interview/${AID}/done`; return; }
+  if (s.stage === "ready") { location.href = `/interview/${AID}/ready`; return; }
+  if (s.stage !== "live") { if (["device_check", "not_started"].includes(s.stage)) location.href = `/interview/${AID}/ready`; return; }
+  applyFont(s.font_scale);
+  $("count").textContent = `${s.n} / 10`; $("kind").textContent = s.kind; dots(s.n);
+  $("wait").classList.toggle("hidden", !s.busy);
+  if (curItem !== s.item) {                         // 새 문항
+    hideConfirm(); textMode = false; $("textbox").classList.add("hidden"); $("ta").value = ""; $("b_text").classList.remove("hidden");
+    curItem = s.item; answered = false; sentStart = false; phase = "thinking"; thinkLeft = s.think_left; answerEl = s.answer_elapsed || 0;
+    if (answerEl > 0) { phase = "answering"; }
+    $("qtext").textContent = s.question;
+    $("sit").classList.toggle("hidden", !s.situation); $("sittext").textContent = s.situation || "";
+    $("captions").textContent = ""; $("micerr").classList.add("hidden");
+    startTicker();
+    if (s.test_mode) { $("sample").classList.remove("hidden"); $("sampletext").textContent = "예시 답변을 만드는 중…"; loadSample(s.item); }
+  }
+  if (s.confirm && confirmItem !== s.item) showConfirm(s.item, s.confirm.text, s.confirm.seconds_left);
+  // 음성: 준비되면 한 번 자동 재생. 실패하면 글만(UI-174)
+  if (s.tts === "ready" && !ttsPlayed[s.item]) { ttsPlayed[s.item] = true; playAudio(`/api/interview/${AID}/tts/${s.item}`); }
+  if (s.tts === "failed" && !ttsNoted) { ttsNoted = true; $("ttsnote").classList.remove("hidden"); }
+  const can = s.replay_available;
+  $("b_replay").disabled = !can; $("b_replay").textContent = can ? "다시 듣기 · 1회 남음" : "다시 듣기 사용함";
+}
+
+function startTicker() {
+  clearInterval(tickT);
+  const think = st.think_seconds, ans = st.answer_seconds;
+  tickT = setInterval(() => {
+    if (answered) return;
+    if (phase === "thinking") {
+      thinkLeft -= 0.25;
+      $("timer").className = "pill timer"; $("timer").textContent = "준비 시간 " + fmt(thinkLeft);
+      $("barfill").style.width = Math.max(0, 100 * (1 - thinkLeft / think)) + "%";
+      $("phase").textContent = "● 준비 중"; $("phase").style.color = "#ffb45e";
+      $("hint").textContent = "준비가 끝나면 답변이 시작됩니다";
+      $("b_begin").classList.remove("hidden"); $("b_end").classList.add("hidden");
+      if (thinkLeft <= 0) beginAnswer();
+    } else if (phase === "answering") {
+      answerEl += 0.25;
+      $("timer").className = "pill timer rec"; $("timer").textContent = "답변 남은 시간 " + fmt(ans - answerEl);
+      $("barfill").style.width = Math.min(100, 100 * answerEl / ans) + "%";
+      $("phase").textContent = "● 녹음 중"; $("phase").style.color = "#ff8a82";
+      $("hint").textContent = "다시 녹음할 수 없습니다. 답변을 마치면 아래 버튼을 눌러 주세요.";
+      $("b_begin").classList.add("hidden"); $("b_end").classList.remove("hidden");
+      if (answerEl >= ans) endAnswer(true);
+    }
+  }, 250);
+}
+function beginAnswer() {
+  if (phase !== "thinking") return;
+  phase = "answering"; if (audioEl) { audioEl.pause(); $("orb").classList.remove("speak"); }
+  if (!textMode) { sendCtrl({ type: "answer_start" }); sentStart = true; }   // 글로 답하기를 열어 두었으면 음성 녹음을 시작하지 않는다
+}
+function endAnswer(auto) {
+  if (answered) return; answered = true; phase = "wait";
+  clearInterval(tickT);
+  $("b_end").classList.add("hidden"); $("b_begin").classList.add("hidden"); $("wait").classList.remove("hidden");
+  $("phase").textContent = "답변을 보내는 중"; $("phase").style.color = "#98a2bd";
+  if (textMode && $("ta").value.trim()) submitText();
+  else if (dc && dc.readyState === "open") sendCtrl({ type: "answer_end" });
+  else api(`/api/interview/${AID}/answer`, { method: "POST", body: { item: curItem, status: "no_stt", text: "", source: "voice" } });   // 마이크가 없을 때: 무응답으로 보낸다
+}
+
+async function submitText() {
+  const text = $("ta").value.trim();
+  if (!text) return;
+  answered = true; phase = "wait"; clearInterval(tickT);
+  $("textbox").classList.add("hidden"); $("b_end").classList.add("hidden"); $("b_begin").classList.add("hidden"); $("b_text").classList.add("hidden");
+  $("wait").classList.remove("hidden"); $("phase").textContent = "답변을 보내는 중"; $("phase").style.color = "#98a2bd";
+  const r = await api(`/api/interview/${AID}/answer`, { method: "POST", body: { item: curItem, status: "ok", text, source: "text" } });
+  if (!r.ok) { answered = false; $("wait").classList.add("hidden"); $("phase").textContent = "제출하지 못했습니다. 다시 시도하세요."; $("textbox").classList.remove("hidden"); startTicker(); }
+}
+$("b_text").onclick = () => { textMode = true; $("textbox").classList.remove("hidden"); $("b_text").classList.add("hidden"); $("ta").focus(); };
+$("b_tcancel").onclick = () => { textMode = false; $("textbox").classList.add("hidden"); $("b_text").classList.remove("hidden"); };
+$("b_tsend").onclick = submitText;
+$("ta").oninput = () => { $("tcount").textContent = $("ta").value.length + "자"; };
+$("b_begin").onclick = () => { thinkLeft = 0; beginAnswer(); };
+let confirmTimer = null, confirmItem = null;
+function showConfirm(item, text, seconds) {                       // E-07: 인식 글 확인
+  confirmItem = item; $("ctext").value = text; $("confirmbox").classList.remove("hidden");
+  $("b_begin").classList.add("hidden"); $("b_end").classList.add("hidden"); $("b_text").classList.add("hidden");
+  clearInterval(confirmTimer); let left = seconds;
+  const tick = () => { $("ccount").textContent = `· 남은 시간 ${left}초`; if (left-- <= 0) { clearInterval(confirmTimer); } };
+  tick(); confirmTimer = setInterval(tick, 1000);
+}
+function hideConfirm() { clearInterval(confirmTimer); confirmItem = null; $("confirmbox").classList.add("hidden"); }
+$("b_csend").onclick = async () => {
+  $("b_csend").disabled = true;
+  const r = await api(`/api/interview/${AID}/answer-confirm`, { method: "POST", body: { item: confirmItem, text: $("ctext").value } });
+  $("b_csend").disabled = false;
+  if (r.ok || r.status === 409) { hideConfirm(); $("wait").classList.remove("hidden"); }
+  else if (r.status === 422) { $("ccount").textContent = "· 글이 너무 깁니다"; }
+};
+$("b_end").onclick = () => endAnswer(false);
+$("b_replay").onclick = async () => { $("b_replay").disabled = true; await playAudio(`/api/interview/${AID}/replay/${curItem}`, "POST"); };
+document.querySelectorAll("[data-font]").forEach((b) => (b.onclick = async () => { applyFont(b.dataset.font); await api(`/api/interview/${AID}/font`, { method: "POST", body: { scale: b.dataset.font } }); }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) { sendCtrl({ type: "tab_hidden" }); api(`/api/interview/${AID}/proctor`, { method: "POST", body: { kind: "tab_hidden", item: curItem } }); } });   // 기록만(경고 없음)
+setInterval(() => sendCtrl({ type: "heartbeat" }), 10000);
+
+const es = new EventSource(`/api/interview/${AID}/events`);
+es.onmessage = (m) => { const e = JSON.parse(m.data);
+  if (e.type === "state") render(e.state);
+  if (e.type === "sample" && e.item === curItem) { $("sampletext").textContent = e.status === "ready" ? e.text : "예시 답변을 만들지 못했습니다."; clearInterval(samplePoll); }
+  if (e.type === "confirm" && e.item === curItem) showConfirm(e.item, e.text, e.seconds);
+  if (e.type === "caption" && e.item === st?.item) $("captions").textContent = e.text; };
+startMedia();
+</script></body></html>

@@ -1,0 +1,150 @@
+{
+  "candidate_code": "P15",
+  "posting_code": "JP-DATA-01",
+  "as_of": null,
+  "form_version": "v0.3",
+  "file_name": "JP-DATA-01_육태경.pdf",
+  "file_sha256": "1b86d3f246a7bd33a2f2ec8a6d0b053473ccde5ca0063359f4d6dcf2a988c987",
+  "headline": "정산 데이터 정리 주니어 지원 주문 이벤트 중복 집계를 없애고 원본 대조 절차를 만든 4년차 Java 데이터 엔지니어입니다.",
+  "pii": {
+    "name": "육태경",
+    "gender": "남",
+    "birth_date": "1996-01-29",
+    "phone": "010-0000-4209",
+    "email": "taegyeong.yuk@example.com",
+    "address": "서울특별시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example"
+  },
+  "educations": [
+    {
+      "start_ym": "2015-03-01",
+      "end_ym": "2022-02-01",
+      "school": "세움대학교",
+      "major": "정보통계학과",
+      "gpa": 3.67,
+      "gpa_scale": 4.5,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2024-12-01",
+      "name": "데이터 품질 개선 사례 우수상",
+      "issuer": "새길커머스",
+      "description": "주문 이벤트 중복 집계 제거와 다음 날 원본 재계산 대조 절차를 발표함 (집계 배치 담당)"
+    }
+  ],
+  "careers": [
+    {
+      "company": "새길커머스",
+      "role": "데이터 엔지니어",
+      "start_ym": "2022-09-01",
+      "end_ym": "2026-02-01",
+      "months": 42,
+      "total_text": "총 3년 6개월",
+      "summary_line": "Java 주문 이벤트 집계 배치, 판매처 정산 파일 적재, 원본 대조 리포트",
+      "duty_detail": "Java 17과 Spring Batch로 주문·취소 이벤트를 일 단위로 집계하는 배치를 개발했습니다. 판매처마다 다른 CSV·Excel 정산 파일을 공통 열 이름으로 맞춰 적재하고, 변환 실패 행은 확인 테이블에 남겼습니다. 이벤트 ID 기준 중복 제거와 다음 날 원본 로그 재계산 대조 리포트를 만들었고, Airflow로 배치 순서를 관리했습니다.",
+      "is_relevant": null
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2021-06-01",
+      "name": "SQL 개발자(SQLD)",
+      "issuer": "한국데이터산업진흥원"
+    },
+    {
+      "acquired_ym": "2022-05-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [
+    {
+      "start_ym": "2022-03-01",
+      "end_ym": "2022-08-01",
+      "institution": "가람 데이터 아카데미",
+      "course": "Java 기반 데이터 엔지니어링 과정 수료",
+      "detail": "Spring Batch 배치 작성, SQL 집계, Airflow 작업 예약 실습"
+    }
+  ],
+  "skills": [
+    {
+      "field_raw": "데이터 개발",
+      "skill_text_raw": "Java, Spring Batch",
+      "description": "주문 이벤트 일 집계 배치와 정산 파일 적재 작업",
+      "is_empty": false
+    },
+    {
+      "field_raw": "SQL",
+      "skill_text_raw": "PostgreSQL, SQL",
+      "description": "판매처·일자별 집계 쿼리, 윈도 함수로 중복 이벤트 확인",
+      "is_empty": false
+    },
+    {
+      "field_raw": "파일 정리",
+      "skill_text_raw": "Apache POI, OpenCSV",
+      "description": "판매처별 CSV·Excel 열 이름 매핑, 인코딩·날짜 형식 변환, 실패 행 확인 테이블",
+      "is_empty": false
+    },
+    {
+      "field_raw": "중복 방지",
+      "skill_text_raw": "이벤트 ID 고유 제약, 처리 기록 테이블",
+      "description": "재전송·재실행 이벤트의 이중 집계 차단",
+      "is_empty": false
+    },
+    {
+      "field_raw": "검증",
+      "skill_text_raw": "대조 리포트, JUnit",
+      "description": "원본 로그 재계산 합계와 집계 결과 대조, 경계 사례 단위 테스트",
+      "is_empty": false
+    },
+    {
+      "field_raw": "작업 관리",
+      "skill_text_raw": "Airflow",
+      "description": "적재·집계·대조 순서와 실패 시 재실행 관리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "메시지",
+      "skill_text_raw": "Kafka",
+      "description": "주문 이벤트 소비 지점 확인과 재전송 이벤트 추적",
+      "is_empty": false
+    },
+    {
+      "field_raw": "분석 보조",
+      "skill_text_raw": "Python, pandas",
+      "description": "대조 결과 차이 건 탐색과 원인 분류표 작성",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Git, Jira, Confluence",
+      "description": "정산 담당자와 파일 형식·대조 기준 문서화",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "판매처 일 정산 집계 재설계",
+      "topic": "주문 이벤트 중복 집계 제거",
+      "url": "https://example.com/projects/event-dedup",
+      "start_date": "2024-03-01",
+      "end_date": "2024-08-31",
+      "team_size": 3,
+      "motivation": "이벤트 재전송과 배치 재실행으로 같은 주문이 두 번 집계돼 판매처 정산 금액이 원본과 어긋나던 문제를 없애는 프로젝트입니다.",
+      "env_raw": "Java 17, Spring Batch, PostgreSQL, Kafka, Airflow, JUnit 5",
+      "role": "집계 배치와 대조 담당. 이벤트 ID 중복 제거 로직, 처리 기록 테이블, 다음 날 원본 재계산 대조 리포트를 맡았고 Kafka 소비 설정은 팀원이 맡았습니다.",
+      "process_result": "한 달치 원본 이벤트 로그를 다시 집계해 배치 결과와 판매처별로 대조했고, 차이 312건이 모두 같은 이벤트 ID의 재전송 또는 재실행에서 생긴 것을 확인했습니다. 이벤트 ID에 고유 제약을 두고 처리 기록 테이블에 남은 ID는 건너뛰도록 배치를 바꿨습니다. 같은 입력으로 배치를 3회 연속 실행해 판매처별 합계가 같은지 시험했습니다. 매일 아침 전날 집계를 원본 로그로 다시 계산해 대조했고, 도입 후 5개월간 판매처 정산 차이는 0건이었습니다.",
+      "reflection": "집계 숫자를 믿으려면 원본으로 다시 계산해 보는 절차가 있어야 한다는 점을 배웠습니다. 차이가 생기면 행 수와 금액을 함께 보고 원인을 적어 두는 습관이 생겼고, 정산 담당자와 대조 기준을 문서로 맞추는 일의 중요성도 알게 됐습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "정산 데이터는 한 건이 두 번 집계되기만 해도 주최사와 판매처 모두의 신뢰가 흔들리는 일이라고 생각합니다. 3년 넘게 Java 배치로 주문 이벤트를 집계하고 판매처마다 다른 정산 파일을 정리해 왔습니다. 줄서기처럼 판매처와 파일 형식이 다양한 정산 데이터를 매일 다루는 환경에서, 중복 집계 방지와 원본 대조 경험을 쓰고 싶어 지원했습니다. 정산 담당자가 실제로 어떤 파일을 보내는지부터 확인하며 일하겠습니다.",
+    "기술수행경험": "판매처 정산 금액이 원본 주문과 매달 수십 건씩 어긋난다는 문의가 반복됐습니다. 저는 한 달치 원본 이벤트 로그를 다시 집계해 배치 결과와 대조했고, 차이 312건이 모두 같은 이벤트 ID의 재전송이나 배치 재실행 때문이라는 것을 확인했습니다. 이벤트 ID 고유 제약과 처리 기록 테이블로 이미 집계된 이벤트를 건너뛰게 했고, 같은 입력 3회 실행 시험으로 합계가 같음을 확인했습니다. Kafka 소비 설정은 팀원이 맡았습니다. 리뷰에서 취소 이벤트가 원 주문보다 먼저 오는 경우를 지적받아 보류 테이블을 추가했습니다.",
+    "입사후포부": "초기에는 줄서기 정산 파일의 판매처별 형식과 집계 규칙을 익히고, 열 이름 매핑과 실패 행 기록 같은 작은 검증부터 맡고, 변경 전후 집계를 원본과 대조해 확인하겠습니다. 중기에는 다음 날 재계산 대조 절차를 표준화해 차이 원인을 재전송·형식 오류·누락으로 자동 분류하겠습니다. 장기적으로는 정산 지표의 정의와 검증 기준을 팀이 함께 쓰는 문서로 남기는 개발자가 되겠습니다.",
+    "성격장단점": "장점은 숫자가 맞지 않을 때 원본까지 거슬러 가 행 수와 금액을 대조하는 꼼꼼함입니다. 정산 차이 312건도 표본만 보지 않고 전체를 대조해 원인을 하나로 좁혔습니다. 단점은 혼자 원인을 다 찾은 뒤 공유하려는 경향입니다. 그래서 정산 담당자가 진행 상황을 몰라 같은 문의를 다시 보낸 적이 있습니다. 지금은 확인을 시작한 날 영향 범위와 다음 확인 계획을 먼저 한 줄로 공유하고, 원인이 밝혀지면 결과를 덧붙입니다."
+  },
+  "warnings": [],
+  "note": null
+}

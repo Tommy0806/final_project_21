@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공고 상세 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>textarea.f{width:100%;min-height:260px;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.7;font-family:inherit}.f{padding:6px 8px;border:1px solid var(--line);border-radius:6px}.err{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}.dates td{padding:4px 12px}</style></head>
+<style>.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.dgrid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f3f4f6}.dgrid div.in{background:#eff6ff;border:2px solid #3b82f6}.dgrid small{display:block;color:var(--mut);font-size:12px}.dgrid b{font-size:14px}.aibanner{border:1px solid #93c5fd;background:#eff6ff;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600}.btn:disabled{opacity:.45;cursor:not-allowed}@media(max-width:900px){.dgrid{grid-template-columns:repeat(2,1fr)}}</style>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:4px"><a href="/admin/job-postings">← 공고 목록</a></div>
+  <h1 class="pt" id="hd">공고</h1>
+  <div class="aibanner hidden" id="aib">이 공고는 AI가 작성했습니다. 내용과 날짜를 확인하고 수정한 뒤 게시하세요.</div>
+  <div class="card"><h3>날짜 <span class="muted" style="font-weight:400">— 접수 마감만 입력하고 나머지는 자동 계산</span></h3><div class="dgrid" id="dates"></div><div class="muted" id="dnote"></div>
+    <div class="hidden" id="adv" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px"><div class="row"><span class="pill test">시험 모드</span><button class="btn" id="advbtn">다음 날짜로 넘기기</button><span class="muted" id="advnext"></span></div><div id="advout" style="margin-top:6px"></div></div></div>
+  <div class="card"><div style="display:flex;align-items:flex-start;gap:60px;flex-wrap:wrap"><div><h3>레벨별 인원 <span class="muted" style="font-weight:400">(총 2~10)</span></h3><div id="levels"></div></div><div><h3>코딩 언어 · 시간</h3><div id="coding"></div></div><div><h3>필수 언어 · 우대 기술</h3><div id="pskills"></div><div class="muted" style="font-size:12px">우대 기술은 점수에 반영되지 않습니다</div></div></div><div class="muted" style="margin-top:6px">게시 뒤에는 나누기·묶기, 레벨, 인원, 필수 언어·우대 기술을 바꿀 수 없습니다.</div></div>
+  <div class="card"><h3>공고 본문 <span id="chips"></span></h3>
+    <div class="row" style="margin-bottom:6px"><label>지원자용 제목 <input class="f" id="title" style="min-width:340px"></label></div>
+    <textarea class="f" id="body"></textarea><div class="muted"><span id="cnt"></span> · 길이 500~1800자</div>
+    <div id="check" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><span class="muted" id="origin"></span><span class="sp"></span><div id="acts" class="row"><button class="btn" id="save">고쳐서 검사(수정 저장)</button><button class="btn" id="regen">다시 생성</button><button class="btn pri big" id="pub">게시</button></div></div><div id="msg" class="muted" style="margin-top:6px"></div></div>
+  <details class="card" id="dict"><summary><b>기술 사전</b> <span class="muted" id="dictcount"></span></summary>
+    <div class="muted" style="margin:6px 0">이력서 기술내역에서 사전에 없는 토큰입니다. 제출과 평가는 막지 않습니다. 줄마다 표준 기술로 등록하거나, 있는 기술의 별칭으로 잇거나, 그대로 둡니다. 등록·잇기는 DB 에만 들어가고, 같은 토큰을 가진 이력서 항목이 다시 연결됩니다.</div>
+    <table class="t"><thead><tr><th>토큰</th><th>건수</th><th>처리</th></tr></thead><tbody id="unreg"></tbody></table><div id="dictmsg" class="muted"></div></details>
+</div>
+<datalist id="dictlist"></datalist>
+<script src="/static/admin.js"></script>
+<script>
+const CODE = decodeURIComponent(location.pathname.split("/").pop());
+const ds = (s) => (s ? s.slice(0, 16).replace("T", " ") : "—");
+function showCheck(c) {
+  const notes = c && c.review_notes && c.review_notes.length ? `<div style="margin-top:6px"><span class="warn">검토 의견(참고 · 게시를 막지 않습니다. 읽어 보고 본문을 고칠지 정해 주세요):</span><ul>${c.review_notes.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "";
+  $("check").innerHTML = !c ? '<span class="muted">아직 검사하지 않았습니다</span>' : c.status === "ok" ? `<span class="ok">코드 검사 통과</span>${notes}` : `<span class="err">게시할 수 없습니다:</span><ul>${c.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+}
+async function load() {
+  const r = await admApi(`/api/admin/job-postings/${encodeURIComponent(CODE)}`); if (!r.ok) { $("hd").textContent = "공고를 찾을 수 없습니다"; return; } const d = r.data;
+  $("hd").innerHTML = `${esc(d.code)} · ${esc(d.title)} <span class="chip ${d.status === "pending_publish" ? "warn" : "ok"}">${d.status === "pending_publish" ? "게시 대기" : "게시됨"}</span>${d.delay ? ` <span class="chip bad" title="${esc(d.delay.text)}">${esc(d.delay.label)}: ${esc(d.delay.text)}</span>` : ""}`;   // OP-08
+  const T = [["접수 마감 · T (입력)", d.apply_until, true], ["수정 마감 · T+6", d.edit_until], ["1차 심사 시작 · T+7", d.screen_start_at], ["1차 결정 마감 · T+14", d.screen_due_at],
+             ["응시 시작 · T+14", d.exam_from], ["전형 마감 · T+35", d.close_at], ["발표일 · T+42", d.announce_at]];
+  $("dates").innerHTML = T.map(([l, v, inp]) => `<div class="${inp ? "in" : ""}"><small>${l}</small><b>${ds(v)}</b></div>`).join("");          // 회색 칸 = 자동 계산
+  $("coding").textContent = `${(d.coding_langs || []).map((x) => ({ python: "Python", java: "Java" }[x] || x)).join(" · ") || "정책 기본값"} · ${d.coding_minutes ? d.coding_minutes + "분" : "정책 기본값"}`;
+  const sk = d.skills || { required: [], preferred: [] };
+  $("pskills").innerHTML = `필수 언어: <b>${esc(sk.required.join(" · ") || "없음")}</b><br>우대 기술: ${sk.preferred.length ? sk.preferred.map((n) => `<span class="chip">${esc(n)}</span>`).join(" ") : '<span class="muted">없음</span>'}`;
+  $("origin").innerHTML = d.run_id ? `문서 편입 <a href="/admin/docs">#${d.run_id}</a>의 인력 요청에서 생겼습니다` : "직접 넣은 데모 공고입니다(문서에서 생기지 않음)";
+  $("dnote").textContent = d.dates_note;
+  $("levels").innerHTML = d.levels_detail.map((l) => `${esc(l.level)} ${l.headcount}명`).join(" · ") + ` · ${d.level_mode === "bundle" ? "한 공고로 묶음" : "레벨별 공고"}`;
+  $("title").value = d.title; $("body").value = d.body || ""; $("cnt").textContent = ($("body").value.length) + "자";
+  $("chips").innerHTML = (d.body_ai ? '<span class="chip">AI 작성</span> ' : "") + (d.edited ? '<span class="chip warn">수정됨</span>' : "");
+  showCheck(d.check); const open = d.status !== "pending_publish";
+  ["save", "regen", "pub", "body", "title"].forEach((id) => ($(id).disabled = open)); if (open) $("msg").textContent = `게시했습니다. 코퍼스 판 ${d.corpus_version}에 고정되어 바뀌지 않습니다.`;
+  $("acts").classList.toggle("hidden", open);                                                          // 게시한 공고는 고칠 수 없다: 편집 버튼을 숨긴다
+  $("aib").classList.toggle("hidden", open || !d.body_ai);
+  $("adv").classList.toggle("hidden", !(d.test_mode && d.status === "open"));                         // 시험 모드의 게시한 공고에만(UI-236). 꺼져 있으면 버튼이 없다(NF-67)
+  $("advnext").textContent = d.advance ? `다음: ${d.advance.label}(${md(d.advance.at)})` : "넘길 날짜가 없습니다";
+  $("advbtn").disabled = !d.advance;
+}
+const md = (s) => { const t = new Date(s); return `${t.getMonth() + 1}월 ${t.getDate()}일`; };
+const DLABEL = { apply_until: "접수 마감", edit_until: "수정 마감", screen_start_at: "1차 심사 시작", screen_due_at: "1차 결정 마감", exam_from: "응시 시작", close_at: "전형 마감", announce_at: "발표일" };
+$("advbtn").onclick = async () => {
+  if (!confirm("이 공고의 남은 날짜가 모두 앞당겨집니다")) return;
+  $("advbtn").disabled = true; $("advout").className = "muted"; $("advout").textContent = "날짜를 넘기고 그 날짜의 작업을 돌리는 중…";
+  const r = await admApi(`/api/admin/job-postings/${encodeURIComponent(CODE)}/advance`, { method: "POST" });
+  if (!r.ok) { $("advout").className = "err"; $("advout").textContent = (r.data && r.data.detail && r.data.detail.message) || "넘기지 못했습니다"; load(); return; }
+  const x = r.data, job = x.job_result || {};
+  const dates = Object.keys(DLABEL).map((k) => `<li>${DLABEL[k]}: ${ds(x.dates_before[k])} → <b>${ds(x.dates_after[k])}</b></li>`).join("");
+  const res = Object.entries(job).map(([k, v]) => `${esc(k)} ${esc(typeof v === "object" ? JSON.stringify(v) : v)}`).join(" · ");
+  $("advout").className = ""; $("advout").innerHTML = `<span class="ok">${esc(x.label)}(으)로 넘겼습니다.</span><ul>${dates}</ul><div class="muted">실행 결과: ${res}</div>`;
+  load();
+};
+// ---- 기술 사전(UI-229, APP-36c): 미등록 토큰 → 표준 기술로 등록 · 별칭으로 잇기 · 그대로 두기
+let DICT = null;
+async function loadDict() {
+  const [u, cat] = await Promise.all([admApi("/api/admin/skills/unregistered"), DICT ? Promise.resolve({ ok: true, data: DICT }) : admApi("/api/admin/skills")]);
+  if (!u.ok || !cat.ok) return; DICT = cat.data;
+  $("dictlist").innerHTML = DICT.items.map((s) => `<option value="${esc(s.name)}">${esc(s.category)}</option>`).join("");
+  $("dictcount").textContent = `미등록 ${u.data.items.length}개`;
+  const catOpts = DICT.categories.map((c) => `<option>${esc(c)}</option>`).join("");
+  $("unreg").innerHTML = u.data.items.map((x, n) => `<tr data-row="${n}"><td>${esc(x.token)}</td><td>${x.n}</td><td>
+      <select data-act="${n}"><option value="keep">그대로 두기</option><option value="register">표준 기술로 등록</option><option value="alias">별칭으로 잇기</option></select>
+      <span class="hidden" data-reg="${n}">이름 <input value="${esc(x.token.replace(/\s*[(（].*?[)）]\s*/g, " ").trim())}" data-name="${n}" style="width:140px"> 분류 <select data-cat="${n}">${catOpts}</select></span>
+      <span class="hidden" data-ali="${n}">표준 기술 <input list="dictlist" data-target="${n}" style="width:160px"></span>
+      <button class="btn" data-go="${n}">적용</button></td></tr>`).join("") || '<tr><td colspan="3" class="muted">미등록 토큰이 없습니다</td></tr>';
+  const items = u.data.items;
+  document.querySelectorAll("[data-act]").forEach((el) => (el.onchange = () => {
+    document.querySelector(`[data-reg="${el.dataset.act}"]`).classList.toggle("hidden", el.value !== "register");
+    document.querySelector(`[data-ali="${el.dataset.act}"]`).classList.toggle("hidden", el.value !== "alias");
+  }));
+  document.querySelectorAll("[data-go]").forEach((el) => (el.onclick = async () => {
+    const n = el.dataset.go, act = document.querySelector(`[data-act="${n}"]`).value, token = items[n].token;
+    if (act === "keep") { $("dictmsg").textContent = `"${token}"은(는) 미등록으로 둡니다`; return; }
+    let r;
+    if (act === "register") r = await admApi("/api/admin/skills/unregistered/register", { method: "POST", body: { token, name: document.querySelector(`[data-name="${n}"]`).value, category: document.querySelector(`[data-cat="${n}"]`).value } });
+    else {
+      const name = document.querySelector(`[data-target="${n}"]`).value, s = DICT.items.find((x) => x.name === name);          // 목록에서 고른 표준 이름만
+      if (!s) { $("dictmsg").textContent = "사전에 있는 표준 기술을 골라 주세요"; return; }
+      r = await admApi("/api/admin/skills/unregistered/alias", { method: "POST", body: { token, skill_id: s.id } });
+    }
+    if (r.ok) { $("dictmsg").textContent = `"${token}" 처리: 이력서 항목 ${r.data.relinked}개가 다시 연결됐습니다`; DICT = null; loadDict(); }
+    else $("dictmsg").textContent = (r.data && r.data.detail && r.data.detail.message) || "처리하지 못했습니다";
+  }));
+}
+$("dict").addEventListener("toggle", () => { if ($("dict").open) loadDict(); });
+$("body").oninput = () => ($("cnt").textContent = $("body").value.length + "자");
+$("save").onclick = async () => { const r = await admApi(`/api/admin/job-postings/${encodeURIComponent(CODE)}/body`, { method: "PUT", body: { body: $("body").value, title: $("title").value } }); if (r.ok) { showCheck(r.data); $("msg").textContent = "고친 칸을 표시하고 같은 검사를 다시 했습니다"; load(); } else $("msg").textContent = r.data.detail.message; };
+$("regen").onclick = async () => { $("msg").textContent = "다시 만드는 중…"; const r = await admApi(`/api/admin/job-postings/${encodeURIComponent(CODE)}/regenerate`, { method: "POST" }); if (r.ok) load(); else $("msg").textContent = r.data.detail.message; };
+$("pub").onclick = async () => { const r = await admApi(`/api/admin/job-postings/${encodeURIComponent(CODE)}/publish`, { method: "POST" }); if (r.ok) load(); else { $("msg").className = "err"; $("msg").textContent = r.data.detail.message; } };
+adminShell("postings").then((m) => { if (m) load(); });
+</script></body></html>

@@ -1,0 +1,108 @@
+{
+ "reached": "start",
+ "error": "AssertionError: 단계 확인 대기 에 닿지 못했다: {'run_id': 639, 'file_name': '2611.26503v1.pdf', 'status': 'reading', 'label': 'tech', 'reject_reason': None, 'hold_reason': None, 'state': {'classify': True, 'set_label': True, 'read_document': True, 'propose_jd_items': True, 'propose_tech_docs': True, 'propose_open_issues': True, 'translate_and_store': True, 'propose_staffing_request': True}, 'created_at': '2026-11-20T07:33:11.142716+00:00', 'confirm': 'pending', 'llm_calls': 52, 'tool_errors': 0, 'steps': 8, 'duplicate_of':",
+ "seconds": {
+  "doc_run": 639,
+  "paper": "2611.26503v1.pdf",
+  "internal_model": "qwen3.5:4b",
+  "internal_num_ctx": 12288,
+  "models_used": {
+   "interview_llm_call": [],
+   "screening_llm_call": [],
+   "coding_llm_call": [],
+   "final_report_llm_call": []
+  },
+  "staffing_proposal_families": []
+ },
+ "publish_log": [],
+ "calls": {
+  "screening": [],
+  "coding": [],
+  "interview": [],
+  "final_report": [],
+  "doc_tools": [
+   [
+    "classify",
+    1
+   ],
+   [
+    "llm:d_classify_hr",
+    1
+   ],
+   [
+    "llm:d_gen_open_issue",
+    1
+   ],
+   [
+    "llm:d_gen_project1",
+    1
+   ],
+   [
+    "llm:d_gen_project2",
+    1
+   ],
+   [
+    "llm:d_gen_project3",
+    1
+   ],
+   [
+    "llm:d_gen_research",
+    1
+   ],
+   [
+    "llm:d_gen_unit_code",
+    1
+   ],
+   [
+    "llm:d_jd",
+    1
+   ],
+   [
+    "llm:d_staffing",
+    1
+   ],
+   [
+    "llm:d_translate",
+    34
+   ],
+   [
+    "llm:supervisor",
+    9
+   ],
+   [
+    "propose_jd_items",
+    1
+   ],
+   [
+    "propose_open_issues",
+    1
+   ],
+   [
+    "propose_staffing_request",
+    1
+   ],
+   [
+    "propose_tech_docs",
+    1
+   ],
+   [
+    "read_document",
+    1
+   ],
+   [
+    "set_label",
+    1
+   ],
+   [
+    "translate_and_store",
+    1
+   ]
+  ],
+  "ranking_runs": [
+   [
+    0
+   ]
+  ]
+ },
+ "per_applicant": {}
+}

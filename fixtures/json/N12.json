@@ -1,0 +1,88 @@
+{
+  "candidate_code": "N12",
+  "posting_code": "JP-BE-02",
+  "headline": "요청을 받아 저장하고 다시 보내도 한 번만 처리되는지 시험으로 확인하는 개발자입니다.",
+  "pii": {
+    "name": "정유나",
+    "gender": "여",
+    "birth_date": "2002-04-11",
+    "phone": "010-0000-3012",
+    "email": "n12@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n12"
+  },
+  "educations": [
+    {
+      "start_ym": "2021-03-01",
+      "end_ym": "2026-02-01",
+      "school": "하늘빛대학교",
+      "major": "소프트웨어학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2026-05-01",
+      "name": "청년 백엔드 해커톤 우수상",
+      "issuer": "가상개발자협회",
+      "description": "4명 팀에서 서버 구현을 맡아 주문 접수 API와 PostgreSQL 저장을 48시간 안에 연결함. 발표는 다른 팀원이 맡음"
+    }
+  ],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2025-12-01",
+      "name": "SQL 개발자(SQLD)",
+      "issuer": "한국데이터산업진흥원"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Python, FastAPI",
+      "description": "주문 접수·조회 API, 요청 검증",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL, SQL",
+      "description": "주문 저장과 조회, 주문 번호 고유 제약",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "pytest",
+      "description": "같은 주문 재전송·잘못된 수량 요청 시험",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "푸드트럭 미리 주문",
+      "topic": "행사장 푸드트럭 주문 접수",
+      "url": "https://example.com/n12",
+      "start_date": "2026-04-01",
+      "end_date": "2026-06-30",
+      "team_size": 4,
+      "motivation": "해커톤에서 만든 주문 접수 서버를 다듬어, 행사장에서 줄을 서지 않고 미리 주문을 넣을 수 있는 서비스로 이어 갔습니다.",
+      "env_raw": "Python 3.12, FastAPI, PostgreSQL, pytest, Docker",
+      "role": "서버 담당. 주문 API, 데이터 모델, 시험을 맡았고 화면은 다른 팀원이 만들었습니다.",
+      "process_result": "주문 요청을 받으면 수량과 메뉴를 검증한 뒤 PostgreSQL에 저장하고, 주문 번호로 다시 조회할 수 있게 했습니다. 통신이 끊겨 같은 주문이 다시 오면 두 번 저장되는 문제가 시험에서 나와, 단말이 만든 요청 번호에 고유 제약을 두고 이미 있으면 기존 주문을 돌려주게 했습니다. 같은 요청 20번 재전송 시험에서 저장은 1건이었습니다.",
+      "reflection": "재전송은 언제든 일어날 수 있어 서버가 같은 요청을 알아보게 만들어야 한다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "행사장 주문처럼 짧은 시간에 요청이 몰리고 같은 요청이 다시 오는 환경에서 저장 규칙을 지키는 일을 해 보며 예매 서비스의 서버 개발에 관심이 생겼습니다. 해커톤과 미리 주문 서비스에서 요청 번호로 중복 저장을 막은 경험을 바탕으로 더 큰 트래픽에서 같은 원칙을 배우고 싶어 지원했습니다.",
+    "기술수행경험": "미리 주문 서비스에서 통신이 끊긴 단말이 같은 주문을 다시 보내 주문이 두 번 저장되는 문제가 있었습니다. 시험으로 재전송 상황을 다시 만든 뒤, 요청 번호에 고유 제약을 두고 이미 저장된 요청이면 기존 결과를 돌려주도록 바꿨습니다. 20번 재전송 시험에서 저장이 1건만 되는 것을 확인했습니다.",
+    "입사후포부": "기존 API를 읽고 시험을 먼저 보태는 일부터 하겠습니다.",
+    "성격장단점": "장점은 끝까지 재현해 보는 습관입니다. 단점은 발표가 서툴러 미리 연습합니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N12_synthetic.json",
+  "warnings": [],
+  "file_sha256": "a5411ab3b333bd49642ffe78b72c769957c7cd7f4f7b91992fd08c7334c88a8f"
+}

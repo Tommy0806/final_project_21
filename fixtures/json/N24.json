@@ -1,0 +1,94 @@
+{
+  "candidate_code": "N24",
+  "posting_code": "JP-AI-01",
+  "headline": "데이터 분석 대회에서 좋은 성적을 낸 AI 개발자입니다.",
+  "pii": {
+    "name": "문서윤",
+    "gender": "여",
+    "birth_date": "1996-03-12",
+    "phone": "010-0000-3024",
+    "email": "n24@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n24"
+  },
+  "educations": [
+    {
+      "start_ym": "2015-03-01",
+      "end_ym": "2021-02-01",
+      "school": "하늘빛대학교",
+      "major": "통계학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2024-12-01",
+      "name": "데이터 분석 공모전 대상",
+      "issuer": "가상데이터협회",
+      "description": "5명 팀으로 참가해 리더보드 1위를 함"
+    }
+  ],
+  "careers": [
+    {
+      "company": "스마트비전",
+      "role": "AI 개발",
+      "start_ym": "2021-09-01",
+      "end_ym": "2024-09-01",
+      "months": 36,
+      "total_text": "총 3년 0개월",
+      "summary_line": "제조 불량 이미지 분류",
+      "duty_detail": "스마트비전에서 PyTorch로 제조 부품의 불량 이미지 분류 모델을 학습하고 평가했습니다. 불량 비율이 4%라 가중 손실을 쓰고, 불량 종류별 민감도와 특이도를 함께 보고했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2020-12-01",
+      "name": "빅데이터분석기사",
+      "issuer": "한국데이터산업진흥원"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Python, PyTorch",
+      "description": "이미지 분류 모델 학습·평가",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 처리",
+      "skill_text_raw": "NumPy, Pandas",
+      "description": "데이터 정리와 지표 계산",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "부품 불량 분류",
+      "topic": "제조 부품 불량 이미지 분류",
+      "url": "https://example.com/n24",
+      "start_date": "2023-01-01",
+      "end_date": "2023-08-31",
+      "team_size": 3,
+      "motivation": "검사원이 놓치는 작은 불량을 줄이려고 부품 사진에서 불량을 찾는 모델을 만들었습니다.",
+      "env_raw": "Python, PyTorch, NumPy, OpenCV",
+      "role": "모델 학습과 평가 담당.",
+      "process_result": "불량 종류 5가지를 분류하는 모델을 학습했습니다. 불량이 드물어 가중 손실과 증강을 쓰고, 종류별 민감도와 특이도를 함께 보고했습니다. 학습과 시험 데이터는 무작위로 나눴습니다.",
+      "reflection": "정확도보다 드문 불량을 얼마나 찾는지가 중요하다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "제조 불량 분류에서 드문 불량을 찾는 평가 방법을 배웠고, 데이터 분석 공모전에서 대상을 받았습니다. 의료 영상처럼 드문 소견이 중요한 분야에서 일하고 싶어 지원했습니다.",
+    "기술수행경험": "불량 분류 모델의 정확도는 높았지만 드문 불량을 자주 놓쳤습니다. 종류별 민감도를 따로 계산해 문제를 확인하고, 가중 손실과 증강을 넣어 드문 불량의 민감도를 높였습니다.",
+    "입사후포부": "의료 영상 평가 기준을 빠르게 익히겠습니다.",
+    "성격장단점": "장점은 지표를 꼼꼼히 보는 점입니다. 단점은 문서 정리가 늦은 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N24_synthetic.json",
+  "warnings": [],
+  "file_sha256": "5a96cc8f237939ed574dce83fc04035de157b8deacaaf6e29940e7f7dde7630b"
+}

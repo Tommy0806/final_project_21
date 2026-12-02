@@ -1,0 +1,1812 @@
+{
+ "version": "v1",
+ "status": "draft-needs-owner-review",
+ "corpus_version": "1110c",
+ "rules": {
+  "s2_tail1_real": "본 질문 문서 M = 그 본 질문 turn 의 meta.doc_ids[0](실제 면접 기록). M 에 paired_doc 이 있으면(장애 회고 공개판 INC-…-P) gold = {M.paired_doc}(같은 사건의 상세판, 07a 3.2). M 이 3급 프로젝트 PRJ-<제품>-3* 이면 gold = {PRJ-<제품>-2}(같은 제품의 2급 프로젝트 문서). 문서 단위.",
+  "s2_tail2_real": "꼬리 1 turn 의 meta.doc_ids[0] = T 일 때, gold = T 의 모든 섹션 related 가운데 tier 1 문서(toolbox._related_tier1 과 같은 규칙). 필터는 related 우선 경로(doc_ids=gold, 답이 정해짐)가 아니라 그 뒤의 대체 경로(tier 1, 2차, 같은 주제)를 쓴다. 문서 단위.",
+  "s2_main_syn": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+  "s2_tail1_syn": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+  "s2_tail2_syn": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+  "s1_units_real": "질의 = 실제 코딩 기록(coding_result.s1_trace.retrieval.queries)의 벡터·BM25 질의 그대로. 질의 유형 집합 A = 1·2번 리뷰 요약의 사용 알고리즘 ∪ 약점 태그 ∪ 틀린 유형(needed). gold = 검색 대상(UNT-A·CRT-JDC, 지원 직군, tier 0) 섹션 가운데 유형이 A 와 겹치는 것. 유형은 app/s1/retrieve.hit_types 와 같다(UNT-A 는 algo 칸, JDC 는 '연결 알고리즘 유형' 줄). 섹션 단위.",
+  "s1_units_syn": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+  "s0_jdcheck_real": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위."
+ },
+ "note": "정답은 메타데이터에서 기계적으로 뽑은 초안이다. 계정주 검토 전에는 숫자를 믿지 않는다.",
+ "cases": [
+  {
+   "id": "t1r-s1-i3",
+   "scope": "s2_tail1",
+   "query": "상태는 결제 대기, 승인 완료, 실패, 확인 중, 만료의 다섯 가지로 나누고, 특히 '실패'와 '확인 중'을 섞지 않는 것이 핵심입니다. 타임아웃을 실패로 간주해 재시도하거나 결제 중에 홀드가 만료되는 것이 원인이라 보고, 주문 ID 기준 멱등키와 PG 응답 지연 p99, 중복 승인 로그로 확인합니다. 응답이 8초 넘게 없으면 '확인 중'으로 바꿔 결제 버튼을 잠그고 홀드를 최대 3분 연장하며, 웹훅과 PG 조회 API로 결과를 확정합니다. 이때 좌석이 최대 10분까지 묶여 다른 사용자의 구매 기회와 즉시 재시도의 편의를 포기합니다. 빨리 실패 처리해 좌석을 푸는 것보다 중복 결제와 환불 비용이 훨씬 크기 때문입니다. 검증은 PG 지연·실패 주입 테스트로 중복 결제 0건, 확인 중 해소 시간 p95 30초 이내를 확인합니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.interview_turn(session=1,item=3).answer",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "TKT"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-TKT-2"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "본 질문 문서 M = 그 본 질문 turn 의 meta.doc_ids[0](실제 면접 기록). M 에 paired_doc 이 있으면(장애 회고 공개판 INC-…-P) gold = {M.paired_doc}(같은 사건의 상세판, 07a 3.2). M 이 3급 프로젝트 PRJ-<제품>-3* 이면 gold = {PRJ-<제품>-2}(같은 제품의 2급 프로젝트 문서). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "main_doc": "PRJ-TKT-3",
+   "gold_via": "same_family_tier2_project",
+   "next_item_recorded_docs": [
+    "INC-TKT-10"
+   ]
+  },
+  {
+   "id": "t1r-s1-i5",
+   "scope": "s2_tail1",
+   "query": "먼저 히트맵만 뒤집혔고 확률은 정상이므로 모델이 아니라 뷰어나 DICOM 메타데이터 처리 단계의 방향 변환 불일치를 가설로 둡니다. 확인은 212장과 정상 영상을 비교해 ViewPosition, PatientOrientation, Horizontal Flip(0018,7034), 제조사와 장비 모델, 뷰어의 flip 적용 순서를 보고, 원본 영상과 히트맵 배열을 따로 저장해 어느 단계에서 뒤집히는지 찾는 순서입니다. 선택지는 히트맵을 전면 중단하는 방법, 의심 영상만 숨기는 방법, 경고 문구와 함께 보여 주는 방법이 있습니다. 저는 병원 2의 병동 촬영처럼 위험 조건에 걸리는 영상은 히트맵을 기본 숨김으로 하고 확률과 우선순위만 유지하겠습니다. 좌우 오표시는 병변 위치를 오도할 수 있어 위치 단서라는 편의를 포기하는 편이 안전합니다. 수정 후에는 212장 전체와 정상 영상 샘플로 L/R 마커와 히트맵 중심 위치를 대조해 불일치율이 0%인지 확인한 뒤 숨김을 해제하겠습니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.interview_turn(session=1,item=5).answer",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "MED"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-MED-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "본 질문 문서 M = 그 본 질문 turn 의 meta.doc_ids[0](실제 면접 기록). M 에 paired_doc 이 있으면(장애 회고 공개판 INC-…-P) gold = {M.paired_doc}(같은 사건의 상세판, 07a 3.2). M 이 3급 프로젝트 PRJ-<제품>-3* 이면 gold = {PRJ-<제품>-2}(같은 제품의 2급 프로젝트 문서). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "main_doc": "INC-MED-02-P",
+   "gold_via": "paired_doc",
+   "next_item_recorded_docs": [
+    "INC-MED-02"
+   ]
+  },
+  {
+   "id": "t1r-s1-i7",
+   "scope": "s2_tail1",
+   "query": "화면 저하는 쌓인 점 전체로 경로선 지오메트리를 매 프레임 다시 만들기 때문이라고 보고, 꺾임은 패킷이 순서 없이 늦게 도착하거나 누락됐기 때문이라고 가설을 세웁니다. 확인은 40분 시점의 포인트 수와 프레임 시간, 힙과 GPU 메모리를 프로파일러로 보고, 꺾임은 드론별 시퀀스와 타임스탬프 로그에서 역전과 공백이 있는지 대조합니다. 8대에 10Hz면 40분에 약 19만 점이라 전체를 계속 그리는 방식은 부담이 크고, 최근 구간만 그리는 방식은 가볍지만 과거가 사라집니다. 그래서 화면에는 최근 5분만 고정 크기 링버퍼로 그리고 오래된 시퀀스는 버리며, 전체 경로는 서버에 저장해 조사 때 줌에 맞춰 간소화한 선으로 불러오겠습니다. 이때 평소 화면의 전체 이력 상시 표시와 원본 점 단위 정밀도를 포기하고, 2시간 부하 테스트에서 30fps 이상, 메모리 증가 없음, 시퀀스 역전 0건으로 검증합니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.interview_turn(session=1,item=7).answer",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-DRN-2"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "본 질문 문서 M = 그 본 질문 turn 의 meta.doc_ids[0](실제 면접 기록). M 에 paired_doc 이 있으면(장애 회고 공개판 INC-…-P) gold = {M.paired_doc}(같은 사건의 상세판, 07a 3.2). M 이 3급 프로젝트 PRJ-<제품>-3* 이면 gold = {PRJ-<제품>-2}(같은 제품의 2급 프로젝트 문서). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "main_doc": "PRJ-DRN-3",
+   "gold_via": "same_family_tier2_project",
+   "next_item_recorded_docs": [
+    "PRJ-DRN-2",
+    "INC-DRN-02"
+   ]
+  },
+  {
+   "id": "t2r-s1-i8",
+   "scope": "s2_tail2",
+   "query": "드론의 위치 추정 오차가 원인이라면, 경로선의 꺾임은 위치 데이터의 갑작스러운 변화로 나타나고, 메모리 사용량은 일정하지 않게 변동될 것입니다. 이를 확인하기 위해, 위치 데이터의 표준편차를 계산해 오차가 있는지 확인하고, 메모리 사용량을 10초 단위로 로그로 기록해 변동 패턴을 분석합니다. 만약 위치 데이터가 정확하지만 메모리 사용량이 증가한다면, 경로 데이터를 전체 저장하는 방식이 메모리 누수로 이어질 수 있습니다. 위치 오차를 우선 해결하기 위해, 위치 데이터를 필터링한 후 저장하는 방식을 선택할 수 있으며, 이는 메모리 사용량을 30% 감소시키지만, 경로의 정확도는 약 10% 낮춥니다. 최종적으로, 필터링된 데이터로 경로를 다시 그려보고, 오차가 줄어들면 위치 오차가 원인임을 판단합니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.interview_turn(session=1,item=8).answer",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-DRN-1",
+    "RES-DRN-04",
+    "RES-DRN-05",
+    "RES-DRN-06",
+    "RES-DRN-07"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "꼬리 1 turn 의 meta.doc_ids[0] = T 일 때, gold = T 의 모든 섹션 related 가운데 tier 1 문서(toolbox._related_tier1 과 같은 규칙). 필터는 related 우선 경로(doc_ids=gold, 답이 정해짐)가 아니라 그 뒤의 대체 경로(tier 1, 2차, 같은 주제)를 쓴다. 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "tail1_doc": "PRJ-DRN-2",
+   "filter_path": "tail2_fallback",
+   "next_item_recorded_docs": [
+    "RES-DRN-05",
+    "RES-DRN-07"
+   ]
+  },
+  {
+   "id": "mS-CSB-FE",
+   "scope": "s2_main",
+   "query": "상담원 화면 구성",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-CSB-3D#s3)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-CSB-3D"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-CSB-3D#s3"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-CSB-BE",
+   "scope": "s2_main",
+   "query": "의도 분류와 대화 상태",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-CSB-3A#s4)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-CSB-3A"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-CSB-3A#s4"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-DRN-FE",
+   "scope": "s2_main",
+   "query": "3D 지도와 경로 편집",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-DRN-3#s9)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-DRN-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-DRN-3#s9"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-DRN-BE",
+   "scope": "s2_main",
+   "query": "임무 관리 API",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-DRN-3#s6)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-DRN-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-DRN-3#s6"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-FAC-BE",
+   "scope": "s2_main",
+   "query": "알림 설계와 오경보",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-FAC-3D#s6)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-FAC-3D"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-FAC-3D#s6"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-MED-FE",
+   "scope": "s2_main",
+   "query": "영상 위 히트맵 겹치기",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-MED-3#s10)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-MED-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-MED-3#s10"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-MED-BE",
+   "scope": "s2_main",
+   "query": "비동기 추론 대기열",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-MED-3#s7)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-MED-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-MED-3#s7"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-PAY-FE",
+   "scope": "s2_main",
+   "query": "대용량 내역 조회와 내려받기",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-PAY-3D#s4)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-PAY-3D"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-PAY-3D#s4"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-PAY-BE",
+   "scope": "s2_main",
+   "query": "멱등 키와 재시도",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-PAY-3A#s4)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-PAY-3A"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-PAY-3A#s4"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-TKT-FE",
+   "scope": "s2_main",
+   "query": "좌석 지도 그리기",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-TKT-3#s6)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-TKT-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-TKT-3#s6"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "mS-TKT-BE",
+   "scope": "s2_main",
+   "query": "좌석 선점",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.heading(PRJ-TKT-3#s3)",
+   "filters": {
+    "tiers": [
+     3
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "ct_band": "중",
+    "exclude_prefixes": [
+     "PUB-"
+    ]
+   },
+   "k": 5,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-TKT-3"
+   ],
+   "gold_chunk_ids": [
+    "PRJ-TKT-3#s3"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 3급 프로젝트 섹션 가운데 제목에 '>' 가 있고 ct_band='중'(시작 난이도 기본값)인 첫 섹션 S(이미 쓴 섹션은 건너뜀)의 소제목(마지막 '>' 뒤, 앞 번호와 끝 '(하|중|상)' 을 뗀 글)이 질의. gold = {S}(섹션 단위), 문서 단위 gold = {S 의 문서}. 필터는 본 질문과 같다(tier 3, 2차, 직군, S 의 ct_band, PUB 제외).",
+   "status": "draft-needs-owner-review"
+  },
+  {
+   "id": "t1S-CSB-FE",
+   "scope": "s2_tail1",
+   "query": "배포 중 상담원 이관 대기 대화 유실",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-CSB-02-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "CSB"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-CSB-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-CSB-02-P"
+  },
+  {
+   "id": "t1S-CSB-BE",
+   "scope": "s2_tail1",
+   "query": "요금제 개편 뒤 이전 요금 안내",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-CSB-01-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "topic": "CSB"
+   },
+   "k": 2,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-CSB-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-CSB-01-P"
+  },
+  {
+   "id": "t1S-DRN-FE",
+   "scope": "s2_tail1",
+   "query": "인터넷 복구 후 텔레메트리 순서 꼬임",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-DRN-02-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-DRN-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-DRN-02-P"
+  },
+  {
+   "id": "t1S-DRN-BE",
+   "scope": "s2_tail1",
+   "query": "임무 대기열 중복 실행",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-DRN-04-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-DRN-04"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-DRN-04-P"
+  },
+  {
+   "id": "t1S-MED-FE",
+   "scope": "s2_tail1",
+   "query": "히트맵 좌우 반전 표시",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-MED-02-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "MED"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-MED-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-MED-02-P"
+  },
+  {
+   "id": "t1S-MED-BE",
+   "scope": "s2_tail1",
+   "query": "아침 시간 추론 대기열 적체",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-MED-01-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "topic": "MED"
+   },
+   "k": 2,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-MED-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-MED-01-P"
+  },
+  {
+   "id": "t1S-PAY-FE",
+   "scope": "s2_tail1",
+   "query": "판매자 정산 화면의 지급 예정 금액 과소 표시",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-PAY-04-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "PAY"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-PAY-04"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-PAY-04-P"
+  },
+  {
+   "id": "t1S-PAY-BE",
+   "scope": "s2_tail1",
+   "query": "결제사 응답 지연 중 재시도로 카드 결제 이중 승인",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-PAY-01-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "topic": "PAY"
+   },
+   "k": 2,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-PAY-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-PAY-01-P"
+  },
+  {
+   "id": "t1S-TKT-FE",
+   "scope": "s2_tail1",
+   "query": "예매 오픈 순간 응답 폭주",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-TKT-03-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "FE",
+    "topic": "TKT"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-TKT-03"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-TKT-03-P"
+  },
+  {
+   "id": "t1S-TKT-BE",
+   "scope": "s2_tail1",
+   "query": "토큰 조기 만료로 대량 재입장",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.title(INC-TKT-01-P)",
+   "filters": {
+    "tiers": [
+     2
+    ],
+    "stage": "2차",
+    "dept": "BE",
+    "topic": "TKT"
+   },
+   "k": 2,
+   "application_id": 1,
+   "posting_code": "JP-BE-03",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "INC-TKT-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다·직군(FE·BE)마다, 상세판에 그 직군 섹션이 있는 첫 장애 회고 공개판 P(이미 쓴 문서는 건너뜀)의 제목에서 '<제품명> 장애 회고: ' 와 ' (공개판)' 을 뗀 글이 질의. gold = {P.paired_doc}(상세판, tier 2). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_doc": "INC-TKT-01-P"
+  },
+  {
+   "id": "t2S-CSB-1",
+   "scope": "s2_tail2",
+   "query": "지금은 폐기된 문서가 검색에서 빠지지만, 시점이 엇갈리는 질문은 여전히 어렵습니다. 하나는 시행 전에 \"다음 달부터는 얼마예요?\"처럼 미래를 묻는 질문으로, 이때는 아직 시행되지 않은 문서가 정답입니다. 다른 하나는 기존 약정 고객의 질문으로, 질문하는 날짜가 아니라 그 고객이 가입한 날짜의 약관이 적용됩니다. 검색기는 질문에 담긴 시점이나 고객의 가입 시점을 알지 못하므로, 여러 버전 중 어느 것을 근거로 삼아야 하는지 스스로 정할 수 없습니다. 고객사가 새 개편을 예고할 때마다 같은 종류의 질문이 다시 몰릴 것으로 보입니다. 이",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-01#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "CSB"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-CSB-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-CSB-01#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-CSB-2",
+   "scope": "s2_tail2",
+   "query": "말동무 쪽 상태 보관 문제는 막았지만, 고객사 상담 시스템이 재시작하거나 장애가 나면 그쪽 대기열과 말동무가 아는 상태가 어긋날 수 있습니다. 이 부분은 말동무가 직접 고칠 수 없어, 주기적으로 양쪽 상태를 맞춰 보는 정도만 할 수 있습니다.\n\n더 큰 문제는 이관 수요가 갑자기 몰리는 상황입니다. 배포, 장애, 요금 청구일처럼 상담원 연결을 원하는 고객이 한꺼번에 늘면 대기가 길어지고, 기다리다 떠나는 고객이 생깁니다. 지금은 이관 요청이 실제로 들어온 뒤에야 수요를 알 수 있어, 고객사가 상담원 배치를 미리 늘리기 어렵습니다. 어",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-02#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "CSB"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-CSB-03"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-CSB-02#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-DRN-1",
+   "scope": "s2_tail2",
+   "query": "2025년 8월 21일 오후, 대한물류센터 이천 창고에서 장애물 회피 기능을 켠 시험 비행을 하던 중, 드론이 오른쪽에서 다가오는 지게차를 피하려다 오히려 오른쪽으로 움직여 지게차와 1.2m까지 가까워졌습니다. 운영자가 수동 정지해 충돌은 없었습니다. 장애 등급 1로 분류했습니다. 이 시험은 새로 붙인 회피 기능을 실제 하역 작업이 이뤄지는 통로에서 처음 확인하는 자리였고, 시험 기체는 1대였습니다. 사람과 설비 피해는 없었지만, 장애물을 피해야 할 기능이 장애물 쪽으로 다가간 첫 사례여서 안전 기능 전체를 다시 살펴보는 계기가 되",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-01#s1)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-DRN-1",
+    "RES-DRN-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-DRN-01#s1",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-DRN-2",
+   "scope": "s2_tail2",
+   "query": "끊김이 길어질수록 다시 따라잡는 데 걸리는 시간도 길어지고, 그동안 클라우드 쪽 기록은 비어 있거나 늦게 채워집니다. 문제는 이 사이에 만들어지는 지표입니다. 일일 비행 시간, 점검 완료율, 배터리 소모량처럼 텔레메트리로 계산하는 값은 기록이 다 들어오기 전에 계산되면 틀린 값이 되는데, 보고서에는 그 값이 얼마나 믿을 만한지 표시되지 않습니다. 기록이 일부만 빠졌을 때 그 빈자리를 메울지, 그 날의 지표를 아예 보류할지, 몇 퍼센트까지 빠져도 지표를 낼 수 있는지 기준이 없습니다. 고객사 회선이 끊기는 일은 우리가 막을 수 없어 ",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-02#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "DRN"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-DRN-07"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-DRN-02#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-FAC-1",
+   "scope": "s2_tail2",
+   "query": "시간 서버에 닿기만 하면 장치 시각은 맞지만, 장치끼리 남는 차이는 여전히 수십에서 백여 ms에 이릅니다. 한 설비의 추세를 보는 데는 괜찮아도, 서로 다른 라인 설비에서 일어난 일의 앞뒤를 따지는 분석에서는 이 차이가 결론을 뒤집을 수 있습니다. 또 시간 서버 자체가 몇 시간씩 멈추는 상황에서는 장치가 스스로 버티는 동안 생긴 시각이 어느 정도 믿을 만한지 알려 줄 방법이 아직 없습니다. 정전처럼 공장 전체가 한꺼번에 흔들리는 날에는 이런 불확실성이 여러 장치에서 동시에 생긴다는 점도 부담입니다. 이 부분은 장치 간 시각 오차 과",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-01#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "FAC"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-FAC-04"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-FAC-01#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-FAC-2",
+   "scope": "s2_tail2",
+   "query": "무선 센서는 배터리 수명과 데이터의 자세함이 서로 맞바뀌는 관계에 있습니다. 원시 파형을 자주, 길게 받을수록 베어링 초기 결함을 일찍 볼 수 있지만 배터리는 빨리 닳습니다. 고객 공장의 설비 배치는 계속 바뀌므로 통신 환경도 계속 바뀌고, 그때마다 사람이 현장에 나가 점검할 수는 없습니다. 지금 방폭 구역 펌프는 유선 센서가 붙은 설비보다 결함이 늦게 보일 수 있다는 점이 고객에게 설명되어 있을 뿐, 그 차이를 줄일 방법은 정해지지 않았습니다. 이 문제는 무선 센서 해상도와 배터리 과제(ISS-FAC-02)와, 장치 안에서 보낼 ",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-02#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "FAC"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-FAC-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-FAC-02#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-MED-1",
+   "scope": "s2_tail2",
+   "query": "새 병원에 갈 때마다 처음 보는 장비가 섞입니다. 반전 사실이 태그에 적혀 있는 경우와 달리, 태그 없이 뒤집거나 태그 값과 실제 방향이 다른 장비가 오면 영상만 보고는 알아내기 어렵습니다. 영상 속 심장 위치나 L/R 글자 표식으로 방향을 짐작할 수도 있지만, 심장이 오른쪽에 있는 환자나 표식이 가려진 영상에서는 틀릴 수 있습니다. 더 넓게 보면, 장비마다 영상을 저장하는 방식과 영상 처리 방식이 달라 같은 모델이 장비별로 다르게 동작할 위험이 남아 있습니다. 장비 차이를 견디는 학습과 검증 방법은 아직 연구 단계입니다. 새 병원",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-02#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "MED"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-MED-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-MED-02#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-MED-2",
+   "scope": "s2_tail2",
+   "query": "환자 단위로 나눠도 시험 데이터와 운영 환경의 차이는 남습니다. 새 병원의 장비, 환자 구성, 촬영 방식이 학습 데이터와 다르면 시험 점수는 정직해도 운영 성능은 떨어질 수 있습니다. 실제로 장비별 차이는 이번에도 일부 남아 있었습니다. 또 운영 성능을 재려면 판독문에서 소견 유무를 뽑아야 하는데, 이번에는 사람이 한 달 동안 읽어서 했습니다. 이 방식으로는 병원이 늘면 성능 감시가 늦어지고, \"이전 검사와 비교해 변화 없음\"처럼 소견을 직접 쓰지 않은 판독문은 사람이 읽어도 판단이 갈립니다. 감시용 라벨을 빠르고 믿을 만하게 얻는",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-03#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "MED"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-MED-01",
+    "RES-MED-04"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-MED-03#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-PAY-1",
+   "scope": "s2_tail2",
+   "query": "결제사 응답을 끝내 받지 못하는 결제는 앞으로도 생기며, 그런 결제가 승인인지 아닌지 오래 정해지지 않는 문제가 남아 있습니다. 결제사마다 조회 기능에 결과가 반영되는 속도가 다르고, 간편결제사 다는 행사일에 몇 시간씩 늦게 반영되기도 합니다. 그동안 구매자의 한도나 잔액은 묶여 있고, 판매자는 상품을 보내도 되는지 알 수 없습니다. 조회를 얼마나 자주, 언제까지 할지 정할 근거가 없고, 결제사 알림과 조회 결과가 서로 다른 답을 줄 때 무엇을 믿을지도 정하지 못했습니다. 같은 성격의 불확실성은 은행 이체에도 있습니다. 이 문제는 ",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-01#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "PAY"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-PAY-01"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-PAY-01#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-PAY-2",
+   "scope": "s2_tail2",
+   "query": "수수료 말고도, 쿠폰을 판매자와 플랫폼이 나누어 부담하고 배송비까지 섞인 주문은 한 금액을 네다섯 몫으로 나눠야 합니다. 이런 주문에서는 상품을 어떤 순서로 돌려주느냐에 따라 마지막에 각 몫이 1원씩 달라질 수 있습니다. 판매자에게 공정하면서도 계산을 따라갈 수 있는 배분 기준이 아직 없습니다. \"남은 금액이 얼마 미만이면 배송비를 다시 받는다\" 같은 조건부 정책은 환불 뒤에 금액이 새로 정해져 문제를 더 어렵게 합니다. 쇼핑몰이 새 할인 방식을 열 때마다 같은 종류의 1원 차이가 다시 생길 수 있다는 점도 위험입니다. 이 문제는 ",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-02#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "PAY"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-PAY-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-PAY-02#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-TKT-1",
+   "scope": "s2_tail2",
+   "query": "밀려났던 사람을 대기열 어디에 다시 넣을지는 다른 대기자의 화면에 바로 영향을 줍니다. 앞쪽에 다시 끼는 사람이 생기면 뒤에 있던 사람의 순번이 줄지 않거나 늘어난 것처럼 보이고, 이 장애 때처럼 \"순번이 조작된다\"는 의심이 다시 생길 수 있습니다. 사용자에게 순번과 예상 대기 시간을 어떻게 보여 줘야 이런 흔들림을 받아들일지는 아직 답이 없습니다. 또한 예매 화면의 남은 시간 표시는 사용자 기기의 시각을 함께 쓰기 때문에, 기기 시각이 틀린 사용자는 실제보다 이르거나 늦게 만료 안내를 볼 수 있습니다. 화면에 보이는 숫자와 실제 ",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-01#s11)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "TKT"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "RES-TKT-06"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-TKT-01#s11",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "t2S-TKT-2",
+   "scope": "s2_tail2",
+   "query": "2026년 3월 한강아레나에서 열린 한 공연에서, 같은 좌석이 서로 다른 두 사람에게 판매된 사례가 6건 확인되었습니다. 판매는 예매 오픈 날 이루어졌지만, 공연 당일 현장에서 관객끼리 같은 좌석 번호의 표를 들고 마주치면서야 발견되었습니다. 좌석 판매는 JS-Seat이 맡고 있으며, 이 서비스는 좌석 선점과 판매 기록을 관리합니다. 현장에서는 한 쪽 관객에게 다른 좌석과 보상을 제공했습니다. 이중 판매는 관객이 공연장에서 직접 피해를 보는 유형이라, 건수가 적어도 가장 심각한 장애로 다루었습니다. 이 문서는 발견 경위와 대응, 재",
+   "bm25_query": null,
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-02#s1)",
+   "filters": {
+    "tiers": [
+     1
+    ],
+    "stage": "2차",
+    "topic": "TKT"
+   },
+   "k": 2,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "PRJ-TKT-1",
+    "RES-TKT-02"
+   ],
+   "gold_chunk_ids": null,
+   "gold_level": "doc",
+   "gold_rule": "제품마다 서로 다른 tier 2 문서 2개에서, related 에 tier 1 문서가 있는 첫 상황(situation) 섹션 C 의 본문 앞 300자가 질의. gold = C.related 가운데 tier 1 이고 2차 단계인 문서. 필터는 꼬리 2 대체 경로(tier 1, 2차, 같은 주제). 문서 단위.",
+   "status": "draft-needs-owner-review",
+   "source_chunk": "INC-TKT-02#s1",
+   "filter_path": "tail2_fallback"
+  },
+  {
+   "id": "s1r-app3",
+   "scope": "s1_units",
+   "query": "※ 약점 태그와 실패 그룹이 없어 특정 약점 개념은 확인되지 않았습니다. 사용 알고리즘(hash, prefix)을 바탕으로 작성했습니다.\n\n제목: 구간 합 조회 및 중복 탐지 단위 설명서\n\n업무 상황: 일별 거래 건수 기록이 길게 쌓여 있고, 담당자는 임의의 기간 합계를 반복해서 조회해야 합니다. 동시에 같은 식별자가 이미 처리되었는지 즉시 확인해야 합니다.\n\n쓰는 알고리즘: 누적합(prefix sum)으로 구간 합을 O(1)에 계산하고, 해시 테이블로 식별자 존재 여부를 평균 O(1)에 확인합니다.\n\n흔한 실수: 누적합 배열의 시작 인덱스(0번 비움) 처리 오류, 구간 끝 경계의 ±1 오류, 해시 키 정규화 누락, 값 범위 초과(오버플로).  해시 구현/시뮬레이션 누적 합",
+   "bm25_query": "해시 구현/시뮬레이션 누적 합 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "real:demo_db.coding_result(session=3).s1_trace.retrieval.queries",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE",
+    "UNT-A34",
+    "UNT-A42"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-04",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-06",
+    "CRT-JDC-FE#JDC-FE-07",
+    "CRT-JDC-FE#JDC-FE-10",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-19",
+    "CRT-JDC-FE#JDC-FE-22",
+    "CRT-JDC-FE#JDC-FE-25",
+    "CRT-JDC-FE#JDC-FE-27",
+    "CRT-JDC-FE#JDC-FE-28",
+    "CRT-JDC-FE#JDC-FE-29",
+    "UNT-A34#s1",
+    "UNT-A42#s1"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 실제 코딩 기록(coding_result.s1_trace.retrieval.queries)의 벡터·BM25 질의 그대로. 질의 유형 집합 A = 1·2번 리뷰 요약의 사용 알고리즘 ∪ 약점 태그 ∪ 틀린 유형(needed). gold = 검색 대상(UNT-A·CRT-JDC, 지원 직군, tier 0) 섹션 가운데 유형이 A 와 겹치는 것. 유형은 app/s1/retrieve.hit_types 와 같다(UNT-A 는 algo 칸, JDC 는 '연결 알고리즘 유형' 줄). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "hash",
+    "impl",
+    "prefix"
+   ],
+   "recorded_top10": [
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-29",
+    "CRT-JDC-FE#JDC-FE-24",
+    "CRT-JDC-FE#JDC-FE-03",
+    "CRT-JDC-FE#JDC-FE-04",
+    "CRT-JDC-FE#JDC-FE-07",
+    "UNT-A42#s1",
+    "CRT-JDC-FE#JDC-FE-28",
+    "CRT-JDC-FE#JDC-FE-30"
+   ]
+  },
+  {
+   "id": "s1r-app5",
+   "scope": "s1_units",
+   "query": "참고: 약점 태그와 실패 그룹이 없고 두 문항 모두 100점이라 확인된 약점 개념은 없습니다. 아래는 응시 개념 복습용 일반 예시입니다.\n제목: 최단 이동 시간 계산 단위\n업무 상황: 여러 거점이 도로로 연결된 물류망에서 출발 거점부터 다른 모든 거점까지의 최단 이동 시간을 구합니다. 이동 시간은 모두 0 이상입니다.\n쓰는 알고리즘: 다익스트라, 우선순위 큐(힙)로 가장 가까운 거점부터 확정\n흔한 실수: 음수 가중치에 적용, 이미 확정된 거점의 낡은 항목 미처리, 도달 불가 거점의 초기값 처리 누락  DFS/BFS 이진 탐색 우선순위 큐/힙 최단 경로(다익스트라)",
+   "bm25_query": "DFS/BFS 이진 탐색 우선순위 큐/힙 최단 경로(다익스트라) 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "real:demo_db.coding_result(session=5).s1_trace.retrieval.queries",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ]
+   },
+   "k": 3,
+   "application_id": 5,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE",
+    "UNT-A20",
+    "UNT-A36"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-03",
+    "CRT-JDC-FE#JDC-FE-07",
+    "CRT-JDC-FE#JDC-FE-08",
+    "CRT-JDC-FE#JDC-FE-19",
+    "CRT-JDC-FE#JDC-FE-20",
+    "CRT-JDC-FE#JDC-FE-22",
+    "CRT-JDC-FE#JDC-FE-23",
+    "CRT-JDC-FE#JDC-FE-26",
+    "UNT-A20#s1",
+    "UNT-A36#s1"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 실제 코딩 기록(coding_result.s1_trace.retrieval.queries)의 벡터·BM25 질의 그대로. 질의 유형 집합 A = 1·2번 리뷰 요약의 사용 알고리즘 ∪ 약점 태그 ∪ 틀린 유형(needed). gold = 검색 대상(UNT-A·CRT-JDC, 지원 직군, tier 0) 섹션 가운데 유형이 A 와 겹치는 것. 유형은 app/s1/retrieve.hit_types 와 같다(UNT-A 는 algo 칸, JDC 는 '연결 알고리즘 유형' 줄). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "bfsdfs",
+    "bsearch",
+    "heap",
+    "shortest"
+   ],
+   "recorded_top10": [
+    "CRT-JDC-FE#JDC-FE-03",
+    "UNT-A36#s1",
+    "CRT-JDC-FE#JDC-FE-20",
+    "CRT-JDC-FE#JDC-FE-08",
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-19",
+    "CRT-JDC-FE#JDC-FE-30",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-24",
+    "CRT-JDC-FE#JDC-FE-04"
+   ]
+  },
+  {
+   "id": "s1S-backtrack",
+   "scope": "s1_units",
+   "query": "줄서기는 일행 예매에서 \"일행끼리 붙여 앉히기\"를 지원한다. 한 줄의 빈 좌석은 통로나 판매 좌석으로 끊겨 여러 구간으로 나뉜다. 일행 한 팀은 한 구간 안에 연속으로 앉아야 하고, 한 구간에 여러 팀이 들어가도 된다. 입력은 빈 구간 길이 목록과 일행 크기 목록이다. 출력은 일행마다 배정한 구간 번호 목록이고, 모두 앉힐 수 없으면 None이다.\n팀을 하나씩 구간에 넣어 보고 막히면 되돌리는 백트래킹을 쓴다. 큰 일행부터 넣고, 남은 좌석 수가 같은 구간은 한 번만 시도해 가지를 줄인다. 일행은 최대 12팀이라 최악은 지수 시간이어도 실제로는 빠르다. 전체 인원이 빈 좌석 합보다 많으면 탐색 없이 None이다. 일행이 없으면 빈 목록이고, 크기가 0 이하인 일행은 ValueError다. 이 코드는 되돌아올 때 구간의 남은 좌석 수를 복구하지 않는 실수를 막는다.\n연결 약점 태그: 구현 정확성, 시간 복잡도",
+   "bm25_query": "백트래킹 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A46)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A46"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-30"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "backtrack"
+   ],
+   "source_doc": "UNT-A46"
+  },
+  {
+   "id": "s1S-bfsdfs",
+   "scope": "s1_units",
+   "query": "줄서기 좌석 배치도 화면은 단체 예매 고객에게 붙어 있는 빈 좌석 구역을 크기순으로 보여 준다. 배치도는 문자열 목록이며 `.`은 빈 좌석, `X`는 판매된 좌석, `=`는 좌석 사이를 잇는 통로 칸이다. 빈 좌석과 통로는 상하좌우로 이어지면 같은 구역이지만 구역 크기는 빈 좌석 수만 센다. 출력은 빈 좌석이 하나 이상인 구역의 크기를 큰 순서로 정렬한 목록이다.\n이어진 칸을 묶는 연결 요소 문제라서 큐 기반 BFS를 쓴다. 칸 수가 H×W이고 최대 300×300이라 O(H×W)이며, 재귀 DFS는 깊이 한도를 넘을 수 있다. 통로 칸은 탐색에는 넣되 크기에는 더하지 않는다. 통로만 있는 구역은 결과에서 뺀다. 빈 배치도는 빈 목록이다. 이 코드는 통로 칸까지 좌석 수로 세는 실수와 판매된 좌석을 건너 구역을 잇는 실수를 막는다.\n연결 약점 태그: 그래프 탐색, 경계값 처리",
+   "bm25_query": "DFS/BFS 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A20)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A20"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-03",
+    "CRT-JDC-FE#JDC-FE-20",
+    "CRT-JDC-FE#JDC-FE-22",
+    "CRT-JDC-FE#JDC-FE-23",
+    "CRT-JDC-FE#JDC-FE-26"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "bfsdfs"
+   ],
+   "source_doc": "UNT-A20"
+  },
+  {
+   "id": "s1S-bitmask",
+   "scope": "s1_units",
+   "query": "프론트엔드팀은 공통 컴포넌트마다 접근성 점검표를 채운다. 점검 항목은 대체 텍스트, 키보드 이동, 색 대비, 포커스 표시처럼 최대 10개이고, 컴포넌트는 통과한 항목 이름을 기록한다. 입력은 점검 항목 목록과 (컴포넌트 이름, 통과 항목) 목록이다. 출력은 모든 항목을 채운 컴포넌트 목록과, 나머지 컴포넌트별 빠진 항목 목록이다.\n항목이 10개 이하라 통과 여부를 정수 하나의 비트로 담는다. 다 채웠는지는 FULL과 한 번 비교하고, 빠진 항목은 `FULL & ~mask`로 구한다. 컴포넌트는 최대 3천 개라 O(C×K)다. 목록끼리 비교를 반복하면 코드가 길어지고 중복 기록에 약하다. 같은 항목을 두 번 적어도 한 번으로 센다. 항목이 10개를 넘거나 모르는 항목 이름이 오면 ValueError를 낸다. 컴포넌트가 없으면 둘 다 비어 있다. 이 코드는 비트 번호와 항목 이름의 순서를 어긋나게 대응시키는 실수를 막는다.\n연결 약점 태그: 구현 정확성, 예외 입력 처리",
+   "bm25_query": "비트마스킹 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A44)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A44"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-25"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "bitmask"
+   ],
+   "source_doc": "UNT-A44"
+  },
+  {
+   "id": "s1S-hash",
+   "scope": "s1_units",
+   "query": "프론트엔드팀 공통 화면 컴포넌트는 색, 간격, 글자 크기를 토큰으로 정의하고 여러 파일로 나눠 관리한다. 배포 전에 같은 이름의 토큰이 서로 다른 값으로 정의되었는지 검사한다. 입력은 파일 순서대로 읽은 (토큰 이름, 값) 목록이다. 이름 앞뒤 공백은 지우고 비교한다. 같은 이름에 같은 값이면 문제없다. 출력은 충돌한 이름별로 처음 나온 순서의 서로 다른 값 목록과, 이름이 비어 있어 건너뛴 항목 수다.\n이름을 키로 처음 본 값들을 딕셔너리에 모으면 항목마다 평균 O(1)로 처리된다. 전체는 O(N)이고 토큰은 최대 2만 개다. 정렬 뒤 이웃끼리 비교해도 되지만 처음 나온 순서가 사라져 어느 파일이 먼저 정의했는지 알기 어렵다. 값은 문자열 그대로 비교한다. 목록이 비면 빈 결과를 돌려준다. 이 코드는 공백이 붙은 이름을 다른 토큰으로 보아 충돌을 놓치는 실수를 막는다.\n연결 약점 태그: 자료구조 선택, 입출력 처리",
+   "bm25_query": "해시 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A34)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A34"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-19",
+    "CRT-JDC-FE#JDC-FE-22",
+    "CRT-JDC-FE#JDC-FE-25"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "hash"
+   ],
+   "source_doc": "UNT-A34"
+  },
+  {
+   "id": "s1S-prefix",
+   "scope": "s1_units",
+   "query": "줄서기 좌석 선택 화면은 \"1층 A구역 앞쪽\"처럼 직사각형 구역을 고르면 남은 좌석 수를 바로 보여 준다. 좌석 배치는 행마다 문자열이며 `.`은 빈 좌석, `X`는 판매·선점 좌석이다. 입력은 배치와 (위 행, 왼쪽 열, 아래 행, 오른쪽 열) 질의 목록이고 네 경계를 모두 포함한다. 출력은 질의마다 빈 좌석 수다.\n질의마다 구역을 훑으면 O(H×W×Q)다. 2차원 누적 합을 한 번 만들면 구역 합을 네 값의 더하기·빼기로 구해 O(H×W+Q)다. 배치는 최대 300×300석, 질의는 최대 5만 개다. 표를 한 칸씩 늘려 0행·0열을 두면 경계 분기가 사라진다. 범위를 벗어나거나 위아래가 뒤집힌 질의는 ValueError를 낸다. 배치가 비면 질의도 없어야 한다. 이 코드는 두 번 뺀 모서리 칸을 다시 더하지 않는 실수를 막는다.\n연결 약점 태그: 시간 복잡도, 경계값 처리",
+   "bm25_query": "누적 합 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A42)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A42"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-07",
+    "CRT-JDC-FE#JDC-FE-29"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "prefix"
+   ],
+   "source_doc": "UNT-A42"
+  },
+  {
+   "id": "s1S-shortest",
+   "scope": "s1_units",
+   "query": "줄서기 모바일 티켓 화면은 관객에게 가장 빨리 좌석 구역에 닿는 출입구를 안내한다. 공연장은 출입구, 로비, 계단, 좌석 구역을 노드로 둔 그래프이고, 통로는 양방향이며 걸리는 초가 적혀 있다. 계단 통로는 초가 크게 잡혀 있다. 입력은 통로 목록, 출입구 목록, 목표 구역이다. 출력은 (최소 초, 이용할 출입구)이며, 닿을 수 없으면 (-1, None)이다.\n통로마다 시간이 다르므로 다익스트라를 쓰되, 출입구마다 따로 돌리지 않고 모든 출입구를 0초로 힙에 함께 넣는 다중 출발점 방식을 쓴다. 출발점을 함께 들고 다니면 어느 출입구에서 왔는지도 알 수 있다. 노드 V가 최대 3천일 때 O(E log V) 한 번이면 된다. 출입구별로 따로 계산하면 출입구 수만큼 느려진다. 시간이 같으면 목록에서 앞선 출입구를 고른다. 출입구 목록이 비면 (-1, None)이다. 이 코드는 통로를 한 방향만 넣어 반대쪽 이동을 놓치는 실수를 막는다.\n연결 약점 태그: 최단 경로, 그래프 탐색",
+   "bm25_query": "최단 경로(다익스트라) 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A36)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A36"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-20"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "shortest"
+   ],
+   "source_doc": "UNT-A36"
+  },
+  {
+   "id": "s1S-sort",
+   "scope": "s1_units",
+   "query": "루미스캔 판독 뷰어는 한 환자의 검사 영상을 썸네일 띠로 보여 준다. 판독의는 촬영 순서대로 넘겨 보기를 원한다. 입력은 (영상ID, 촬영 일시, 시리즈 번호, 영상 번호) 목록이고, 촬영 일시는 \"YYYY-MM-DD HH:MM\" 문자열이며 장비 오류로 None일 수 있다. 순서는 촬영 일시가 빠른 순, 같으면 시리즈 번호, 그다음 영상 번호 순이다. 일시가 없는 영상은 맨 뒤로 보낸다. 출력은 영상ID 목록이다.\n정렬 키를 (일시 없음 여부, 일시, 시리즈, 영상 번호) 튜플로 만든다. 첫 값이 False인 영상이 앞에 오므로 일시 없는 영상이 자연스럽게 뒤로 간다. 일시는 자릿수가 고정된 형식이라 사전 순이 곧 시간 순이다. 정렬은 O(N log N)이고 한 검사는 최대 3천 장이다. 일시 형식이 다른 값이 섞이면 순서가 어긋나므로 ValueError를 낸다. 목록이 비면 빈 목록이다. 이 코드는 시리즈 번호를 문자열로 비교해 10번이 2번보다 앞에 오는 실수를 막는다.\n연결 약점 태그: 구현 정확성, 입출력 처리",
+   "bm25_query": "정렬 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A40)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A40"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-08",
+    "CRT-JDC-FE#JDC-FE-24"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "sort"
+   ],
+   "source_doc": "UNT-A40"
+  },
+  {
+   "id": "s1S-tree",
+   "scope": "s1_units",
+   "query": "프론트엔드팀은 화면을 컴포넌트 트리로 관리하고, 렌더링 점검 도구가 트리 깊이와 컴포넌트마다 딸린 노드 수를 보여 준다. 트리는 부모 배열로 저장하며, parent[i]는 i번 컴포넌트의 부모 번호이고 최상위는 -1이다. 출력은 최대 깊이(최상위가 1)와 노드마다 자기를 포함한 서브트리 노드 수 목록이다.\n최상위부터 큐로 내려가며 깊이와 방문 순서를 기록하고, 방문 순서를 거꾸로 돌며 자식 크기를 부모에 더한다. 자동 생성된 목록 화면은 깊이가 10만까지 가서 재귀는 호출 한도를 넘으므로 반복으로 쓴다. 노드는 최대 20만이고 O(N)이다. 빈 배열은 (0, [])이다. 부모 번호가 범위 밖이거나 최상위에서 닿지 않는 노드가 있으면 순환으로 보고 ValueError를 낸다. 이 코드는 부모를 자식보다 먼저 합산해 크기가 빠지는 실수를 막는다.\n연결 약점 태그: 그래프 탐색, 시간 복잡도",
+   "bm25_query": "트리 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A48)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A48"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-03",
+    "CRT-JDC-FE#JDC-FE-23"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "tree"
+   ],
+   "source_doc": "UNT-A48"
+  },
+  {
+   "id": "s1S-twoptr",
+   "scope": "s1_units",
+   "query": "줄서기 좌석 지도에는 \"옆자리 K석 자동 찾기\" 버튼이 있다. 한 줄의 좌석 상태는 문자열로 오며, `.`은 빈 좌석, `X`는 판매나 선점된 좌석, `|`는 통로다. 통로를 사이에 둔 좌석은 붙어 있지 않다고 본다. 출력은 빈 좌석 K석이 연속인 가장 왼쪽 블록의 시작 번호이고, 없으면 -1이다.\n왼쪽 포인터와 오른쪽 포인터로 빈 좌석만 담는 창을 유지한다. 오른쪽이 막힌 칸을 만나면 왼쪽을 그 다음 칸으로 옮긴다. 각 칸을 한 번씩만 보므로 O(N)이고, 한 줄은 최대 2천 석이다. 매 위치마다 K칸을 다시 세는 방식은 O(N×K)라서 큰 공연장에서 느리다. K가 0 이하이거나 줄 길이보다 크면 -1을 돌려준다. 이 코드는 통로를 빈 좌석으로 세는 실수와 창 길이를 하나 덜 세는 실수를 막는다.\n연결 약점 태그: 시간 복잡도, 경계값 처리",
+   "bm25_query": "투 포인터/슬라이딩 윈도우 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱",
+   "query_source": "synthetic:corpus.unit_description(UNT-A07)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "dept": "FE",
+    "doc_id_prefixes": [
+     "UNT-A",
+     "CRT-JDC"
+    ],
+    "exclude_doc_ids": [
+     "UNT-A07"
+    ]
+   },
+   "k": 3,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-29"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "알고리즘 유형 a 의 단위 코드 설명서 U(UNT-A, 정렬 첫 번째, 직군 포함) 의 '### 설명서' 부분이 벡터 질의(가상 설명서와 같은 꼴), BM25 질의 = 유형 이름 + 직군 JD 역량 키워드(search_units 와 같은 꼴). U 자신은 exclude_doc_ids 로 뺀다. gold = 같은 필터 안에서 유형에 a 가 들어 있는 섹션(UNT-A algo = a, JDC 연결 유형에 a). 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "query_algos": [
+    "twoptr"
+   ],
+   "source_doc": "UNT-A07"
+  },
+  {
+   "id": "s0r-app3-u10",
+   "scope": "s0_jdcheck",
+   "query": "프론트엔드 인턴 (6개월) TypeScript·React로 구립 체육시설 예약 웹의 시간대 선택·예약 확인 화면을 만들었고, 이 화면은 실제 이용자가 사용하고 있습니다. React Query로 서버에서 받은 예약 가능 시간을 관리하고, 고르는 중인 값은 컴포넌트 상태로 나눴습니다. 예약 결과가 늦을 때 버튼을 잠그고 처리 중 문구를 보여 주어 같은 요청이 반복되지 않게 했습니다. 디자이너·백엔드 개발자와 상태 값 이름을 문서로 맞췄습니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.resume_text_units(unit_id=10,field=career_duty)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "stage": "1차",
+    "doc_ids": [
+     "CRT-JDC-FE"
+    ],
+    "level": "신입"
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-18"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "matched_keywords": {
+    "CRT-JDC-FE#JDC-FE-02": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-18": [
+     "TypeScript"
+    ]
+   },
+   "recorded_hits": [
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-06",
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-12"
+   ]
+  },
+  {
+   "id": "s0r-app3-u11",
+   "scope": "s0_jdcheck",
+   "query": "프론트엔드 개발: TypeScript, React — 시간대 선택·예약 확인·입장 대기 순번 화면 컴포넌트 구현\n서버 상태 관리: React Query — 예약 가능 시간 캐시와 갱신 주기 설정, 화면 입력 상태와 분리\n화면 그리기: Canvas — 180석 소극장 좌석 지도 그리기와 클릭 위치의 좌석 판정\n성능 측정: Lighthouse, Chrome 개발자 도구 — LCP·번들 크기 측정, 이미지 지연 로딩과 코드 분할 적용\n테스트: Vitest, React Testing Library — 중복 클릭·시간 초과·오류 응답 분기 화면 테스트 34개 작성\n접근성: 키보드 이동, ARIA 속성 — 좌석 지도의 대체 좌석 목록과 화면 낭독기 안내 문구 작성\n프로그래밍 언어: Java — 학교 객체지향프로그래밍 수업과 하계 과정에서 컬렉션·예외 처리 과제, 콘솔 예약 관리 프로그램 작성\n서버 연동: REST, JSON, Axios — 백엔드와 상태 값 이름·오류 코드 명세 합의, 응답 형식 타입 정의\n협업: Figma, Git, GitHub — 디자인 화면 명세 확인, 기능 브랜치와 리뷰 요청",
+   "bm25_query": null,
+   "query_source": "real:demo_db.resume_text_units(unit_id=11,field=skills)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "stage": "1차",
+    "doc_ids": [
+     "CRT-JDC-FE"
+    ],
+    "level": "신입"
+   },
+   "k": 5,
+   "application_id": 3,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-06",
+    "CRT-JDC-FE#JDC-FE-12",
+    "CRT-JDC-FE#JDC-FE-15",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-27"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "matched_keywords": {
+    "CRT-JDC-FE#JDC-FE-02": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-05": [
+     "구현",
+     "좌석 지도"
+    ],
+    "CRT-JDC-FE#JDC-FE-06": [
+     "예외 처리"
+    ],
+    "CRT-JDC-FE#JDC-FE-12": [
+     "중복 클릭"
+    ],
+    "CRT-JDC-FE#JDC-FE-15": [
+     "접근성"
+    ],
+    "CRT-JDC-FE#JDC-FE-18": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-27": [
+     "예외 처리"
+    ]
+   },
+   "recorded_hits": [
+    "CRT-JDC-FE#JDC-FE-15",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-22"
+   ]
+  },
+  {
+   "id": "s0r-app4-u5",
+   "scope": "s0_jdcheck",
+   "query": "프론트엔드 인턴 8개월. React·TypeScript로 좌석 선택·결제 입력 컴포넌트를 만들고 항목별 검증을 추가했습니다. 디자이너와 화면 흐름을 맞추고 안내 문구를 Figma 명세와 대조했으며, 검증 분기를 테스트하고 API 오류 응답을 화면 문구로 바꾸는 연동을 맡았습니다.",
+   "bm25_query": null,
+   "query_source": "real:demo_db.resume_text_units(unit_id=5,field=career_duty)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "stage": "1차",
+    "doc_ids": [
+     "CRT-JDC-FE"
+    ],
+    "level": "신입"
+   },
+   "k": 5,
+   "application_id": 4,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-18"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "matched_keywords": {
+    "CRT-JDC-FE#JDC-FE-02": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-18": [
+     "TypeScript"
+    ]
+   },
+   "recorded_hits": [
+    "CRT-JDC-FE#JDC-FE-27",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-12",
+    "CRT-JDC-FE#JDC-FE-04"
+   ]
+  },
+  {
+   "id": "s0r-app4-u6",
+   "scope": "s0_jdcheck",
+   "query": "프론트엔드 개발: HTML/CSS, JavaScript, TypeScript, React — 좌석 선택·결제 입력 화면 컴포넌트\n백엔드 연동: REST, JSON, Axios — 예약 API 연동과 오류 응답 처리\n백엔드 기초: Java, Spring Boot 기초 — 학교 과제용 REST API 구현\n테스트: Jest, React Testing Library — 입력 검증 분기 18개 테스트\n협업: Git, Figma — 디자이너와 화면 명세 합의",
+   "bm25_query": null,
+   "query_source": "real:demo_db.resume_text_units(unit_id=6,field=skills)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "stage": "1차",
+    "doc_ids": [
+     "CRT-JDC-FE"
+    ],
+    "level": "신입"
+   },
+   "k": 5,
+   "application_id": 4,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-27"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "matched_keywords": {
+    "CRT-JDC-FE#JDC-FE-02": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-05": [
+     "구현"
+    ],
+    "CRT-JDC-FE#JDC-FE-18": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-27": [
+     "입력 검증"
+    ]
+   },
+   "recorded_hits": [
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-27",
+    "CRT-JDC-FE#JDC-FE-04",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-06"
+   ]
+  },
+  {
+   "id": "s0r-app5-u1",
+   "scope": "s0_jdcheck",
+   "query": "TypeScript·React: 예약 화면·좌석 선택 목록/Java·Spring Boot: 수업 API·화면 연결/Testing Library: 키보드·낭독 이름 시험",
+   "bm25_query": null,
+   "query_source": "real:demo_db.resume_text_units(unit_id=1,field=skills)",
+   "filters": {
+    "tiers": [
+     0
+    ],
+    "stage": "1차",
+    "doc_ids": [
+     "CRT-JDC-FE"
+    ],
+    "level": "신입"
+   },
+   "k": 5,
+   "application_id": 5,
+   "posting_code": "JP-FE-01",
+   "corpus_version": "1110c",
+   "gold_doc_ids": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunk_ids": [
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-18"
+   ],
+   "gold_level": "chunk",
+   "gold_rule": "질의 = 데모 DB resume_text_units 의 요약(없으면 원문, app/s0/units.units 와 같다), strength_vs_jdcheck 짝의 칸(경력 수행 직무·보유기술). gold = CRT-JDC-<직군> 항목 가운데 '역량 키워드' 의 낱말이 하나라도 질의 글에 (대소문자 무시) 그대로 들어 있는 것. 낱말 일치 규칙이라 BM25 쪽에 유리하다. 섹션 단위.",
+   "status": "draft-needs-owner-review",
+   "matched_keywords": {
+    "CRT-JDC-FE#JDC-FE-02": [
+     "TypeScript"
+    ],
+    "CRT-JDC-FE#JDC-FE-18": [
+     "TypeScript"
+    ]
+   },
+   "recorded_hits": [
+    "CRT-JDC-FE#JDC-FE-15",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-12"
+   ]
+  }
+ ]
+}

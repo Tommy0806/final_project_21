@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG TRD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>RAG TRD</h1>
+<div class="meta">정돌테크 AI 채용 면접 시스템 · 기준일 2026-11-25 · 코퍼스 기준 판 1110c · DB migration 0001~0014 · 사내 모델 <code>qwen3:8b</code>(num_ctx 12288) · 외부 모델 <code>claude-sonnet-5-5</code> · 코드 <code>C:\big21\finalproject\interview</code></div>
+
+<p>이 문서는 지금 코드가 <b>무엇으로 무엇을 찾고, 찾은 것을 어느 모델이 읽는지</b>를 적은 것입니다. 사실의 기준은 소스입니다. 요구사항 원문은 <code>docs/claude/decisions.md</code> &gt; <code>07a-RAG-질의와-대상.md</code> &gt; <code>07-RAG-코퍼스.md</code> &gt; <code>통합-TRD.md</code> 순서로 대조했습니다. 요구사항 ID(RC-·S0-·CT-·FR-·IV-·RAG-)는 '원문' 칸에 적었습니다. 구현이 TRD와 다른 곳은 9절에 모았습니다.</p>
+<div class="note">이 문서를 쓰면서 시험·서버·실제 LLM을 돌리지 않았습니다. 측정 숫자는 모두 <code>data/measure_records.md</code>에서 옮긴 것입니다. 소스로 확인하지 못한 것은 "확인 못 함"으로 적었습니다.</div>
+
+<!-- ============================================================ -->
+<h2>0. 이전 판 이후 바뀐 것 (11-19 ~ 11-25)</h2>
+<table>
+<tr><th style="width:11%">날짜</th><th>바뀐 것</th><th style="width:30%">위치</th></tr>
+<tr><td>11-23</td><td><b>화상 꼬리 1·2에 RAG-Fusion을 만들고 켬</b>(RAG-20, RC-12). 답변이 개념 2개 이상(<code>min_concepts</code> 2)이면 사내 모델이 답변을 개념(답변 원문 구절)으로 나누고, 개념마다 <code>search()</code>를 불러 RRF로 합친 상위 2를 쓴다. 계정주가 끔/켬 실제 비교 10건(개념 직접 비율 0.59→0.72, 꼬리 질문 이어짐 1.2→1.6, 문항당 약 +5초)을 보고 켰다</td><td><code>app/rag/search.py</code> <code>fused_search</code>, <code>app/s2/toolbox.py</code> <code>_fusion_plan</code>·<code>_split_concepts</code>, <code>app/prompts/s2.py</code> <code>CONCEPTS</code>, 설정 <code>s2.tail_fusion</code>, decisions.md S2 꼬리 검색 행(11-23)</td></tr>
+<tr><td>11-23</td><td><b>RC-47 임베딩 모델 검사</b>를 공용 <code>search()</code>에 넣음. 질의 모델(<code>corpus.embed_model</code>)과 다른 모델(또는 이름 없음)의 청크 벡터는 벡터 비교에서 빼고(BM25에는 남김) 뺀 수를 결과의 <code>embed_mismatch</code>와 로그 <code>embed_model_mismatch</code>로 남긴다</td><td><code>search.py</code>, <code>app/service/embed_check.py</code></td></tr>
+<tr><td>11-23</td><td><b>벡터 검색을 정확한 거리 계산으로</b>(<code>search.exact_vector: true</code>). HNSW 근사 색인은 표 통계에 따라 쓰이거나 안 쓰여 같은 질의의 순위가 달라졌다. 정렬식을 <code>(embedding &lt;=&gt; 질의) + 0</code>으로 써서 색인을 타지 않게 한다</td><td><code>search.py</code>, decisions.md "검색·금지어(③ 뒤)" ①</td></tr>
+<tr><td>11-23</td><td><b>금지어를 공고 코퍼스 판에서</b>(<code>posting_forbid_words</code>: 공고 판 안 tier 1·2 청크의 forbid 전부). 1·2번·본 질문·재질문 질문과 본 질문·재질문 상황 카드, 보충 질문에 적용(IV-42)</td><td><code>search.py</code>, <code>toolbox._basic_forbid</code>, decisions.md "검색·금지어(③ 뒤)" ②, "다시 쓴 질문"(11-22)</td></tr>
+<tr><td>11-22·23</td><td>코드에 있던 S2 검색 수·근거 섹션 수·답변 글자 수를 설정으로 옮김(<code>s2.search_k</code>·<code>evidence_chunks</code>·<code>eval_docs</code>·<code>answer_chars</code>·<code>experience_units</code>·<code>repeat_overlap</code>, <code>s0.fit_rank_max</code>, R8)</td><td><code>config/settings.yaml</code></td></tr>
+<tr><td>11-22</td><td>중복 회피로 다시 쓴 질문도 같은 점검(<code>_dedupe_check</code>)을 거친다. 이미 점검에서 한 번 고친 꼬리 질문은 겹침 때문에 다시 고치지 않는다(FR-53 1회). S2에서 외부로 가는 글은 학교·회사도 가린다. S3 <code>load</code>는 꼬리 문항의 강점·약점·의견까지 금지어를 본다(주석 실수로 빠졌던 것을 고침)</td><td><code>toolbox._dedupe</code>, <code>s2/context.py</code>(<code>common.blind_for</code>), <code>s3/load.py</code>, decisions.md "다시 쓴 질문"·"가리기"(11-22)</td></tr>
+<tr><td>11-22</td><td>migration 0012: 확인된 문서의 청크 글은 바꿀 수 없다(<code>CHUNK_TEXT_CHANGED</code>), <code>corpus_versions</code>·<code>corpus_write_log</code> 쌓기만. 0013: 점검 뷰 <code>v_card_unknown_jdc</code>(기술 카드의 related가 JD 체크리스트 항목이 아니면 나옴, RC-37). 0014: 표준 기술 사전 표 6개</td><td><code>migrations/sql/0012~0014</code>, decisions.md "청크 글 잠금"(11-22)</td></tr>
+<tr><td>11-19</td><td><b>꼬리 질문에도 상황 카드</b>(계정주 결정). 꼬리 생성 프롬프트가 <code>situation</code>을 함께 낸다. TRD IV-12는 본 질문만 카드였다</td><td><code>app/s2/toolbox.py</code> <code>_make_tail</code>·<code>_tail_card</code>, <code>app/prompts/s2.py</code> TAIL</td></tr>
+<tr><td>11-19</td><td>카드 점검 신설: 문서 ID 지움 → 금지어 가림 → 출처 표현("회사에서"·"당사"·"저희" 등)·정답 암시·자리표시·한자·사내 수치가 남으면 1회 고쳐 쓰기 → 그래도 걸리면 카드만 빼고 질문은 낸다</td><td><code>app/s2/checks.py</code> <code>card_checks</code>, <code>CARD_SOURCE_PHRASES</code></td></tr>
+<tr><td>11-19</td><td>예/아니오 끝말 점검 추가(<code>YES_NO_END_EXTRA</code>). 의문사가 남으면 열린 질문으로 본다. 고쳐 쓰기 모델에 걸린 이유를 코드 이름이 아니라 말로 넘긴다(<code>REASON_TEXT</code>)</td><td><code>checks.py</code> <code>is_yes_no</code>·<code>explain</code></td></tr>
+<tr><td>11-19</td><td>카드가 빠졌는데 질문이 "이 상황에서"를 가리키면 고친다: 고쳐 쓰기 1회 → 맨 앞 "이 상황에서"만 코드로 지움 → 안전 틀</td><td><code>toolbox.py</code> <code>_undangle</code></td></tr>
+<tr><td>11-20</td><td>사내 모델 <b>num_ctx 4096 → 12288</b>. 4096이면 평가 입력(근거 문서 2개 전체, 약 3,300~3,700토큰)+출력 600토큰이 넘쳐 평가가 잘렸다. 넘치면 조용히 쓰지 않고 <code>ContextOverflow</code>로 실패 기록</td><td><code>config/settings.yaml</code> <code>llm.internal.num_ctx</code>, <code>app/llm/router.py</code> <code>_internal</code></td></tr>
+<tr><td>11-20</td><td>카드 점검 보강: "회사의"·"회사가" 추가, 원인 단정 꼴(<code>CARD_CAUSE</code>: "…때문입니다" 등) 추가, 끝말 2차("고민해 보셨나요", "적이 있")</td><td><code>checks.py</code></td></tr>
+<tr><td>11-20</td><td>꼬리 프롬프트: 카드에 방법 문장 금지, 질문은 카드에 쓴 상황에 대해 묻기</td><td><code>prompts/s2.py</code> TAIL 2·3번 규칙</td></tr>
+<tr><td>11-20</td><td>문서 편입: 응답 JSON 읽기 <code>strict=False</code>(번역문의 줄바꿈), PDF 글의 NUL 제거</td><td><code>router.parse_json</code>, <code>app/d/tools.py</code> <code>clean_pdf_text</code></td></tr>
+<tr><td>11-21</td><td><b>사내 모델 <code>qwen3.5:4b</code> → <code>qwen3:8b</code></b>(계정주 결정). num_ctx 12288 그대로</td><td><code>settings.yaml</code> <code>llm.internal.model</code></td></tr>
+<tr><td>11-21</td><td>측정용 가상 지원자 프롬프트 기본값 v3(답변 5~7문장)</td><td><code>tests/test_remeasure_s2.py</code> <code>REMEASURE_SIM</code></td></tr>
+<tr><td>11-24</td><td>RC-N03(임베딩 실패 때 BM25 만으로 진행)은 아직 없다 — <code>search()</code> 는 임베딩 오류에서 멈춘다. 계정주가 이번에는 문서만 고치기로 했다</td><td><code>app/rag/search.py</code></td></tr>
+<tr><td>11-24</td><td>검색 순위 고정: <code>search()</code> 의 RRF 점수가 같으면 (BM25·벡터 중 더 잘한 쪽 순위, <code>chunk_id</code>) 순. 전에는 파이썬 set 순서라 실행마다 순위가 바뀌었다(decisions.md "검색 순위 고정" 11-24)</td><td><code>app/rag/search.py:182-184</code> · <code>tests/test_search.py::test_RC_tied_rrf_scores_have_a_fixed_order_across_processes</code></td></tr>
+<tr><td>11-24</td><td>검색 보완(decisions.md "검색 보완 4건" 11-24): ① S2 후보(본 질문·꼬리·재질문)를 문서별로 묶을 때 순위가 높은 섹션을 남기고 섹션 ID 는 모은다(전에는 낮은 섹션이 덮어썼다) ② 본 질문 검색은 쓴·닫힌 주제 수만큼 더 받아 거른 뒤 상위 k 로 자른다 ③ S1 관련 문서 따라가기에 지원자 레벨 필터(07a 2.3, 레벨은 1차 경력 판정 <code>eval_level</code>) ④ S0-13: 1차 최종 근거마다 bge-reranker 점수를 참고로 붙인다(순위·판정 불변, 설정 <code>s0.rerank</code>, 실패하면 <code>rerank_skipped</code>)</td><td><code>app/s2/toolbox.py:209,217-222,262-264,683</code> · <code>app/s1/retrieve.py:83-110</code> · <code>app/s0/retrieve.py:87-126</code> · <code>tests/test_s1_retrieve.py</code> · <code>tests/test_s0.py::test_S0_13_*</code></td></tr>
+<tr><td>11-24</td><td>검색 측정 도구(실행 동작에는 영향 없음): <code>tools/retrieval_eval.py</code>·<code>tools/retrieval_eval_build.py</code>, 평가 세트 <code>data/retrieval_eval/eval_set_v1.json</code>(53건, 계정주 검토 전 초안), RAG-Fusion 비교 도구 <code>tools/fusion_compare/</code>(11-23 결과 <code>data/fusion_compare/2026-11-23/</code>). 8.4절</td><td><code>tests/test_retrieval_eval.py</code></td></tr>
+<tr><td>11-25</td><td><b>R4 예외 4번째(시험 모드 전용, 11-25)</b>: 시험 모드 화상 모범 답안(<code>service/orchestrator.py</code> <code>_sample_job</code>·<code>_sample_basis</code>, 프롬프트 <code>prompts/s2.py</code> <code>SAMPLE_ANSWER_GROUNDED</code>)은 질문·평가와 같은 근거(1번 이력서 확인 목록(가린 글), 2번 약한 인재상 가치·지표, 3~10번 평가 근거 문서 1·2위 전체)로 쓰고, 꼬리(근거 tier 1·2)도 늘 외부 모델(min_tier 3 경로)로 보낸다. decisions.md "시험 모드 모범 답안(11-25, R4 예외 4번째)". 운영(test_mode false)에서는 이 작업이 없다. 개인정보 가림(R5)은 그대로. 시험 건 제한은 코드가 지킨다: <code>_sample_job</code> 은 시험 모드이면서 <code>applications.is_test</code> 가 참일 때만 돌고, 아니면 모델을 부르지 않고 바로 끝난다(<code>orchestrator.py:358-367</code>). 11-25 에 "작업이 시험 건인지 보지 않고 시작된다"는 빈틈을 찾아 같은 날 고쳤다(회귀 시험 <code>tests/test_sample_answer.py::test_sample_answer_is_never_made_for_real_applications_even_in_test_mode</code>, 전체 시험 진행 중이라 아직 돌리지 않음)</td><td><code>app/service/orchestrator.py:358-407</code> · <code>app/prompts/s2.py:212</code> · <code>tests/test_sample_answer.py</code></td></tr>
+</table>
+<p class="small">CE 입력에 상황 카드를 합쳐 넣는 것(질문만 넣으면 관련성이 0.06으로 눌림)도 반영되어 있습니다. 바뀐 날짜는 확인 못 함.</p>
+
+<!-- ============================================================ -->
+<h2>1. 한눈에 보기</h2>
+<table>
+<tr><th style="width:18%">구성</th><th>내용</th><th style="width:22%">원문</th></tr>
+<tr><td>검색 함수</td><td><code>app/rag/search.py</code> <code>search(conn, application_id, 질의, Filters, k)</code> 하나. 메타 필터 → BM25(kiwipiepy) ∥ bge-m3 벡터(정확한 거리, 같은 임베딩 모델만) → RRF(k=60) → 상위 k. 단계마다 필터와 질의만 다르다. 화상 꼬리 1·2의 RAG-Fusion(<code>fused_search</code>)도 이 함수를 개념마다 부르고 결과를 RRF로 합칠 뿐이다</td><td>RC-03, 07a 0절 7</td></tr>
+<tr><td>판 고정</td><td>판은 검색 함수가 지원 건 → 공고(<code>job_postings.corpus_version</code>)에서 읽는다. 호출자가 정할 수 없다. <code>application_id</code>가 없으면 예외</td><td>R11, RC-44, IV-31, LG-55</td></tr>
+<tr><td>벡터 저장소</td><td>PostgreSQL + pgvector. <code>doc_chunks.embedding vector(1024)</code>. HNSW 색인(코사인, m=16, ef_construction=64)은 있지만 <code>search.exact_vector: true</code>라 검색은 색인을 쓰지 않고 필터 안 청크 전부와 정확한 거리를 잰다(계정주 11-23)</td><td>RC-04, decisions.md "검색·금지어(③ 뒤)" ①</td></tr>
+<tr><td>임베딩</td><td>Ollama <code>bge-m3</code>(1024차원), 서버 안. 청크마다 <code>embed_model</code> 기록. 검색 때 질의 모델과 같은 모델의 벡터만 비교(RC-47)</td><td>RC-N04, NF-06, RC-47</td></tr>
+<tr><td>재정렬·CE</td><td>검색 순위에는 재정렬·CE를 쓰지 않는다. 같은 모델(<code>BAAI/bge-reranker-v2-m3</code>)을 1차 최종 근거의 참고 점수(S0-13, 11-24, 순위·판정 불변)와 화상 답변 관련성(분기)에 쓴다</td><td>FR-79, FR-81</td></tr>
+<tr><td>점수의 쓰임</td><td>BM25 순위·벡터 순위·RRF 값은 문서를 고르는 데만 쓰고 기록한다. 채점·추천·순위에 넣지 않는다</td><td>RC-05, 07a 0절 8</td></tr>
+<tr><td>기밀 경로</td><td>LLM 입력의 최소 tier가 1·2면 사내 Ollama, 아니면 Anthropic. 외부로 보내려 하면 assert로 멈춘다</td><td>R4, RC-20·21</td></tr>
+<tr><td>검색 쓰는 곳</td><td>S0 1차 서류, S0 합격 뒤 결핍 가치(handoff), S1 코딩 3번, S2 화상 본 질문·재질문·꼬리. D·S3는 평가용 검색 없음</td><td>RC-02, 07a 4절</td></tr>
+</table>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart LR
+  A["지원 건 application_id"] --> B["공고의 코퍼스 판 seq"]
+  Q["질의 글"] --> E["bge-m3 질의 벡터"]
+  B --> F["메타 필터 WHERE<br/>판 seq 이하 · 활성 · 확인된 문서<br/>대체 안 된 문서 · internal 제외<br/>tier · stages · dept · level · ct_band · topic · ID"]
+  F --> V["벡터 팔<br/>같은 embed_model 청크만<br/>정확한 코사인 거리 순 상위 20"]
+  E --> V
+  F --> P["BM25 팔<br/>필터 통과 청크 전체를 형태소로 쪼개<br/>BM25Okapi · 점수 0 초과 상위 20"]
+  W["BM25 질의<br/>weak_query_for_bm25 또는 같은 질의"] --> P
+  V --> R["RRF k=60<br/>1/(60+bm25순위) + 1/(60+벡터순위)"]
+  P --> R
+  R --> K["상위 k Hit<br/>chunk_id · tier · topic · related<br/>rrf_rank · rrf_score · bm25_rank · vec_rank"]
+</pre>
+<div class="cap">그림 1. 검색 한 번의 흐름(<code>app/rag/search.py</code> <code>search</code>). 재정렬·CE 단계는 없다. 벡터 팔은 <code>embed_model</code>이 질의 모델과 같은 청크만, 정확한 거리 순으로 고른다. RAG-Fusion은 이 흐름을 개념마다 한 번씩 돌린 뒤 순위를 다시 RRF로 합친다(3.3절, 그림 2).</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>2. 코퍼스</h2>
+<h3>2.1 판과 폴더</h3>
+<table>
+<tr><th style="width:20%">항목</th><th>지금 값과 동작</th><th style="width:20%">원문</th></tr>
+<tr><td>기준 판</td><td><code>1110c</code>: 396문서 · 2,184섹션 · 기술 카드 68장(문서 기준 값, 이번에 DB로 세어 보지는 않음). 파일 19개</td><td>N36, 07 7.5</td></tr>
+<tr><td>씨앗 폴더</td><td><code>corpus.seed_dir: ../corpus</code>. 아무도 쓰지 않는다</td><td>DOC-58</td></tr>
+<tr><td>운영 폴더</td><td><code>corpus.runtime_dir: data/corpus</code>. 적재·편입 때 씨앗을 복사하고 쓰기는 여기에만. 지금 19개 파일(씨앗 복사본만, 편입 문서 없음 — 11-23 폴더 확인)</td><td>DOC-58, RC-40</td></tr>
+<tr><td>적재</td><td><code>python -m app.rag.loader --corpus-version 1110c</code>. 판 이름 중복이면 <code>CORPUS_VERSION_EXISTS</code>. <code>--check</code>는 씨앗을 읽어 검증만</td><td>RC-41</td></tr>
+<tr><td>판 보관</td><td><code>chunk_versions</code>에 (판, 청크) 쌓기. UPDATE·DELETE는 트리거가 <code>CHUNK_VERSION_IMMUTABLE</code>로 거부. 편입 실패 되돌리기(<code>app.corpus_rollback=on</code>)일 때만 DELETE 허용</td><td>RC-42, R10</td></tr>
+<tr><td>판 순서</td><td><code>corpus_versions.seq</code>. 검색은 <code>청크의 first_version seq ≤ 공고 판 seq</code>만 본다</td><td>RC-44</td></tr>
+<tr><td>편입 판 이름</td><td><code>1110c+d1</code>, <code>+d2</code> … (<code>app/d/corpus_write.py</code> <code>next_version</code>). 새 판은 그 시점에 보이는 청크 전체를 <code>chunk_versions</code>에 다시 쌓는다</td><td>DB-21·22</td></tr>
+<tr><td>청크 글 잠금</td><td>확인된 문서(초기 코퍼스 포함)의 청크 글은 트리거가 <code>CHUNK_TEXT_CHANGED</code>로 막는다. 확인 전 문서는 담당자 확인 화면에서 고칠 수 있어 막지 않는다(DB-TRD의 무조건 잠금과 다름). 코퍼스 판(<code>corpus_versions</code>)과 쓰기 기록(<code>corpus_write_log</code>)은 쌓기만(되돌리기 때만 예외)</td><td>0012, decisions.md "청크 글 잠금"(11-22), R10</td></tr>
+<tr><td>섹션 = 청크</td><td><code>##</code> 섹션 하나가 <code>doc_chunks</code> 한 행. 청크 ID = 문서 ID + <code>#</code> + sec. 임베딩 글 = 제목 + 줄바꿈 + 본문</td><td>07a 0절 6, 07 7.4</td></tr>
+</table>
+
+<h3>2.2 tier</h3>
+<table>
+<tr><th style="width:7%">tier</th><th>문서(접두어)</th><th style="width:11%">disclosure</th><th style="width:16%">LLM 경로</th><th>검색하는 단계(코드)</th></tr>
+<tr><td>0</td><td>JD 체크리스트 <code>CRT-JDC</code>, 단위 코드 설명서 <code>UNT-A</code>, 기술 카드 <code>CRT-CARD</code>, 인재상 <code>TAL</code>, 인력 요청서 <code>HRQ</code>, 가이드 <code>GDE</code>, 공지 <code>NTC</code></td><td>public</td><td>외부 가능</td><td>S0 <code>strength_vs_jdcheck</code>·<code>resume_vs_hrq</code>(지정 문서), handoff TAL-02, S1 UNT-A·CRT-JDC. 화상 검색에서는 빠짐(카드는 키 조회)</td></tr>
+<tr><td>3</td><td>3급 프로젝트 <code>PRJ-{T}-3</code>·<code>3A~3D</code>, 공개 프로젝트 <code>PUB-</code>, 장애 회고 공개판 <code>INC-…-P</code></td><td>public</td><td>외부 가능</td><td>S0 프로젝트·장애 비교, S1 related 따라가기, S2 본 질문·재질문(PUB 제외)</td></tr>
+<tr><td>2</td><td>2급 프로젝트 <code>PRJ-{T}-2</code>, 장애 회고 상세판 <code>INC-{T}-NN</code>, 미해결 과제 <code>ISS-</code>, 테스트 결과 <code>TST-</code></td><td>abstract</td><td><b>사내만</b></td><td>S2 꼬리 1</td></tr>
+<tr><td>1</td><td>1급 프로젝트 <code>PRJ-{T}-1</code>, 연구 <code>RES-</code></td><td>abstract</td><td><b>사내만</b></td><td>S2 꼬리 2</td></tr>
+</table>
+<p>적재 검증(<code>app/rag/corpus_parse.py</code> <code>validate</code>): doc_type 목록 밖, tier 0~3 밖, tier 0인데 criteria·talent·unit_code·notice 아님, tier 0·3인데 public 아님, tier 1·2인데 stages에 1차, 없는 paired_doc·related, 중복 chunk_id, <b>tier 1·2 섹션에 forbid 줄 없음(<code>FORBID_MISSING</code>)</b>을 거부한다(RC-23 ③, RC-30·32·35).</p>
+
+<h3>2.3 섹션 공개 구분 (tier 1·2만)</h3>
+<table>
+<tr><th style="width:14%">구분</th><th>섹션 제목 낱말(마지막 "—"·"&gt;" 뒤, 긴 낱말부터 맞춤)</th><th style="width:26%">쓰임</th></tr>
+<tr><td>situation 상황</td><td>개요, 현상, 영향 범위, 탐지 경위, 경과, 남은 위험, 문제 정의, 관련 연구, 가설, 막힌 지점, 한계와 남은 문제, 배경과 요구사항, 제약, 남은 과제, 시험 조건, 남은 질문, 남은 문제</td><td>꼬리 질문·카드 생성 근거(1위 문서의 상황 섹션만)</td></tr>
+<tr><td>hidden 숨김</td><td>초록, 방법, 진행한 실험, 실험 결과, 사내 기술 보고서, 처음 세운 가설과 확인, 원인, 즉시 조치, 후속 조치, 선택하지 않은 대안, 지금까지 시도한 것, 버린 방법, 현재 방식, 결정 이유, 운영 수치, 결과, 판단. <b>모르는 제목도 숨김</b></td><td>답변 평가 근거, 사내 수치 목록(<code>hidden_numbers</code>)</td></tr>
+<tr><td>excluded 제외</td><td>참고 문헌</td><td>쓰지 않음</td></tr>
+</table>
+<p class="small">구분 값은 <code>doc_chunks.section_visibility</code>, 출처는 <code>visibility_source</code>(title_rule·llm·human). 담당자가 문서 확인 화면에서 고치면 <code>human</code>(<code>app/d/runs.py</code> <code>edit_doc</code>, DOC-60).</p>
+
+<h3>2.4 문서 편입(D)과 검색에 실리는 조건</h3>
+<table>
+<tr><th style="width:20%">단계</th><th>동작</th><th style="width:18%">원문</th></tr>
+<tr><td>쓰기 경로</td><td><code>corpus_write.apply_docs</code> 하나: ① 잠금(<code>corpus_lock</code>) ② 기준 검증 ③ 스냅샷 ④ 운영 폴더에만 쓰기(있는 파일이면 <code>DOC_ID_EXISTS</code>) ⑤ 운영 폴더 전체 검증 ⑥ 판 올림 ⑦ DB 적재(한 트랜잭션) ⑧ 잠금 해제. 실패하면 스냅샷으로 되돌리고 <code>corpus_write_log</code>에 rolled_back</td><td>DOC-51~53·58·59</td></tr>
+<tr><td>확인 대기</td><td>편입 문서는 <code>company_docs.run_id</code>가 <code>doc_runs</code>를 가리킨다. <code>confirm_status='confirmed'</code> 전에는 검색 WHERE가 뺀다. tier 1·2는 <code>forbid_status='proposed'</code>로 들어가고 확인 때 <code>confirmed</code></td><td>DOC-56, N71, RC-48</td></tr>
+<tr><td>대체 문서</td><td><code>superseded_from_version</code>이 있으면 공고 판 seq가 그 판 이상일 때 뺀다. 옛 판 공고는 옛 문서를 그대로 읽는다</td><td>DOC-59a, RC-45</td></tr>
+<tr><td>편입 LLM</td><td><code>doc_agent.llm: external</code>(시험 판 Anthropic). 호출은 min_tier 3으로 기록된다 — 기밀 원문을 외부가 읽는 <b>R4 예외 ③</b>. <code>internal</code>로 바꾸면 min_tier 1로 사내 모델만</td><td>N61, DOC-05, R4</td></tr>
+<tr><td>감독 LLM이 보는 것</td><td>도구 결과에는 tier 1·2 본문 없이 문서 ID·개수·요약만</td><td>DOC-N02</td></tr>
+<tr><td>의미 라우팅</td><td>분류(<code>classify</code>): 청크와 인사·기술 원형 문장의 bge-m3 코사인으로 인사 비율 → ≥0.5 비기술, ≥0.15 인사 LLM 확인. 종류별 청크 배정(<code>_kind_chunks</code>): 종류 검색어와 코사인 상위 16개</td><td>DOC-21·25</td></tr>
+<tr><td>검색 뷰</td><td><code>v_search_chunks</code>(0009)는 같은 확인 조건 + tier 1·2는 forbid 확인. <code>search()</code>는 뷰를 쓰지 않고 같은 조건을 WHERE로 직접 건다(forbid 확인 조건은 WHERE에 없음 — 확인 때 함께 바뀌므로 결과는 같다고 봄, 시험으로 확인 못 함)</td><td>DOC-56</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. 단계별 질의와 대상</h2>
+<table>
+<tr><th style="width:9%">단계</th><th style="width:15%">질의</th><th style="width:19%">대상 문서</th><th style="width:22%">필터(코드)</th><th style="width:8%">top-k</th><th style="width:9%">재정렬</th><th style="width:9%">모델</th><th style="width:9%">원문</th></tr>
+<tr><td>D 편입</td><td colspan="5">평가용 검색 없음. 분류·배정에 임베딩 코사인만(2.4절)</td><td>Anthropic(설정)</td><td>07a 4절</td></tr>
+<tr><td>S0 <code>strength_vs_jdcheck</code></td><td>이력서 칸 <code>career_duty</code>·<code>skills</code>, 칸마다 따로</td><td><code>CRT-JDC-{직군}</code></td><td>tier 0, stages∋1차, doc_ids, level</td><td>5 (DB)</td><td>참고 점수만(S0-13)</td><td>임베딩만</td><td>S0-10·11</td></tr>
+<tr><td>S0 <code>resume_vs_hrq</code></td><td><code>motivation</code>·<code>career_duty</code>·<code>skills</code>·<code>project</code></td><td>공고의 <code>hrq_doc</code></td><td>tier 0, stages∋1차, doc_ids, s2 제외</td><td>5</td><td>참고 점수만(S0-13)</td><td>—</td><td>S0-10</td></tr>
+<tr><td>S0 <code>project_vs_project</code></td><td><code>project</code>(프로젝트마다)</td><td><code>PUB-</code>·<code>PRJ-</code> tier 3</td><td>tier 3, stages∋1차, 접두어, dept, level</td><td>3</td><td>참고 점수만(S0-13)</td><td>—</td><td>S0-17</td></tr>
+<tr><td>S0 <code>tech_vs_project</code></td><td><code>tech_experience</code></td><td>위와 같음</td><td>위와 같음</td><td>3</td><td>참고 점수만(S0-13)</td><td>—</td><td>07a 1.2</td></tr>
+<tr><td>S0 <code>tech_vs_incident</code></td><td>직무·기술·프로젝트·기술수행경험</td><td><code>INC-</code> tier 3(공개판)</td><td>tier 3, stages∋1차, 접두어 INC-, dept, level</td><td>3</td><td>참고 점수만(S0-13)</td><td>—</td><td>07a 1.2</td></tr>
+<tr><td>S0 <code>tech_vs_hrq_req</code>(거꾸로)</td><td>HRQ 요건 항목 글</td><td><b>그 지원자의 이력서 단위</b>(<code>resume_text_units</code>)</td><td>application_id 안에서만. search() 아니고 같은 방식(BM25 ∥ 코사인 → RRF)을 함수 안에서</td><td>요건마다 3</td><td>없음</td><td>—</td><td>S0-16</td></tr>
+<tr><td>handoff <code>hyde_talent</code></td><td>입사후포부·성격 장단점 → 가상 문서(HyDE)</td><td><code>TAL-02</code></td><td>tier 0, doc_ids</td><td>5(코드)</td><td>없음</td><td>Anthropic</td><td>S0-50~52</td></tr>
+<tr><td>S1 3번</td><td>벡터: HyDE + 약점 태그 + 사용 알고리즘 + 필요 유형 + 에이전트 덧붙임. BM25: 태그 + 알고리즘 + 실패 그룹 + 필요 유형 + JD 역량 키워드</td><td><code>UNT-A</code>(14번), <code>CRT-JDC</code></td><td>tier 0, 접두어, dept. <b>topic·stages 없음</b></td><td>상위 3 사용(10 기록)</td><td>없음</td><td>Anthropic</td><td>CT-13·16, RC-51</td></tr>
+<tr><td>S1 따라가기</td><td>HyDE + 약점 태그</td><td>상위 3 UNT-A의 <code>related</code> → tier 3 공개판(tier 2면 paired_doc 공개판)</td><td>tier 3, doc_ids, dept, <b>level</b>(지원자 레벨, 11-24, 07a 2.3). stages 없음</td><td>문서당 2, 전체 6</td><td>없음</td><td>—</td><td>07a 2.3</td></tr>
+<tr><td>S2 1·2번</td><td colspan="5">검색 안 함. 1번 = handoff <code>check_in_list</code>(비면 이력서 경험 원문), 2번 = handoff <code>weak_value</code>(없으면 기본 가치)</td><td>Anthropic</td><td>07a 3절</td></tr>
+<tr><td>S2 주제 순서</td><td>3번 질의와 같음</td><td>tier 3(PUB 제외)</td><td>tier 3, stages∋2차, dept</td><td>40(<code>s2.search_k.topics</code>)</td><td>없음</td><td>—</td><td>IV-11</td></tr>
+<tr><td>S2 본 질문</td><td>벡터: 첫 본 질문은 <code>weakness_summary</code>, 그 뒤 이력서 경험 단위. BM25: 같은 글 + 에이전트 덧붙임</td><td><code>PRJ-…-3</code>·<code>INC-…-P</code></td><td>tier 3, stages∋2차, dept, ct_band(아래→위 대체), topic(선택), PUB 제외, 쓴 사건 제외</td><td>후보 5(<code>s2.search_k.main</code>), 쓰는 것 1(기본)</td><td>없음</td><td>Anthropic</td><td>FR-79·80, IV-10·11</td></tr>
+<tr><td>S2 재질문</td><td>40점 미만: 본 질문 질의로 같은 주제 새 문서. 관련성 낮음: 같은 문서</td><td>tier 3</td><td>tier 3, stages∋2차, dept, topic, PUB·쓴 사건 제외</td><td>1(<code>search_k.retry</code>)</td><td>없음</td><td>Anthropic</td><td>07a 3절</td></tr>
+<tr><td>S2 꼬리 1</td><td><b>직전 답변 원문</b>(벡터). BM25는 답변 + 에이전트 덧붙임. 개념이 2개 이상이면 <b>개념(답변 원문 구절)마다</b> 따로 검색해 RRF로 합침(RAG-Fusion)</td><td>tier 2. 본 질문 사건의 상세판(<code>paired_doc</code>)을 먼저</td><td>tier 2, stages∋2차, dept, topic=지금 주제. 상세판은 별도 검색(tier 2, doc_ids, 답변 원문)</td><td>2(<code>search_k.tail</code>). Fusion은 개념마다 5(<code>per_concept_k</code>) → 합쳐 2. 상세판 1(<code>tail_pref</code>)</td><td>없음</td><td><b>qwen3:8b</b>(개념 나누기도)</td><td>RAG-03·20, RC-12, N46·47</td></tr>
+<tr><td>S2 꼬리 2</td><td><b>직전 답변 원문</b>. 개념이 2개 이상이면 꼬리 1과 같이 개념별 검색 + RRF</td><td>tier 1. 꼬리 1 1위 문서 섹션들의 <code>related</code> 중 tier 1 먼저</td><td>related 있으면 tier 1 + doc_ids. 없으면 tier 1, stages∋2차, topic</td><td>2</td><td>없음</td><td><b>qwen3:8b</b></td><td>07a 3.2, RAG-20</td></tr>
+<tr><td>S2 답변 평가</td><td colspan="5">검색 안 함. 키 조회: 기술 카드 <code>CRT-CARD-%</code> 중 <code>related</code>에 문항의 JDC ID가 있는 것 1장. 평가 근거 = 그 문항 문서 1·2위(<code>s2.eval_docs</code> 2) 전체 섹션(숨김 포함, 앞 8섹션 <code>evidence_chunks.eval</code>)</td><td>문항 tier 경로</td><td>RC-01, IV-40</td></tr>
+<tr><td>S3 종합</td><td colspan="5">검색 안 함. 앞 단계 기록과 TAL-02 키 조회</td><td>Anthropic</td><td>07a 4절</td></tr>
+</table>
+<p class="small">S0 짝의 top-k·대상 tier·제외 섹션은 DB 표 <code>retrieval_pairs</code>(0006에서 넣은 7행)가 정한다. <code>status='active'</code>인 S0 짝만 돈다(S0-10). 공통 WHERE: 판 seq 이하, <code>is_active</code>, 확인된 문서, 대체 안 된 문서, <code>disclosure&lt;&gt;'internal'</code>.</p>
+
+<h3>3.1 S0 1차 서류 — 칸마다 따로</h3>
+<ul>
+<li>검색 단위(<code>app/s0/units.py</code>): 100자 이상 칸만. 가린 글을 외부 LLM으로 요약(원문의 70% 이하, 2회까지) → bge-m3. 요약이 실패하면 가린 원문을 벡터로 쓰고 <code>original_fallback</code>. 100자 미만은 프롬프트에만(S0-02~04). 평가 시작 때 한 번만 만든다(N5).</li>
+<li>칸을 이어 붙이지 않는다: 짝마다 <code>PAIR_FIELDS</code>의 칸, 칸 안의 단위마다 <code>search()</code> 한 번(S0-11). 1차 검색 단계에 HyDE·RAG-Fusion 없음(S0-12).</li>
+<li>기록: <code>resume_evidence</code>(질의 종류·단위·청크·순위·RRF·BM25·벡터 순위·판)와 <code>resume_similarity</code>(dense_mode summary/original). 두 표 모두 tier 1·2 청크면 트리거가 <code>EVIDENCE_OUT_OF_SCOPE</code>(S0-14, RC-23 ②).</li>
+<li>업무 가능성 후보(S0-17): <code>project_vs_project</code> 결과 중 BM25·벡터 <b>모두 3위 안</b>(<code>s0.fit_rank_max</code> 3)인 청크만 코드가 허용 목록에 올린다.</li>
+<li>거꾸로 짝(<code>tech_vs_hrq_req</code>)의 이력서 단위 벡터도 질의 모델과 다른 모델이면 벡터 비교에서 빼고 BM25만 쓰며 <code>embed_model_mismatch</code>를 기록한다(RC-47, <code>s0/retrieve.py</code>).</li>
+<li>필수 언어(S0-06)는 검색이 아니다. 이력서 기술 칸을 표준 기술 사전(APP-36, 0014 <code>skills</code>·<code>skill_aliases</code>)에 연결한 <code>skill_id</code>가 공고의 required 기술(<code>posting_skills</code>)을 모두 포함하는지 코드가 본다(<code>s0/qualify.py</code>).</li>
+<li>결핍 가치(handoff): 가상 문서로 TAL-02를 검색해 가치(섹션)별 RRF 값을 모으고, <b>가장 낮은 가치</b>(결과에 없으면 0)를 고른다. 실패하면 결핍 가치 없이 저장(S0-52).</li>
+</ul>
+
+<h3>3.2 S1 코딩 3번 — 이력서가 아니라 리뷰 요약</h3>
+<ul>
+<li>HyDE(<code>make_hyde</code>)는 검색 전 필수. 입력은 1·2번 리뷰의 구조화 요약(유형·알고리즘·약점 태그·실패 그룹·점수)뿐이다. 코드 원문·코드 설명·이력서는 질의에 없다(CT-16, 07a 2.1). 500자로 자른다.</li>
+<li>HyDE는 출제 프롬프트에 넣지 않는다(CT-16). 검색 결과의 유형은 UNT-A는 <code>algo</code> 칸, JD 항목은 "연결 알고리즘 유형:" 줄에서 읽는다(<code>hit_types</code>).</li>
+<li>검색 최대 2번(<code>coding.search_max</code>), 에이전트가 덧붙이는 질의 200자 이내.</li>
+</ul>
+
+<h3>3.3 S2 화상 — 깊이마다 질의와 대상이 바뀐다</h3>
+<ul>
+<li>본 질문 생성 근거: 고른 문서의 섹션 앞 4개(<code>s2.evidence_chunks.main</code>, tier 3). 지원자 경험 목록(경험 ID, 앞 6개 <code>s2.experience_units</code>)과 JD 항목 목록을 같이 넣는다.</li>
+<li>본 질문 선호 규칙: 프로젝트 ↔ 장애 회고 중 적게 쓴 쪽을 앞으로. 순서만 바꾸고 빼지 않는다(IV-11). 같은 사건(<code>-P</code> 공개판과 상세판)은 한 번만(<code>event_key</code>).</li>
+<li>주제가 한 바퀴 다 쓰이면 다음 바퀴를 연다(쓴 사건은 계속 피함, 계정주 11-16).</li>
+<li>꼬리 생성 근거: 1위 문서의 <b>상황 섹션만</b>(앞 3개 <code>evidence_chunks.tail_situation</code>). 꼬리의 금지어는 고른 문서 전체 섹션의 forbid, 사내 수치는 숨김 섹션에서 뽑는다(IV-40). 1·2번·본 질문·재질문·보충 질문과 본 질문·재질문 상황 카드의 금지어는 공고 코퍼스 판 안 tier 1·2 청크의 forbid 전부(<code>posting_forbid_words</code>, 게시 뒤 편입 문서는 빠짐)다(IV-42, 11-23).</li>
+<li><b>RAG-Fusion(꼬리 1·2, 11-23 켬)</b>: ① 사내 모델(꼬리의 tier 그대로, R4)이 가린 답변을 개념 최대 4개(<code>max_concepts</code>)로 나누고 개념마다 답변 구절을 그대로 옮긴다 ② 코드가 답변 원문에 그대로 없는 구절, 4글자(<code>concept_min_chars</code>) 미만, 중복을 버린다. 그래서 질의는 늘 답변 원문의 일부다(RC-11) ③ 남은 개념이 2개(<code>min_concepts</code>, RC-12 라우터) 이상이면 개념마다 <code>search()</code>(상위 5)를 부르고 순위를 RRF(k=60)로 합쳐 상위 2. 같은 점수는 가장 좋은 개념 순위, 처음 나온 순서로 가른다 ④ 1개 이하이거나 나누기가 실패하면 답변 원문 한 번 검색(전과 같음). Fusion을 검증 실패의 대체 경로로 쓰지 않는다 ⑤ 개념 수·쓴 여부·개념별 순위는 후보 기록에 남기고, 개념 구절(답변 글)은 체크포인트에 넣지 않는다(LG-10). <code>enabled: false</code>로 두면 바꾸기 전 검색과 똑같다.</li>
+<li>에이전트(외부)가 꼬리 검색에서 받는 것: 문서 ID·주제·RRF 순위뿐. tier 1·2 본문·제목은 주지 않는다(IV-A04).</li>
+</ul>
+
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  S["score_answer: 본 질문 70점 이상 + CE 0.4 이상"] --> R["RAG-Fusion 라우터(RC-12)<br/>qwen3:8b가 답변을 개념으로 나눔<br/>개념 2개 이상이면 개념별 검색 + RRF"]
+  R --> T1["꼬리 1 검색<br/>질의 = 직전 답변 원문(또는 그 구절)<br/>tier 2 · 지금 주제 · 직군<br/>본 질문 사건 상세판 먼저"]
+  T1 --> G1["qwen3:8b 생성<br/>1위 문서 상황 섹션만<br/>situation + question + based_on + premise"]
+  G1 --> C["카드 점검 · 질문 점검(6절)"]
+  C --> A1["지원자 답변 → qwen3:8b 평가<br/>근거 = 1·2위 문서 전체(숨김 포함)"]
+  A1 --> S2["70점 이상 + CE 0.4 이상"]
+  S2 --> T2["꼬리 2 검색(같은 라우터)<br/>질의 = 직전 답변 원문(또는 그 구절)<br/>꼬리 1 1위 문서의 related(tier 1) 먼저<br/>없으면 tier 1 · 지금 주제"]
+  T2 --> G2["qwen3:8b 생성·점검·평가"]
+</pre>
+<div class="cap">그림 2. 화상 꼬리 질문의 검색과 모델 경로. 분기 기준은 도구 안 코드가 정한다(<code>scoring.next_action</code>, R7). 라우터·개념 나누기는 <code>toolbox._fusion_plan</code>·<code>_split_concepts</code>, 합치기는 <code>search.fused_search</code>.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2>4. 검색 파이프라인 (소스대로)</h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:18%">단계</th><th>동작</th><th style="width:20%">설정·근거</th></tr>
+<tr><td>1</td><td>판 읽기</td><td><code>posting_corpus_version</code>: applications → job_postings → corpus_versions에서 (판, seq). 없으면 <code>LookupError</code></td><td>R11</td></tr>
+<tr><td>2</td><td>메타 필터</td><td><code>_where(Filters, seq)</code>로 SQL WHERE를 만든다. 필터 칸: tiers, stage, dept, level, ct_band, topic, doc_types, doc_id_prefixes, doc_ids, exclude_doc_ids, exclude_prefixes, visibility, exclude_internal(기본 참), exclude_secs</td><td>FR-79</td></tr>
+<tr><td>3</td><td>벡터 팔</td><td>질의를 Ollama bge-m3로 임베딩 → 필터 안에서 <code>embed_model</code>이 질의 모델과 같은 청크만 <code>ORDER BY (embedding &lt;=&gt; 질의) + 0 LIMIT 20</code>. <code>+ 0</code>은 HNSW 색인을 타지 않게 해 정확한 거리 순서로 고르게 한다. 임베딩 없는 청크는 뺀다. 다른 모델(이름 없음 포함)의 청크 수를 세어 <code>embed_mismatch</code>·경고 로그로 남긴다(RC-47)</td><td><code>search.candidates_per_arm: 20</code>, <code>search.exact_vector: true</code></td></tr>
+<tr><td>4</td><td>BM25 팔</td><td>필터를 통과한 청크 <b>전체</b>를 가져와 kiwipiepy로 형태소 분석(NN·VV·VA·SL·SN·XR 태그만, 소문자) → <code>BM25Okapi</code>. 점수 0 초과 상위 20에 순위. 색인은 DB에 두지 않고 청크별 토큰을 메모리 캐시(8192개)</td><td>DB-12</td></tr>
+<tr><td>5</td><td>BM25 질의</td><td><code>weak_query_for_bm25</code>가 있으면 그것, 없으면 벡터 질의와 같은 글. S1·S2는 따로 준다</td><td>07a 2.1</td></tr>
+<tr><td>6</td><td>결합</td><td>RRF: 청크마다 <code>1/(60+BM25 순위) + 1/(60+벡터 순위)</code>, 한쪽에만 있으면 그쪽만. 큰 순으로 상위 k</td><td><code>search.rrf_k: 60</code></td></tr>
+<tr><td>7</td><td>재정렬</td><td>순위를 바꾸는 재정렬은 <b>없음</b>. 1차만 최종 근거에 bge-reranker 참고 점수를 붙인다(S0-13, <code>s0/retrieve.py:87-126</code>). 같은 RRF 점수는 (더 잘한 쪽 순위, <code>chunk_id</code>)로 가른다(<code>search.py:182-184</code>, 11-24). RAG-Fusion은 재정렬이 아니라 여러 번의 <code>search()</code> 순위를 RRF로 합치는 것이고 화상 꼬리 1·2에서만 쓴다(<code>fused_search</code>)</td><td>FR-79, RAG-20</td></tr>
+<tr><td>8</td><td>결과</td><td><code>Hits</code>(목록): <code>Hit</code> = chunk_id, doc_id, tier, topic, heading, text, visibility, related, rrf_rank, rrf_score, bm25_rank, vec_rank, sources(Fusion일 때 개념 번호·순위). 목록에 <code>query_model</code>·<code>embed_mismatch</code></td><td>RC-N01, RC-47</td></tr>
+</table>
+<div class="warn">한쪽 팔 실패: <code>search()</code> 안에는 BM25만으로 이어 가는 대체 경로가 없다. 임베딩 서버가 실패하면 예외가 난다. S0 짝 검색은 그 칸 결과를 0건으로 두고 <code>dense_failed</code>를 표시한다. BM25만으로 이어 가는 것은 거꾸로 짝(<code>tech_vs_hrq_req</code>)뿐이다(9절 ⑩).</div>
+
+<!-- ============================================================ -->
+<h2>5. 기밀 처리 경로</h2>
+<h3>5.1 tier 라우팅 (<code>app/llm/router.py</code> <code>call</code>)</h3>
+<table>
+<tr><th style="width:24%">조건</th><th>경로와 검사</th></tr>
+<tr><td><code>min_tier in (1, 2)</code></td><td>사내 Ollama <code>qwen3:8b</code>(JSON 형식, think 끔, temperature 0.3, num_ctx 12288). 입력 토큰 + 출력 한도가 num_ctx를 넘으면 <code>ContextOverflow</code>로 실패 기록. 사내가 실패해도 외부로 넘기지 않는다(RC-22)</td></tr>
+<tr><td>그 밖(0·3)</td><td>Anthropic <code>claude-sonnet-5-5</code>. 보내기 직전 <code>assert min_tier not in (1, 2)</code>, 금지 낱말 검사(<code>LeakError</code>), 개인정보 낱말 검사(<code>LeakError</code>)(NF-02). 오류 글에는 걸린 건수와 목적만 적고 낱말 자체는 적지 않는다(NF-25)</td></tr>
+<tr><td>가짜 LLM</td><td><code>LLM_FAKE=1</code>을 명시했을 때만. 키가 없다고 가짜로 넘어가지 않는다(키 없으면 <code>AuthError</code>)</td></tr>
+<tr><td>면접관 에이전트</td><td><code>call_agent</code>: 외부, min_tier 3으로 기록. tier 1·2 원문을 받지 않는다(IV-A04)</td></tr>
+<tr><td>기록</td><td>호출마다 목적·제공사·모델·min_tier·경로·입력 해시·토큰·시간·실패 이유. 표: S2 <code>interview_llm_call</code>, S0 <code>screening_llm_call</code>, S1 <code>coding_llm_call</code>, S3 <code>final_report_llm_call</code>, D <code>doc_tool_calls</code>. 본문은 저장하지 않는다(해시만)</td></tr>
+</table>
+
+<h3>5.2 단계별로 어느 모델이 읽나</h3>
+<table>
+<tr><th style="width:16%">단계</th><th>외부(Anthropic)</th><th style="width:30%">사내(qwen3:8b)</th></tr>
+<tr><td>D 편입</td><td>분류·번역·문서 생성·인력 요청·JD·카드(시험 판, R4 예외 ③)</td><td><code>doc_agent.llm: internal</code>일 때 전부</td></tr>
+<tr><td>S0</td><td>칸 요약, 1차 평가, handoff 확인 목록, HyDE(가린 글만)</td><td>없음</td></tr>
+<tr><td>S1</td><td>리뷰, HyDE, critic, 출제, 에이전트(모두 tier 0·3)</td><td>없음</td></tr>
+<tr><td>S2</td><td>에이전트, 1·2번 질문·의견, 본 질문·재질문 생성·줄이기, 본 질문 평가. 외부로 가는 답변 글은 이름·연락처와 학교·회사를 가린 글(<code>common.blind_for</code>, decisions.md "가리기" 11-22)</td><td>꼬리 1·2의 개념 나누기(RAG-Fusion)·생성·카드 고쳐 쓰기·고쳐 쓰기·줄이기·평가, 꼬리 보충 질문</td></tr>
+<tr><td>S3</td><td>judge. 꼬리 문항 글(질문·답변·상황 카드·강점·약점·의견)에 금지어가 있으면 그 문항은 글을 빼고 점수·종류만(<code>app/s3/load.py</code>. 이 금지어는 공고 판이 아니라 DB의 tier 1·2 청크 전체)</td><td>없음</td></tr>
+<tr><td>음성</td><td>ElevenLabs: 점검을 통과한 최종 질문 글만(R4 예외 ②). 상황 카드·답변은 보내지 않는다</td><td>—</td></tr>
+<tr><td>서버 안 모델</td><td colspan="2">bge-m3(임베딩, Ollama), CE <code>BAAI/bge-reranker-v2-m3</code>, NLI <code>MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7</code>(sentence-transformers CrossEncoder). 외부 호출 없음(NF-06)</td></tr>
+</table>
+
+<h3>5.3 외부 노출 점검</h3>
+<table>
+<tr><th style="width:34%">점검</th><th>조건</th><th style="width:14%">기대</th></tr>
+<tr><td><code>v_interview_confidential_external</code>(0001)</td><td><code>interview_llm_call</code>에서 min_tier 1·2 AND route='external' AND purpose&lt;&gt;'tts'</td><td>0건</td></tr>
+<tr><td><code>v_screening_confidential_external</code>(0007)</td><td><code>screening_llm_call</code>에서 min_tier 1·2 AND provider&lt;&gt;'ollama'</td><td>0건</td></tr>
+<tr><td><code>v_final_confidential_external</code>(0004)</td><td><code>final_report_llm_call</code>에서 같은 조건</td><td>0건</td></tr>
+<tr><td><code>tools/leak_check.py</code></td><td>위 세 뷰 + S2 tier 1·2 외부 기록 + S1 min_tier 1·2 호출 + 즉석 출제 문제의 근거 문서 tier 1·2 + TTS로 나간 글의 금지어·개인정보·카드·답변 + Redis TTL</td><td>모두 0건(종료 코드 0)</td></tr>
+<tr><td>DB 방어</td><td>tier 1·2 stages에 1차 불가(적재 검증), 1차 기록 표 트리거, forbid 줄 필수</td><td>RC-23 ①~③</td></tr>
+<tr><td><code>v_card_unknown_jdc</code>(0013)</td><td>기술 카드(<code>CRT-CARD-*</code>)의 related가 JD 체크리스트(<code>CRT-JDC-*</code>) 항목 ID가 아닌 것(외부 노출 점검이 아니라 코퍼스 정합 점검)</td><td>0건(RC-37)</td></tr>
+</table>
+<p class="small">한계: 외부 호출 본문은 저장하지 않아 leak_check는 기록(해시·tier)으로만 본다. 본문 검사는 시험에서 호출을 가로채서 한다(파일 머리말). D 편입 호출(<code>doc_tool_calls</code>)은 시험 판 설계상 외부·min_tier 3이라 점검 뷰 대상이 아니다. LangSmith는 <code>tracing.langsmith_full: true</code>로 기밀 본문까지 추적한다(N49, LG-61) — 실제 지원자를 받기 전에 끈다.</p>
+
+<!-- ============================================================ -->
+<h2>6. 검사</h2>
+<h3>6.1 CE (답변 관련성)</h3>
+<table>
+<tr><th style="width:20%">항목</th><th>내용</th></tr>
+<tr><td>모델·입력</td><td><code>bge-reranker-v2-m3</code>, 입력 순서 (질문, 답변). 질문 = 상황 카드 + 질문(IV-13). 출력 0~1(모델이 시그모이드 적용)</td></tr>
+<tr><td>쓰임</td><td>분기에만(FR-81, IV-44). 70점 이상이어도 CE &lt; 0.4면 꼬리 금지 → 재질문(주제당 1회) 또는 새 주제. 점수에 더하지 않는다</td></tr>
+<tr><td>검색·질문 검사</td><td>쓰지 않는다(FR-79, IV-42)</td></tr>
+<tr><td>장애</td><td>모델이 없거나 실패하면 None으로 기록, 꼬리 불가로 처리</td></tr>
+</table>
+
+<h3>6.2 NLI (꼬리 질문 모순)</h3>
+<table>
+<tr><th style="width:20%">항목</th><th>내용</th></tr>
+<tr><td>입력</td><td>전제 = (상황 카드 + 직전 답변), 가설 = 생성 모델이 낸 <code>premise</code>(질문이 깔고 있는 내용 한 문장). 라벨 순서는 모델 설정의 id2label</td></tr>
+<tr><td>판정</td><td>모순 ≥ 0.3 이고 함의 &lt; 0.6 → 안전 틀 질문으로 바꾸고 끝. 그 밖은 통과</td></tr>
+<tr><td>장애</td><td>None → <code>nli: "skipped"</code> 기록 후 나머지 점검으로 진행(IV-43)</td></tr>
+</table>
+
+<h3>6.3 질문 점검 순서</h3>
+<table>
+<tr><th style="width:16%">문항</th><th>순서(<code>app/s2/checks.py</code>)</th></tr>
+<tr><td>1·2번, 본 질문·재질문</td><td><code>finalize_basic</code>: 문서 ID 지움 → 110자 넘으면 같은 경로 모델로 줄임(한도 110, 다시 88). 줄인 결과가 예/아니오면 쓰지 않음 → 금지어 가림(공고 판 금지어 <code>posting_forbid_words</code>, 11-22 전에는 빈 목록이었다). 본 질문·재질문 상황 카드와 보충 질문도 같은 금지어로 가린다. CE 검사 없음(IV-42). 앞 질문과 겹치면 다시 만들기·고쳐 쓰기(6.5)</td></tr>
+<tr><td>꼬리</td><td><code>finalize_tail</code>: ① 문서 ID 지움 ② NLI ③ 금지어를 "해당 시스템"으로 가림 ④ 110자 넘으면 줄임 ⑤ 코드 점검 → 걸리면 사내 모델로 1회 고쳐 쓰기(이유를 말로) → 다시 걸리면 안전 틀 ⑥ 110자 넘으면 안전 틀 → 마지막 금지어 가림. 그 뒤 겹침 검사(이미 ⑤에서 고쳐 쓴 질문은 겹침 때문에 다시 고쳐 쓰지 않음, FR-53), 카드가 없으면 "이 상황" 맞춤</td></tr>
+<tr><td>코드 점검 항목</td><td>출처 표현(<code>source_phrase</code>), 정답 암시(<code>answer_leak</code>), 자리표시(~, …, ○, OOO 등), 한자, 질문 꼴 아님, 예/아니오(<code>yes_no</code>), 사내 수치(숨김 섹션의 두 자리 이상 수 + 단위), 인용 없음(<code>based_on</code>의 4글자 조각 70% 이상이 답변에 없으면)</td></tr>
+<tr><td>안전 틀</td><td>"'(답변 앞부분)'라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요." 안전 틀 질문에는 카드를 붙이지 않는다</td></tr>
+</table>
+
+<h3>6.4 상황 카드 점검 (꼬리, 계정주 11-19)</h3>
+<table>
+<tr><th style="width:5%">#</th><th>단계</th></tr>
+<tr><td>1</td><td>문서 ID 지움 → 금지어가 있으면 "해당 시스템"으로 가림(<code>card_forbid_masked</code> 기록)</td></tr>
+<tr><td>2</td><td>걸리는 항목: 출처 표현(질문용 + "회사에서"·"회사의"·"회사가"·"당사"·"저희"), 정답 암시 + 원인 단정(<code>CARD_CAUSE</code>: "때문입니다"·"때문이었습니다"·"때문인 것으로"·"때문으로 보/확인/밝혀/추정"), 자리표시, 한자, 사내 수치</td></tr>
+<tr><td>3</td><td>걸리면 이유를 말로 넘겨 같은 경로 모델로 1회 고쳐 쓰기(<code>q_card_rewrite</code>) → 다시 점검</td></tr>
+<tr><td>4</td><td>200자 맞추기: 넘으면 1회 줄이기 → 그래도 넘으면 문장 끝에서 자름 → 다시 점검</td></tr>
+<tr><td>5</td><td>끝까지 걸리면 카드만 빼고 질문은 낸다. 카드 없이 질문이 "이 상황"을 가리키면 <code>_undangle</code></td></tr>
+</table>
+
+<h3>6.5 예/아니오 점검과 겹침 검사</h3>
+<ul>
+<li>예/아니오: 끝말 <code>입니까·인가요·하나요·할까요·맞나요·됩니까·없나요·있나요</code>면 바로 걸림. 추가 끝말(<code>있을까요·볼까요·될까요·가능할까요·되나요·않나요·셨나요</code> 등, "적이 있")은 <b>안긴 마디("어떻게 구현할지")를 뺀 나머지에 의문사가 없을 때만</b> 걸림.</li>
+<li>겹침: 앞서 낸 기술 질문들과 3글자 조각 겹침(작은 쪽 기준)의 최댓값이 0.5 이상이면 "새 각도로" 다시 만들기 1회 → 그래도 겹치면 고쳐 쓰기 1회 → 그래도 겹치면 그대로 내고 기록(계정주 11-16). 새로 쓴 글은 같은 점검(<code>_dedupe_check</code>: 문서 ID·금지어·코드 점검)을 거치고, 걸리면 버리고 점검을 통과한 원래 질문을 낸다. 점검에서 이미 한 번 고친 꼬리 질문은 고쳐 쓰기 단계를 건너뛴다(<code>fr53_already_fixed</code>, decisions.md "다시 쓴 질문" 11-22).</li>
+<li>반복 답변: 같은 주제 직전 답변과 3글자 겹침 0.6(<code>s2.repeat_overlap</code>) 이상이면 깊이 항목을 절반으로 상한(IV-54).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>7. 기준값</h2>
+<table>
+<tr><th style="width:36%">설정 키(<code>config/settings.yaml</code>)</th><th style="width:20%">값</th><th>쓰임</th></tr>
+<tr><td><code>corpus.version</code> / <code>seed_dir</code> / <code>runtime_dir</code></td><td>1110c / ../corpus / data/corpus</td><td>기준 판, 씨앗, 운영 폴더</td></tr>
+<tr><td><code>corpus.embed_model</code> / <code>embed_batch</code></td><td>bge-m3 / 16</td><td>임베딩 모델, 적재 묶음</td></tr>
+<tr><td><code>search.rrf_k</code></td><td>60</td><td>RRF 상수</td></tr>
+<tr><td><code>search.candidates_per_arm</code></td><td>20</td><td>BM25·벡터 각 후보 수</td></tr>
+<tr><td><code>search.exact_vector</code></td><td>true</td><td>벡터 쪽 정확한 거리 계산(HNSW 근사 색인 안 씀, 11-23)</td></tr>
+<tr><td><code>coding.search_k</code> / <code>search_record_k</code></td><td>3 / 10</td><td>S1 쓰는 수 / 기록 수</td></tr>
+<tr><td><code>coding.related_per_doc</code> / <code>related_max_sections</code></td><td>2 / 6</td><td>S1 따라가기</td></tr>
+<tr><td><code>coding.hyde_max_chars</code> / <code>jd_keywords_max</code></td><td>500 / 12</td><td>S1 HyDE 길이, JD 키워드 수</td></tr>
+<tr><td><code>coding.search_max</code> / <code>search_extra_max_chars</code></td><td>2 / 200</td><td>S1 검색 횟수, 덧붙임 길이</td></tr>
+<tr><td><code>coding.band_cuts</code> / <code>band_adjust_max</code></td><td>{low 40, high 80} / 5</td><td>화상 시작 난이도(3번 환산 점수), LLM 조정 ±5</td></tr>
+<tr><td><code>s2.pass_score</code> / <code>fail_score</code></td><td>70 / 40</td><td>꼬리 기준 / 재질문 기준</td></tr>
+<tr><td><code>s2.ce_min</code></td><td>0.4</td><td>꼬리 허용 CE</td></tr>
+<tr><td><code>s2.nli</code></td><td>contradict 0.3, entail 0.6</td><td>꼬리 모순 판정</td></tr>
+<tr><td><code>s2.near_line</code></td><td>[65, 74]</td><td>"기준선 근처" 표시만</td></tr>
+<tr><td><code>s2.max_tail_depth</code> / <code>retry_per_topic</code> / <code>rewrite_max</code></td><td>2 / 1 / 1</td><td>꼬리 깊이, 재질문, 고쳐 쓰기</td></tr>
+<tr><td><code>s2.q_max_chars</code> / <code>card_max_chars</code></td><td>110 / 200</td><td>질문·카드 글자 수</td></tr>
+<tr><td><code>s2.dup_overlap</code></td><td>0.5</td><td>앞 질문 겹침</td></tr>
+<tr><td><code>s2.total_items</code> / <code>tech_items</code></td><td>10 / 8</td><td>문항 수</td></tr>
+<tr><td><code>s2.search_k</code></td><td>topics 40, main 5, tail 2, tail_pref 1, retry 1</td><td>S2 주제 순서·본 질문 후보·꼬리·꼬리 1 상세판·재질문 검색 수</td></tr>
+<tr><td><code>s2.evidence_chunks</code> / <code>eval_docs</code></td><td>main 4, tail_situation 3, eval 8 / 2</td><td>프롬프트에 넣는 근거 섹션 수, 답변 평가 근거 문서 수</td></tr>
+<tr><td><code>s2.answer_chars</code></td><td>chain 600, eval 2000</td><td>프롬프트에 넣는 답변 글자 수(대화 이어 보기·재질문·보충 / 답변 평가)</td></tr>
+<tr><td><code>s2.experience_units</code> / <code>repeat_overlap</code></td><td>6 / 0.6</td><td>본 질문 프롬프트의 경험 단위 수, 반복 답변 겹침</td></tr>
+<tr><td><code>s2.tail_fusion</code></td><td>enabled true, min_concepts 2, max_concepts 4, per_concept_k 5, concept_min_chars 4, concept_max_tokens 500</td><td>RAG-Fusion(11-23 켬). <code>min_concepts</code>는 RC-12 라우터 값(바꿀 때는 계정주 결정)</td></tr>
+<tr><td><code>s0.fit_rank_max</code></td><td>3</td><td>S0-17 업무 가능성 후보(BM25·벡터 모두 이 순위 안)</td></tr>
+<tr><td><code>agent.answer_chars_to_agent</code></td><td>600</td><td>에이전트에 주는 가린 답변 길이</td></tr>
+<tr><td><code>llm.external</code></td><td>anthropic, claude-sonnet-5-5</td><td>외부 모델</td></tr>
+<tr><td><code>llm.internal</code></td><td>ollama, qwen3:8b, num_ctx 12288</td><td>사내 모델(11-21)</td></tr>
+<tr><td><code>models.ce</code> / <code>models.nli</code></td><td>BAAI/bge-reranker-v2-m3 / MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7</td><td>서버 안 모델</td></tr>
+<tr><td><code>doc_agent.llm</code></td><td>external</td><td>편입 LLM(시험 판)</td></tr>
+<tr><td><code>doc_agent.thresholds</code></td><td>hr_ratio_non_tech 0.5, hr_ratio_check 0.15</td><td>편입 분류</td></tr>
+<tr><td><code>tracing.langsmith_full</code></td><td>true</td><td>기밀 포함 전체 추적(실제 지원자 전에 false)</td></tr>
+<tr><td>DB <code>retrieval_pairs.top_k</code></td><td>5·5·3·3·3·3·3</td><td>S0 짝 7개(마지막 hyde_talent 3 — 코드는 5를 씀, 9절 ⑨)</td></tr>
+</table>
+<p class="small">S2 검색 수·근거 섹션 수·반복 답변 겹침은 11-22·23에 설정으로 옮겼다. 아직 코드에 남은 숫자(설정에 없음, 11-23 소스 확인): S0 검색 단위 100자·요약 70%(<code>s0/units.py</code> <code>MIN_CHARS</code>·<code>SUMMARY_RATIO</code>), 거꾸로 짝 상위 3(<code>s0/retrieve.py</code>), handoff TAL-02 검색 5(<code>s0/handoff.py</code>), 인용 확인 4글자·70%(<code>checks.quote_present</code> 기본 인자), BM25 토큰 캐시 8192, 줄이기 2차 한도 0.8배(<code>checks.py</code>). RC-06·R8과 다르다(9절 ⑨).</p>
+
+<!-- ============================================================ -->
+<h2>8. 측정 결과 요약</h2>
+<div class="warn">직무마다 1명 × 1판이라 흔들림이 크다. 같은 지원자도 판마다 기술 점수가 47~69점으로 움직였다. 아래 숫자로 좋고 나쁨을 가르지 않는다(<code>data/measure_records.md</code>).</div>
+
+<h3>8.1 꼬리 상황 카드 ①~⑥ (qwen3.5:4b, 5개 직무 × 1판)</h3>
+<table>
+<tr><th>측정</th><th>날짜</th><th>바꾼 것</th><th>꼬리</th><th>안전 틀</th><th>예/아니오</th><th>카드 붙음</th><th>카드 '회사…'</th><th>꼬리 점수</th><th>기술 점수</th><th>사내 평가 실패</th></tr>
+<tr><td>①</td><td>11-19</td><td>카드 전(기준)</td><td>18</td><td>7</td><td>0</td><td>0</td><td>0</td><td>48.0</td><td>53.2</td><td>2</td></tr>
+<tr><td>②</td><td>11-19</td><td>꼬리 카드 1차</td><td>19</td><td>7</td><td>4</td><td>11</td><td>5</td><td>52.3</td><td>55.3</td><td>3</td></tr>
+<tr><td>③</td><td>11-19</td><td>카드 출처 금지, 끝말, 이유를 말로</td><td>19</td><td>6</td><td>1</td><td>5</td><td>0</td><td>45.6</td><td>52.1</td><td>2</td></tr>
+<tr><td>④</td><td>11-19</td><td>카드 1회 고쳐 쓰기, 이 상황 맞춤</td><td>20</td><td>4</td><td>2</td><td>16</td><td>0</td><td>58.2</td><td>60.9</td><td>7</td></tr>
+<tr><td>⑤</td><td>11-20</td><td>끝말 2차, 카드 방법 금지, <b>num_ctx 12288</b></td><td>19</td><td>4</td><td>0</td><td>15</td><td>1</td><td>53.4</td><td>55.8</td><td><b>0</b></td></tr>
+<tr><td>⑥</td><td>11-20</td><td>질문은 카드 상황에 대해</td><td>20</td><td>7</td><td>1</td><td>13</td><td>1</td><td>51.6</td><td>55.6</td><td><b>0</b></td></tr>
+</table>
+<ul>
+<li>①~④의 사내 평가 실패는 num_ctx 4096 때문이었다. ⑤부터 0건.</li>
+<li>⑤·⑥의 카드 '회사…' 1건, ⑥의 예/아니오 1건은 그 뒤 점검에 더한 낱말로 다시 센 것이다. 지금 코드에서는 걸린다.</li>
+<li>⑥: 카드가 붙은 13개 중 12개가 카드 상황을 다뤘다. 안전 틀은 4 → 7개(원인 못 가림, 계정주 결정으로 둠).</li>
+</ul>
+
+<h3>8.2 사내 모델 4b vs 8b</h3>
+<table>
+<tr><th>측정</th><th>조건</th><th>꼬리</th><th>안전 틀</th><th>예/아니오</th><th>카드</th><th>꼬리 점수</th><th>기술 점수</th><th>사내 평가 실패</th><th>한 판(초)</th></tr>
+<tr><td>11-19 4b</td><td>카드 전, num_ctx 4096</td><td>18</td><td>7</td><td>—</td><td>—</td><td>—</td><td>53.2</td><td>—</td><td>697</td></tr>
+<tr><td>11-19 8b</td><td>같음</td><td>23</td><td>4</td><td>—</td><td>—</td><td>—</td><td>68.9</td><td>—</td><td>1205</td></tr>
+<tr><td>⑥ 4b</td><td>카드, num_ctx 12288, 지원자 v1</td><td>20</td><td>7</td><td>1</td><td>13</td><td>51.6</td><td>55.6</td><td>0</td><td>692</td></tr>
+<tr><td>⑦ 8b</td><td>같음</td><td>23</td><td>4</td><td>0</td><td>18</td><td>70.8</td><td>69.7</td><td>0</td><td>1837</td></tr>
+<tr><td>4b v3</td><td>지원자 v3(5~7문장)</td><td>18</td><td>6</td><td>0</td><td>12</td><td>48.8</td><td>55.2</td><td>1</td><td>671</td></tr>
+<tr><td>8b v3</td><td>같음</td><td>23</td><td>5</td><td>0</td><td>16</td><td>67.3</td><td>67.1</td><td>0</td><td>1707</td></tr>
+</table>
+<ul>
+<li>사내 호출 한 번(중앙값, ⑥·⑦): 꼬리 평가 4b 24.6초 → 8b 189.5초, 꼬리 질문 4b 12.9초 → 8b 75.7초. 8b는 num_ctx 12288에서 GPU(GTX 1660 SUPER 6GB)에 59%만 올라가 나머지를 CPU로 돈다.</li>
+<li><b>점수가 오른 것을 '8b가 낫다'로 읽으면 안 된다.</b> 꼬리 답변을 채점하는 모델도 사내 모델이라 생성 모델과 채점 모델이 함께 바뀌었다.</li>
+<li>8b에서 점검이 못 잡은 것: "…관련이 있을 수 있는가요?"(예/아니오) 2건, 카드에 원인을 "추정됩니다"로 쓴 것 1건, 카드가 질문 꼴 1건, 카드·질문 어긋남 1~2건, 오타·반말 카드.</li>
+<li>4b v3 사내 평가 실패 1건: 시험 DB가 지워져 이유가 남지 않았다.</li>
+<li>가상 지원자 프롬프트 v2(7문장 이하)·v3(5~7문장): 본 질문 답(외부 모델)은 중앙 7문장이지만 7문장 넘는 답이 남는다. 프롬프트만으로 다 지켜지지 않는다.</li>
+</ul>
+
+<h3>8.3 전 구간 실행</h3>
+<table>
+<tr><th>날짜</th><th>무엇</th><th>사내 모델</th><th>결과</th></tr>
+<tr><td>11-18</td><td>문서 → 최종, 지원자 3명(test_e2e_real)</td><td>4b</td><td>통과, 34분</td></tr>
+<tr><td>11-20</td><td>계정주 논문 PDF → 백엔드 공고 → 최종, 지원자 3명, LangSmith 추적 켬(test_e2e_paper)</td><td>4b(num_ctx 12288)</td><td>통과, 45분, LLM 221회(D 37·S0 18·S1 27·S2 135·S3 4), 실패 0</td></tr>
+</table>
+<p class="small">8b 전 구간은 11-20 1회(논문 2611.26503v1.pdf, 53분, LLM 250회, 통과). 다만 그 시험은 답변을 미리 정한 글로 넣어 점수가 70점 아래라 꼬리 질문이 생기지 않았고, 사내 모델 호출은 0회였다. 검색 자체의 지표(Recall@3 등, CT-13 수용 기준)를 잰 기록도 <code>measure_records.md</code>에는 없다.</p>
+
+<!-- ============================================================ -->
+<h3>8.4 검색 측정 도구(11-24)</h3>
+<p>실행 동작에는 영향이 없는 측정 도구다(decisions.md "검색 순위 고정" 11-24).</p>
+<table>
+<tr><th style="width:24%">도구</th><th>무엇</th></tr>
+<tr><td><code>tools/retrieval_eval_build.py</code></td><td>평가 세트를 만든다. <code>data/retrieval_eval/eval_set_v1.json</code>: 53건(실제 질의 11·합성 42), 범위 s0_jdcheck·s1_units·s2_main·s2_tail1·s2_tail2. 정답은 메타데이터에서 기계적으로 뽑은 <b>초안이고 계정주 검토 전</b>이다</td></tr>
+<tr><td><code>tools/retrieval_eval.py</code></td><td>공용 <code>search()</code> 로 세트를 돌려 recall@k·success@k·hit@1·MRR·nDCG@k·precision@k 를 범위별로 낸다. 결과는 <code>data/retrieval_eval/&lt;실행&gt;/</code>. 시험 <code>tests/test_retrieval_eval.py</code></td></tr>
+<tr><td><code>tools/fusion_compare/</code></td><td>꼬리 RAG-Fusion 끔/켬 비교(<code>run_compare.py</code>·<code>summarize.py</code>). 11-23 결과는 <code>data/fusion_compare/2026-11-23/</code>(<code>summary.md</code>·<code>summary.json</code>)</td></tr>
+</table>
+<p>기준선(<code>data/retrieval_eval/20261124-baseline/summary.md</code>, Fusion 끔·exact_vector 켬, 동점 고치기 전): 전체 recall@k 0.78, MRR 0.84. 가장 약한 범위는 s1_units(recall@k 약 0.49 — 실제 2건 0.24·합성 9건 0.54). 정답 세트가 초안이라 계정주 검토 전에는 이 숫자로 판단하지 않는다. 같은 폴더에 exact_vector 끔·Fusion 켬·동점 고친 뒤 3회 실행 결과도 있다.</p>
+<h2>9. TRD와 다른 곳</h2>
+<table>
+<tr><th style="width:4%">#</th><th style="width:22%">항목</th><th style="width:26%">TRD</th><th>구현</th><th style="width:14%">근거</th></tr>
+<tr><td>①</td><td>꼬리 질문의 상황 카드</td><td>IV-12: 본 질문만 상황 카드(200자) + 질문</td><td>꼬리 1·2에도 카드. 카드 점검·1회 고쳐 쓰기·200자 맞추기, 걸리면 카드만 뺌. 카드도 NLI 전제에 들어간다</td><td>계정주 11-19</td></tr>
+<tr><td>②</td><td>RAG-Fusion</td><td>07 7.2·07a 3.2: 답변이 개념 2개 이상이면 개념마다 검색해 RRF로 합친 상위 2. RC-12 라우터 값은 설정에</td><td><b>11-23 구현하고 켬</b>(이제 TRD와 같음). 라우터 <code>s2.tail_fusion.min_concepts</code> 2, 개념 나누기는 사내 모델, 합친 상위 2. TRD에 없는 것: 개념 구절을 답변 원문에 그대로 있는 것만 쓰는 코드 검사, 상한 4개</td><td>decisions.md S2 꼬리 검색 행(11-23)</td></tr>
+<tr><td>③</td><td>1차 재정렬 점수</td><td>07 7.2·S0-13: 1차는 재정렬 점수를 붙임(순위는 RRF 그대로)</td><td><b>11-24 구현</b>: 최종 근거마다 bge-reranker 점수를 <code>resume_evidence.rerank_score</code> 에 붙인다. 순위·판정은 그대로. 설정 <code>s0.rerank</code>. 실패하면 <code>rerank_skipped</code> 로 적고 점수 없이 진행. 상세 화면은 점수와 주의 문구를 보인다</td><td><code>app/s0/retrieve.py:4,87-126</code> · <code>tests/test_s0.py::test_S0_13_*</code></td></tr>
+<tr><td>④</td><td>NLI 중간 구간</td><td>FR-77 ②: 인용 확인 → 모순 ≥0.3 탈락, 함의 ≥0.6 통과, 그 사이는 사내 LLM 판정</td><td>모순 ≥0.3 AND 함의 &lt;0.6이면 안전 틀, 그 밖은 통과. 사이 구간의 LLM 판정 없음. 인용 확인은 ⑤ 코드 점검(<code>no_quote</code>)으로 옮겨져 있다</td><td><code>checks.finalize_tail</code></td></tr>
+<tr><td>⑤</td><td>금지어 처리</td><td>FR-77 ③·RC-26: LLM으로 1회 고친 뒤 남으면 코드가 가림</td><td>곧바로 코드가 "해당 시스템"으로 가린다(LLM 고치기는 ⑤ 고쳐 쓰기 경로가 대신한다고 주석)</td><td><code>checks.py</code> 212·214행</td></tr>
+<tr><td>⑥</td><td>겹침 검사</td><td>IV-41: (같은 주제 앞 질문 겹침 최대 + 직전 답변 겹침) ≥0.5면 1회 다시 만들기</td><td>앞 기술 질문 전체와의 3글자 겹침 최대만 본다(답변 겹침 안 더함). 다시 만들기 뒤 고쳐 쓰기 1회 더</td><td>계정주 11-16</td></tr>
+<tr><td>⑦</td><td>주제 재사용</td><td>IV-10·07a 3.1: 같은 주제를 본 질문으로 두 번 쓰지 않는다</td><td>주제를 다 쓰면 다음 바퀴로 같은 주제를 다시 쓴다(같은 사건은 피함)</td><td>계정주 11-16</td></tr>
+<tr><td>⑧</td><td>LangSmith 범위</td><td>RC-24: tier 3·0 호출만 추적</td><td>decisions N49·LG-61대로 시험 판은 기밀 포함 전체 추적(<code>langsmith_full: true</code>). 문서 우선순위상 decisions가 이긴다</td><td>N49</td></tr>
+<tr><td>⑨</td><td>기준값 위치</td><td>RC-06·R8: k·후보 수·상위 개수·임계값은 설정에서</td><td>S2 쪽은 설정으로 옮겼다. 7절 끝의 S0·점검 숫자는 코드에 남아 있다. handoff는 TAL-02 검색을 k=5로 하고 <code>retrieval_pairs.hyde_talent.top_k</code>(3)를 읽지 않는다. 업로드 크기·D 길이 범위 같은 장치 값은 코드에 둔다는 결정이 있으나 위 숫자들은 그 목록에 없다</td><td>소스 확인, decisions.md "검색·금지어(③ 뒤)" ③</td></tr>
+<tr><td>⑩</td><td>한쪽 팔 실패</td><td>RC-N03: 임베딩 서버가 실패하면 BM25만으로 진행하고 표시</td><td><code>search()</code>에 대체 경로 없음(예외). S0 짝 검색은 그 칸 0건 + <code>dense_failed</code>. BM25만 진행은 거꾸로 짝뿐</td><td><code>search.py</code>, <code>s0/retrieve.py</code> <b>11-24 에도 열린 문제</b>: 계정주가 이번에는 문서만 고치기로 했고 코드는 그대로다(RC-N03 <b>부분</b>).</td></tr>
+<tr><td>⑪</td><td>임베딩 모델 불일치</td><td>RC-47: 다르면 섞어 비교하지 않음(<code>embed_model_mismatch</code>)</td><td><b>11-23 구현</b>. 공용 <code>search()</code>가 다른 모델의 청크 벡터를 벡터 비교에서 빼고(BM25에는 남김) 뺀 수를 기록한다. S0 거꾸로 짝은 이력서 단위 벡터를 같은 기준으로 뺀다. TRD와 다른 점: 멈추지 않고 빼고 진행한다. <code>embed_check.check_corpus</code>(판 안에 다른 모델이 있으면 멈춤)는 만들어 두었지만 부르는 곳이 없다(모듈 머리말의 "1차는 check_corpus로 멈춘다"는 코드와 다름)</td><td><code>search.py</code>, <code>service/embed_check.py</code></td></tr>
+<tr><td>⑫</td><td>본 질문 top-k</td><td>FR-79: 본 질문 1</td><td>후보 5개를 에이전트에 보이고, 기본은 1개를 쓴다. 에이전트가 <code>doc_ids</code>를 여러 개 주면 개수를 막는 코드가 없다(후보 안인지만 확인)</td><td><code>toolbox._make_main</code></td></tr>
+<tr><td>⑬</td><td>편입한 3급 문서의 stages</td><td>07 7.5: 01_3급프로젝트는 1차 비교에도 쓴다(씨앗은 <code>1차|2차</code>)</td><td>D가 만드는 <code>project3</code>는 <code>stages=2차</code>만이라 1차 검색에 나오지 않는다(장애 공개판은 <code>1차|2차</code>)</td><td><code>app/d/vocab.py</code></td></tr>
+<tr><td>⑭</td><td>07a 5절 ②·③</td><td>본 질문 "이력서" 칸, hyde_talent에 지원동기 — 확인할 것</td><td>② 경력 수행 직무 + 프로젝트(제목·역할·과정과 성과)의 경험 단위(제안대로). ③ 지원동기는 넣지 않는다(입사후포부·성격만). 계정주 확인 기록은 확인 못 함</td><td><code>s2/context._flatten</code>, <code>s0/handoff.py</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>10. 계정주가 정할 것 · 보류</h2>
+<table>
+<tr><th style="width:4%">#</th><th style="width:26%">항목</th><th>지금 상태</th><th style="width:26%">선택지</th></tr>
+<tr><td>1</td><td>8b 지연</td><td>11-21에 8b로 정함. 한 판 약 1,700~1,840초, 꼬리 평가 한 번 약 190초. 지연 예산은 미정(07 7.9)</td><td>그대로 / num_ctx 줄여 GPU 100% 확인 / 4b로 되돌림</td></tr>
+<tr><td>2</td><td>8b가 빠져나간 점검</td><td>"…있을 수 있는가요?", 카드의 "…추정됩니다", 질문 꼴 카드가 지금 코드에서 걸리지 않는다</td><td>끝말·<code>CARD_CAUSE</code>·카드 물음 꼴 점검 보강 / 그대로 기록만</td></tr>
+<tr><td>3</td><td>RAG-Fusion(9절 ②)</td><td>11-23 계정주가 켬(끔/켬 비교 10건). 정함</td><td>—(남은 것: 켠 상태의 전체 재측정, 8번)</td></tr>
+<tr><td>4</td><td>NLI 중간 구간·금지어 LLM 1회(9절 ④⑤)</td><td>코드 판정만</td><td>TRD대로 사내 LLM 판정 추가 / 지금 방식 확정</td></tr>
+<tr><td>5</td><td>1차 재정렬 점수(9절 ③)</td><td>11-24 에 정함·구현(decisions.md "검색 보완 4건" ④)</td><td>—</td></tr>
+<tr><td>6</td><td>코드에 남은 숫자(9절 ⑨)</td><td>S2는 옮김. S0·점검 숫자 몇 개가 남음</td><td>설정으로 옮김(값은 그대로) / 그대로</td></tr>
+<tr><td>7</td><td>pgvector 필터 검색</td><td>11-23 정함: 정확한 거리 계산(<code>search.exact_vector: true</code>). 필터 안 청크 전부와 거리를 재므로 후보가 모자라는 문제는 없다. 대신 코퍼스가 커지면 느려질 수 있다(실측 안 함)</td><td>판매용에서 코퍼스가 커지면 다시 봄</td></tr>
+<tr><td>8</td><td>재측정</td><td>N39: 운영 전환 전 S2 3명 × 10판. 지금 측정은 직무마다 1판. 꼬리 질문까지 사내 8b로 도는 전 구간과 RAG-Fusion을 켠 상태의 전체 측정은 아직(Fusion은 끔/켬 10건 비교만)</td><td>LangSmith 켠 뒤 전체 재측정(13단계 결정)</td></tr>
+<tr><td>9</td><td>편입 3급 문서의 1차 사용(9절 ⑬)</td><td>2차만</td><td><code>1차|2차</code>로 맞춤 / 지금대로</td></tr>
+<tr><td>10</td><td>추적 끄기</td><td><code>tracing.langsmith_full: true</code></td><td>실제 지원자·실제 회사 문서 전에 false(계정주가 켜고 끈다)</td></tr>
+<tr><td>11</td><td>TRD 7.9 미정 항목</td><td>40·70 기준값의 흔들림, 난이도·깊이 가중치, 지연 예산, 테스트 결과(05) 자동 편입, 2차분 제품</td><td>—</td></tr>
+</table>
+
+<p class="small">확인 못 한 것: RAG-Fusion 끔/켬 비교 10건의 원 기록(decisions.md의 수치만 옮김), 정확한 거리 계산의 검색 시간, 판 1110c의 실제 DB 행 수(문서 값만 옮김), CE 입력에 카드를 합친 날짜, 2.4절 forbid 확인 조건의 동치 여부, 검색 지표(Recall@3), 계정주의 07a 5절 ②·③ 확인 기록. 이 문서를 쓰는 동안 시험·서버·LLM은 돌리지 않았다.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'neutral'});</script>
+</body>
+</html>

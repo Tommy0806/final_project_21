@@ -1,0 +1,342 @@
+{
+ "case": "h06",
+ "family": "AI",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "heap",
+   "partial": 45.0,
+   "quality": "하",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "자료구조 선택",
+    "시간 복잡도"
+   ],
+   "algorithms": [
+    "sort"
+   ],
+   "failed_groups": [
+    4,
+    5
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "twoptr",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "twoptr"
+   ],
+   "failed_groups": []
+  }
+ ],
+ "summary_text": "1번(우선순위 큐/힙): 점수 45, 사용 알고리즘 ['정렬'], 약점 태그 ['자료구조 선택', '시간 복잡도'], 실패 그룹 [4, 5]\n2번(투 포인터/슬라이딩 윈도우): 점수 100, 사용 알고리즘 ['투 포인터/슬라이딩 윈도우'], 약점 태그 없음, 실패 그룹 없음",
+ "needed": [
+  "heap"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "types": [
+     "prefix",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: Python 반복문과 배열 연산의 비용 차이를 알고 연산량을 줄일 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 벡터화, vectorization, NumPy, 연산량\n- 코딩 테스트 증거: 그룹5 영상 메타데이터 10만 행 입력에서 시간 초과, 접근 오류(행마다 파이썬 반복으로 통계 계산). 코드 리뷰 '복잡도'와 '언어 관용법' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 누적 합, 투 포인터/슬라이딩 윈도우\n- 화상 면접 질문 방향: 전처리 코드가 느릴 때 병목을 찾는 순서와 반복문을 배열 연산으로 바꾼 경험을 묻는다."
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-06",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-06 슬라이딩 윈도우 집계",
+    "types": [
+     "prefix",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 시계열 데이터에서 구간 합과 이동 평균을 효율적으로 계산할 수 있는 분.\n- 역량 키워드: 슬라이딩 윈도우, sliding window, 누적 합, prefix sum, 이동 평균, 시계열\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류(구간마다 다시 합산). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 누적 합\n- 화상 면접 질문 방향: 분 단위 접속 기록에서 최근 10분 요청 수를 실시간으로 갱신하는 방법을 설명하는지 본다."
+   },
+   {
+    "chunk_id": "UNT-A32#s1",
+    "doc_id": "UNT-A32",
+    "heading": "UNT-A32 여러 검색기 결과 합치기 (우선순위 큐/힙)",
+    "types": [
+     "heap"
+    ],
+    "related": [
+     "PUB-09"
+    ],
+    "text": "### 설명서\n사내 문서 검색 도우미는 문서를 키워드 검색기, 의미 검색기, 제목 검색기로 동시에 찾는다. 각 검색기는 (점수, 문서ID) 목록을 점수 내림차순으로 돌려준다. 점수는 0~1로 맞춰져 있다. 같은 문서가 여러 검색기에서 나오면 가장 높은 점수 하나만 남긴다. 출력은 합친 결과의 상위 K개 문서ID이며, 점수가 같으면 앞 검색기, 같은 검색기 안에서는 앞 순위를 먼저 둔다.\n목록마다 맨 앞 항목만 힙에 넣고, 하나를 꺼낼 때마다 그 목록의 다음 항목을 넣는 K-way 병합을 쓴다. 상위 K개만 필요하므로 모든 결과를 합쳐 정렬하지 않아도 된다. 시간은 O((K+D) log L)이고, L은 검색기 수, D는 건너뛴 중복 수다. 이미 낸 문서는 집합으로 걸러 낸다. K가 0 이하이거나 목록이 비면 빈 목록이다. 이 코드는 중복 문서를 걸러 낸 뒤 다음 항목을 넣지 않아 그 목록이 멈추는 실수를 막는다.\n연결 약점 태그: 자료구조 선택, 시간 복잡도\n\n### 코드\n```python\nimport heapq\n\n\ndef merge_topk(result_lists, k):\n    \"\"\"점수 내림차순 목록들을 합쳐 중복 없는 상위 k개 문서ID를 돌려준다.\"\"\"\n    heap = []\n    for li, results in enumerate(result_lists):\n        if results:\n            score, doc = results[0]\n            heapq.heappush(heap, (-score, li, 0, doc))\n    picked, seen = [], set()\n    while heap and len(picked) < k:\n        neg, li, pos, doc = heapq.heappop(heap)\n        if doc not in seen:\n            seen.add(doc)\n            picked.append(doc)\n        if pos + 1 < len(result_lists[li]):  # 중복이어도 다음 항목은 넣는다\n            score, nxt = result_lists[li][pos + 1]\n            heapq.heappush(heap, (-score, li, pos + 1, nxt))\n    return picked\n\n\nif __name__ == \"__main__\":\n    kw = [(0.9, \"D3\"), (0.5, \"D1\")]\n    sem = [(0.9, \"D7\"), (0.8, \"D3\"), (0.4, \"D2\")]\n    print(merge_topk([kw, sem], 3))  # ['D3', 'D7', 'D1']\n    print(merge_topk([[], []], 2))   # []\n```"
+   }
+  ],
+  "queries": {
+   "vector": "시간 복잡도 자료구조 선택 정렬 투 포인터/슬라이딩 윈도우 우선순위 큐/힙",
+   "bm25": "시간 복잡도 자료구조 선택 정렬 투 포인터/슬라이딩 윈도우 그룹4 그룹5 우선순위 큐/힙 모델 경량화 model compression 양자화 시간 복잡도 time complexity 벡터화 해시 hash 딕셔너리 객체 탐지 object detection 실시간 추론"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "rrf_rank": 1,
+    "rrf_score": 0.032,
+    "bm25_rank": 2,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-06",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-06 슬라이딩 윈도우 집계",
+    "rrf_rank": 2,
+    "rrf_score": 0.03151,
+    "bm25_rank": 5,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "UNT-A32#s1",
+    "doc_id": "UNT-A32",
+    "heading": "UNT-A32 여러 검색기 결과 합치기 (우선순위 큐/힙)",
+    "rrf_rank": 3,
+    "rrf_score": 0.03132,
+    "bm25_rank": 7,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-02",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-02 해시 기반 집계",
+    "rrf_rank": 4,
+    "rrf_score": 0.03078,
+    "bm25_rank": 6,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-22",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-22 하이브리드 검색 점수 결합",
+    "rrf_rank": 5,
+    "rrf_score": 0.03009,
+    "bm25_rank": 8,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-28",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-28 경로 비용 함수 설계",
+    "rrf_rank": 6,
+    "rrf_score": 0.02964,
+    "bm25_rank": 9,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-19",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-19 실시간 장애물 인식",
+    "rrf_rank": 7,
+    "rrf_score": 0.02903,
+    "bm25_rank": 3,
+    "vec_rank": 16
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-26",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-26 하이퍼파라미터 탐색 가지치기",
+    "rrf_rank": 8,
+    "rrf_score": 0.02837,
+    "bm25_rank": 10,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 9,
+    "rrf_score": 0.02808,
+    "bm25_rank": 16,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "UNT-A02#s1",
+    "doc_id": "UNT-A02",
+    "heading": "UNT-A02 히트맵 영역 묶기 (DFS/BFS)",
+    "rrf_rank": 10,
+    "rrf_score": 0.0276,
+    "bm25_rank": 11,
+    "vec_rank": 14
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 실시간 작업 대기열 우선순위 처리 모듈\n업무 상황: 처리 요청이 계속 들어오고, 매번 가장 급한 요청 하나를 꺼내 처리해야 한다. 요청이 수십만 건이라 새 요청마다 전체를 다시 정렬하면 시간이 부족하다.\n쓰는 알고리즘: 우선순위 큐(힙). 삽입과 최우선 항목 꺼내기를 각각 O(log N)에 처리한다. 필요하면 우선순위 부호를 바꿔 최대 힙처럼 쓴다.\n흔한 실수: 매번 정렬해 O(N log N)을 반복한다. 최소 힙과 최대 힙 방향을 혼동한다. 큰 입력에서 시간 초과가 나는 것을 놓친다.",
+  "hyde_s": 6.66,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "types": [
+     "prefix",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: Python 반복문과 배열 연산의 비용 차이를 알고 연산량을 줄일 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 벡터화, vectorization, NumPy, 연산량\n- 코딩 테스트 증거: 그룹5 영상 메타데이터 10만 행 입력에서 시간 초과, 접근 오류(행마다 파이썬 반복으로 통계 계산). 코드 리뷰 '복잡도'와 '언어 관용법' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 누적 합, 투 포인터/슬라이딩 윈도우\n- 화상 면접 질문 방향: 전처리 코드가 느릴 때 병목을 찾는 순서와 반복문을 배열 연산으로 바꾼 경험을 묻는다."
+   },
+   {
+    "chunk_id": "UNT-A32#s1",
+    "doc_id": "UNT-A32",
+    "heading": "UNT-A32 여러 검색기 결과 합치기 (우선순위 큐/힙)",
+    "types": [
+     "heap"
+    ],
+    "related": [
+     "PUB-09"
+    ],
+    "text": "### 설명서\n사내 문서 검색 도우미는 문서를 키워드 검색기, 의미 검색기, 제목 검색기로 동시에 찾는다. 각 검색기는 (점수, 문서ID) 목록을 점수 내림차순으로 돌려준다. 점수는 0~1로 맞춰져 있다. 같은 문서가 여러 검색기에서 나오면 가장 높은 점수 하나만 남긴다. 출력은 합친 결과의 상위 K개 문서ID이며, 점수가 같으면 앞 검색기, 같은 검색기 안에서는 앞 순위를 먼저 둔다.\n목록마다 맨 앞 항목만 힙에 넣고, 하나를 꺼낼 때마다 그 목록의 다음 항목을 넣는 K-way 병합을 쓴다. 상위 K개만 필요하므로 모든 결과를 합쳐 정렬하지 않아도 된다. 시간은 O((K+D) log L)이고, L은 검색기 수, D는 건너뛴 중복 수다. 이미 낸 문서는 집합으로 걸러 낸다. K가 0 이하이거나 목록이 비면 빈 목록이다. 이 코드는 중복 문서를 걸러 낸 뒤 다음 항목을 넣지 않아 그 목록이 멈추는 실수를 막는다.\n연결 약점 태그: 자료구조 선택, 시간 복잡도\n\n### 코드\n```python\nimport heapq\n\n\ndef merge_topk(result_lists, k):\n    \"\"\"점수 내림차순 목록들을 합쳐 중복 없는 상위 k개 문서ID를 돌려준다.\"\"\"\n    heap = []\n    for li, results in enumerate(result_lists):\n        if results:\n            score, doc = results[0]\n            heapq.heappush(heap, (-score, li, 0, doc))\n    picked, seen = [], set()\n    while heap and len(picked) < k:\n        neg, li, pos, doc = heapq.heappop(heap)\n        if doc not in seen:\n            seen.add(doc)\n            picked.append(doc)\n        if pos + 1 < len(result_lists[li]):  # 중복이어도 다음 항목은 넣는다\n            score, nxt = result_lists[li][pos + 1]\n            heapq.heappush(heap, (-score, li, pos + 1, nxt))\n    return picked\n\n\nif __name__ == \"__main__\":\n    kw = [(0.9, \"D3\"), (0.5, \"D1\")]\n    sem = [(0.9, \"D7\"), (0.8, \"D3\"), (0.4, \"D2\")]\n    print(merge_topk([kw, sem], 3))  # ['D3', 'D7', 'D1']\n    print(merge_topk([[], []], 2))   # []\n```"
+   },
+   {
+    "chunk_id": "UNT-A24#s1",
+    "doc_id": "UNT-A24",
+    "heading": "UNT-A24 추론 작업 마감 맞추기 (그리디)",
+    "types": [
+     "greedy"
+    ],
+    "related": [
+     "PRJ-MED-3",
+     "INC-MED-01-P",
+     "PUB-04"
+    ],
+    "text": "### 설명서\n루미스캔 추론 서버의 GPU 한 대는 영상 한 건을 정확히 1분에 분석한다. 병원은 영상마다 결과가 필요한 마감 분을 붙여 보낸다. 0분부터 시작해 한 번에 한 건씩 처리할 때, 마감 안에 끝낼 수 있는 영상 수를 가장 많게 하고 싶다. 출력은 처리할 영상 번호를 처리 순서대로 담은 목록이다.\n작업 시간이 모두 1분으로 같으므로 마감이 이른 순으로 정렬한 뒤, 지금까지 고른 수보다 마감이 크면 고르는 그리디로 최적이 된다. 마감이 이른 작업을 먼저 해야 늦은 작업의 여유가 남기 때문이다. 들어온 순서대로 처리하면 급한 영상이 밀린다. 정렬 때문에 O(N log N)이고 N은 최대 5만 건이다. 마감이 0 이하인 영상은 끝낼 수 없어 건너뛴다. 마감이 같으면 번호가 작은 영상을 먼저 본다. 빈 목록은 빈 목록이다. 이 코드는 마감과 같은 분에 끝나는 작업을 실패로 세는 실수를 막는다.\n연결 약점 태그: 그리디 판단, 경계값 처리\n\n### 코드\n```python\ndef schedule_jobs(deadlines):\n    \"\"\"deadlines[i]=영상 i의 마감 분. 마감 안에 끝낼 영상 번호를 처리 순서로.\"\"\"\n    order = sorted(range(len(deadlines)), key=lambda i: (deadlines[i], i))\n    done = []\n    for i in order:\n        # 지금까지 len(done)분을 썼으니 이 작업은 len(done)+1분에 끝난다\n        if len(done) + 1 <= deadlines[i]:  # 마감과 같은 분에 끝나도 성공\n            done.append(i)\n    return done\n\n\nif __name__ == \"__main__\":\n    print(schedule_jobs([2, 1, 2, 1, 3]))  # [1, 0, 4]\n    print(schedule_jobs([0, -1]))          # []\n    print(schedule_jobs([]))               # []\n```"
+   }
+  ],
+  "queries": {
+   "vector": "제목: 실시간 작업 대기열 우선순위 처리 모듈\n업무 상황: 처리 요청이 계속 들어오고, 매번 가장 급한 요청 하나를 꺼내 처리해야 한다. 요청이 수십만 건이라 새 요청마다 전체를 다시 정렬하면 시간이 부족하다.\n쓰는 알고리즘: 우선순위 큐(힙). 삽입과 최우선 항목 꺼내기를 각각 O(log N)에 처리한다. 필요하면 우선순위 부호를 바꿔 최대 힙처럼 쓴다.\n흔한 실수: 매번 정렬해 O(N log N)을 반복한다. 최소 힙과 최대 힙 방향을 혼동한다. 큰 입력에서 시간 초과가 나는 것을 놓친다. 시간 복잡도 자료구조 선택 정렬 투 포인터/슬라이딩 윈도우 우선순위 큐/힙",
+   "bm25": "시간 복잡도 자료구조 선택 정렬 투 포인터/슬라이딩 윈도우 그룹4 그룹5 우선순위 큐/힙 모델 경량화 model compression 양자화 시간 복잡도 time complexity 벡터화 해시 hash 딕셔너리 객체 탐지 object detection 실시간 추론"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-01",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-01 연산량과 벡터화",
+    "rrf_rank": 1,
+    "rrf_score": 0.03175,
+    "bm25_rank": 2,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "UNT-A32#s1",
+    "doc_id": "UNT-A32",
+    "heading": "UNT-A32 여러 검색기 결과 합치기 (우선순위 큐/힙)",
+    "rrf_rank": 2,
+    "rrf_score": 0.03132,
+    "bm25_rank": 7,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "UNT-A24#s1",
+    "doc_id": "UNT-A24",
+    "heading": "UNT-A24 추론 작업 마감 맞추기 (그리디)",
+    "rrf_rank": 3,
+    "rrf_score": 0.02976,
+    "bm25_rank": 12,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "UNT-A02#s1",
+    "doc_id": "UNT-A02",
+    "heading": "UNT-A02 히트맵 영역 묶기 (DFS/BFS)",
+    "rrf_rank": 4,
+    "rrf_score": 0.02947,
+    "bm25_rank": 11,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 5,
+    "rrf_score": 0.02929,
+    "bm25_rank": 16,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-19",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-19 실시간 장애물 인식",
+    "rrf_rank": 6,
+    "rrf_score": 0.02886,
+    "bm25_rank": 3,
+    "vec_rank": 17
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-02",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-02 해시 기반 집계",
+    "rrf_rank": 7,
+    "rrf_score": 0.02885,
+    "bm25_rank": 6,
+    "vec_rank": 13
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-06",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-06 슬라이딩 윈도우 집계",
+    "rrf_rank": 8,
+    "rrf_score": 0.02872,
+    "bm25_rank": 5,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-29",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-29 모델 입력 검증",
+    "rrf_rank": 9,
+    "rrf_score": 0.0284,
+    "bm25_rank": 13,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "CRT-JDC-AI#JDC-AI-26",
+    "doc_id": "CRT-JDC-AI",
+    "heading": "JDC-AI-26 하이퍼파라미터 탐색 가지치기",
+    "rrf_rank": 10,
+    "rrf_score": 0.02817,
+    "bm25_rank": 10,
+    "vec_rank": 12
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-AI#JDC-AI-06": 1,
+  "CRT-JDC-AI#JDC-AI-01": 2,
+  "UNT-A32#s1": 2,
+  "UNT-A24#s1": 1
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": true,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 1
+  },
+  "on": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": true,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 2
+  }
+ }
+}

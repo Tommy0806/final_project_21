@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1차 서류 결과 · 정돌테크</title><link rel="stylesheet" href="/static/light.css">
+<style>.res-card{border-radius:14px;padding:22px 24px;margin-top:14px}.res-card.pass{background:#f0fdf4;border:1px solid #86efac}.res-card.fail{background:#f9fafb;border:1px solid #d1d5db}.res-card.wait{background:#fffbeb;border:1px solid #fde68a}
+.res-card h2{margin:0 0 8px;font-size:21px}.res-card.pass h2{color:#065f46}.kvr{display:grid;grid-template-columns:100px 1fr;gap:8px 16px;margin:14px 0;font-size:14.5px}.kvr dt{color:var(--mut)}.kvr dd{margin:0}.eyebrow{color:#4338ca;font-size:14px}</style></head>
+<body>
+
+<div class="wrap" style="max-width:680px">
+  <div class="eyebrow" id="eyebrow">&nbsp;</div>
+  <h1 class="t" id="ttl" style="margin-top:4px">1차 서류 결과</h1>
+  <div id="box"><div class="muted">불러오는 중…</div></div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+const PID = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop());
+const w = "일월화수목금토";
+const fdt = (iso) => { if (!iso) return "—"; const d = new Date(iso); const h = d.getHours(), ap = h < 12 ? "오전" : "오후"; return `${d.getMonth() + 1}월 ${d.getDate()}일 (${w[d.getDay()]}) ${ap} ${String(h % 12 || 12).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const fd = (iso) => { if (!iso) return "—"; const d = new Date(iso); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+(async () => {
+  await header();                                                                                 // 공통 머리글(위 메뉴 + 알림·내 정보·지원 현황·로그아웃)
+  const r = await api(`/api/me/results/${encodeURIComponent(PID)}/document`);
+  if (r.status === 401) { location.href = `/login?next=${encodeURIComponent(location.pathname)}`; return; }
+  if (!r.ok) { $("box").innerHTML = '<div class="res-card wait"><h2>지원 내역을 찾을 수 없습니다</h2><a class="btn" href="/me/applications">지원 현황으로</a></div>'; return; }
+  const d = r.data; $("ttl").textContent = d.title;
+  if (d.state === "pending") {                                                  // 확정 전: "서류 심사 중" (직접 주소로 들어와도 같다)
+    $("eyebrow").textContent = d.result_at ? `1차 서류 전형 결과 발표 · ${fdt(d.result_at)}` : "";
+    $("box").innerHTML = `<div class="res-card wait"><h2>${esc(d.message || "서류 심사 중입니다")}</h2>
+      <p>${d.result_at ? `아직 결과가 나오지 않았습니다. <b>${fd(d.result_at)}</b>에 안내합니다.` : "결과가 나오면 알림과 메일로 안내합니다."}</p>
+      <a class="btn pri" href="/me/applications">지원 현황으로</a></div>`;
+    return;
+  }
+  $("eyebrow").textContent = `1차 서류 전형 결과 발표 · ${fdt(d.result_at)}`;
+  if (d.state === "pass") {
+    $("box").innerHTML = `<div class="res-card pass"><h2>서류 전형에 합격하셨습니다.</h2>
+      <p>2차 전형(코딩 테스트 + AI 화상 면접)을 아래 기간 안에 원하는 시간에 응시해 주세요.</p>
+      <dl class="kvr"><dt>응시 기간</dt><dd><b>${fdt(d.exam_from)} ~ ${fdt(d.close_at)}</b></dd>
+        <dt>준비 기간</dt><dd>${d.ready_now ? "응시 기간 중입니다" : "지금부터 응시 시작 전까지"}</dd><dt>최종 발표</dt><dd>${fdt(d.announce_at)}</dd></dl>
+      <ul class="list"><li>코딩 테스트를 먼저 보고, 끝나면 AI 화상 면접으로 이어집니다. 언어는 Python 또는 Java입니다.</li>
+        <li>준비물: ${(d.prep || []).map(esc).join(" · ")}. 응시 전에 장치 점검과 본인 확인을 합니다.</li>
+        <li>응시 기간이 되면 지원 현황과 이 화면에서 응시 버튼이 열립니다.</li></ul>
+      <div class="row"><a class="btn pri big ${d.ready_now ? "" : "disabled"}" id="go" ${d.ready_now ? `href="/interview/${d.application_id}/guide"` : 'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>응시하기</a>
+        <a class="btn" href="/me/applications">지원 현황으로</a></div></div>`;
+    return;
+  }
+  $("box").innerHTML = `<div class="res-card fail"><h2>이번 전형에서는 함께하지 못하게 되었습니다.</h2>
+    <p>지원해 주셔서 감사합니다. 점수와 사유는 안내하지 않습니다. 다음 기회에 다시 만나 뵙기를 바랍니다.</p>
+    <p class="muted">제출하신 자료는 ${d.delete_on ? `<b>${fd(d.delete_on)}</b>에 ` : "보관 기한이 지나면 "}삭제됩니다.</p>
+    <a class="btn" href="/me/applications">지원 현황으로</a></div>`;
+})();
+</script></body></html>

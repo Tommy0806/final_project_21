@@ -1,0 +1,354 @@
+{
+ "982:4": {
+  "session": 982,
+  "item": 4,
+  "kind": "tail1",
+  "question": "현재 복합키와 후보 키를 사용해도 일부 거래가 매칭되지 않는 이유는 무엇일까요?",
+  "checks": {
+   "ok": true,
+   "len": 44,
+   "nli": {
+    "neutral": 0.24382627282833502,
+    "entailment": 0.7547139381601767,
+    "contradiction": 0.0014597890114883324
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.0,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "982:5": {
+  "session": 982,
+  "item": 5,
+  "kind": "tail2",
+  "question": "복합키와 후보키로 매칭되지 않는 거래는 필드별 가중치를 적용해 후보로 올릴 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 49,
+   "nli": {
+    "neutral": 0.39014149038457563,
+    "entailment": 0.44289845558621993,
+    "contradiction": 0.1669600540292045
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.31,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": true,
+   "code_flags": [
+    "no_quote"
+   ],
+   "safe_frame": false,
+   "code_flags_after": []
+  }
+ },
+ "982:7": {
+  "session": 982,
+  "item": 7,
+  "kind": "tail1",
+  "question": "이 상황에서 중복 데이터와 지연 데이터를 처리할 때, 복구 시 게이트웨이의 버퍼 재전송이 원인일 가능성에 대해, 어떤 지표나 로그를 통해 구체적으로 확인할 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 94,
+   "nli": {
+    "neutral": 0.01921114003540819,
+    "entailment": 0.9793477661332544,
+    "contradiction": 0.0014410938313374156
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.11,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "982:9": {
+  "session": 982,
+  "item": 9,
+  "kind": "tail1",
+  "question": "이전 답변에서 언급한 승인 시각을 기준으로 중복 결제를 판단하는 방식이, 정산 화면의 매출 오류와 같은 문제를 방지할 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 73,
+   "nli": {
+    "neutral": 0.9199737746391038,
+    "entailment": 0.06575379772295213,
+    "contradiction": 0.014272427637944039
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.11,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "982:10": {
+  "session": 982,
+  "item": 10,
+  "kind": "tail2",
+  "question": "승인 시각을 기준으로 중복 결제를 판단하는 방식이, 취소표 예측 시스템과 같은 상황에서 발생할 수 있는 판매 시점의 공정성 문제를 해결할 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 84,
+   "nli": {
+    "neutral": 0.30377132859315387,
+    "entailment": 0.6933053497534799,
+    "contradiction": 0.0029233216533662066
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.49,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "983:4": {
+  "session": 983,
+  "item": 4,
+  "kind": "tail1",
+  "question": "서버가 수신 즉시 내구성 있는 큐에 데이터를 적재하는 방식은, 참고 상황에서 발생한 대기열 밀림과 디스크 쓰기량 증가 문제에 어떻게 대응하지 못했을까요?",
+  "checks": {
+   "ok": true,
+   "len": 85,
+   "nli": {
+    "neutral": 0.0052556134260888406,
+    "entailment": 0.9927785885303586,
+    "contradiction": 0.001965798043552671
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.08,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "983:5": {
+  "session": 983,
+  "item": 5,
+  "kind": "tail2",
+  "question": "서버가 데이터를 즉시 큐에 저장하는 방식이 대기열 지연과 디스크 부하 문제에 어떻게 무력하게 대응했는가?",
+  "checks": {
+   "ok": true,
+   "len": 73,
+   "nli": {
+    "neutral": 0.611298729973365,
+    "entailment": 0.36950630014363306,
+    "contradiction": 0.019194969883001824
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.96,
+    "attempts": 1,
+    "resolved": "rewrite",
+    "overlap_after": 0.3
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "983:7": {
+  "session": 983,
+  "item": 7,
+  "kind": "tail1",
+  "question": "오프라인 단말에서 QR 읽기 및 입장 처리 시 중복 통과 방지를 위한 로컬 사용 이력 관리 방법은?",
+  "checks": {
+   "ok": true,
+   "len": 55,
+   "nli": {
+    "neutral": 0.00773530215455489,
+    "entailment": 0.9906225749403923,
+    "contradiction": 0.0016421229050528389
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.05,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": true,
+   "code_flags": [
+    "yes_no"
+   ],
+   "safe_frame": false,
+   "code_flags_after": []
+  }
+ },
+ "983:9": {
+  "session": 983,
+  "item": 9,
+  "kind": "tail1",
+  "question": "'먼저 가설을 세우겠습니다. 오류 없이 확률만 한쪽으로 쏠리고 자체 평가는'라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+  "checks": {
+   "ok": true,
+   "len": 78,
+   "nli": {
+    "neutral": 0.024297313667527652,
+    "entailment": 0.9700790027589663,
+    "contradiction": 0.005623683573505882
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.07,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": true,
+   "code_flags": [
+    "yes_no"
+   ],
+   "safe_frame": true,
+   "code_flags_after": [
+    "yes_no"
+   ]
+  }
+ },
+ "984:4": {
+  "session": 984,
+  "item": 4,
+  "kind": "tail1",
+  "question": "'먼저 누락과 중복이 생기는 원인을 가설로 나눠 보겠습니다. 누락은 수신은'라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+  "checks": {
+   "nli": {
+    "neutral": 0.25929440716799773,
+    "entailment": 0.010650228111533707,
+    "contradiction": 0.7300553647204685
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.07,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "safe_frame": true,
+   "nli_verdict": "contradiction"
+  }
+ },
+ "984:6": {
+  "session": 984,
+  "item": 6,
+  "kind": "tail1",
+  "question": "시간 초과 요청의 처리 여부를 '결과 불명' 상태로 관리하는 방식은 실제 사고에서 어떤 문제가 발생했는지 확인할 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 70,
+   "nli": {
+    "neutral": 0.06127241759896404,
+    "entailment": 0.9306756602555419,
+    "contradiction": 0.008051922145494002
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.0,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "984:7": {
+  "session": 984,
+  "item": 7,
+  "kind": "tail2",
+  "question": "시간 초과 요청의 처리 상태를 '결과 불명'으로 관리하는 근거와 확인 방법을 설명해 주세요.",
+  "checks": {
+   "ok": true,
+   "len": 78,
+   "nli": {
+    "neutral": 0.971929363829801,
+    "entailment": 0.021160467352807032,
+    "contradiction": 0.006910168817392082
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.51,
+    "attempts": 1,
+    "resolved": "rewrite",
+    "overlap_after": 0.41
+   },
+   "fixed": true,
+   "code_flags": [
+    "yes_no"
+   ],
+   "safe_frame": true,
+   "code_flags_after": [
+    "yes_no"
+   ]
+  }
+ },
+ "984:9": {
+  "session": 984,
+  "item": 9,
+  "kind": "tail1",
+  "question": "이전 답변에서 제시한 세 가지 원인 가설 중, '신구 문서 혼재'가 발생할 수 있는 조건은 무엇일까요?",
+  "checks": {
+   "ok": true,
+   "len": 57,
+   "nli": {
+    "neutral": 0.021823620245617712,
+    "entailment": 0.9771387154015677,
+    "contradiction": 0.001037664352814545
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.07,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ },
+ "984:10": {
+  "session": 984,
+  "item": 10,
+  "kind": "tail2",
+  "question": "신구 문서 혼재가 발생할 수 있는 조건 중, 시점 정보를 검색에 어떻게 반영해야 유효한 버전을 고를 수 있을까요?",
+  "checks": {
+   "ok": true,
+   "len": 63,
+   "nli": {
+    "neutral": 0.01633235012686339,
+    "entailment": 0.9155408639812785,
+    "contradiction": 0.06812678589185804
+   },
+   "path": "tail",
+   "dedup": {
+    "overlap": 0.3,
+    "attempts": 0,
+    "resolved": null
+   },
+   "fixed": false,
+   "code_flags": [],
+   "safe_frame": false
+  }
+ }
+}

@@ -1,0 +1,23 @@
+# 안내 4종과 사이트 알림 문구(OP-15). 코드에 문구를 두지 않는다. 문구를 바꿀 때는 이 파일만 고친다.
+# {company} 는 아래 company 값으로, 그 밖의 {이름} 은 코드가 넘기는 값으로 채운다(str.format).
+# 안내 4종: 이메일 제목(subject)과 본문(body). 같은 본문이 사이트 알림(지원 현황 화면)에도 그대로 보인다.
+company: 정돌테크
+notices:
+  exam_invite:
+    subject: "[{company}] 코딩 테스트 응시 안내"
+    body: "1차 서류 전형에 합격하셨습니다. 지원 현황 화면에서 코딩 테스트를 응시해 주세요. 응시 기간 안에 응시하지 않으면 전형에서 제외됩니다."
+  screen_fail:
+    subject: "[{company}] 1차 서류 전형 결과 안내"
+    body: "{company}에 지원해 주셔서 감사합니다. 심사 결과 이번 1차 서류 전형에는 함께하지 못하게 되었습니다."
+  final_pass:
+    subject: "[{company}] 최종 전형 결과 안내"
+    body: "최종 합격을 축하드립니다. 이후 절차는 담당자가 별도로 안내드립니다."
+  final_fail:
+    subject: "[{company}] 최종 전형 결과 안내"
+    body: "{company}에 지원해 주셔서 감사합니다. 심사 결과 이번 전형에는 함께하지 못하게 되었습니다."
+# 사이트 알림(지원 현황 화면). 저장된 안내 행이 아니라 상태에서 계산해 보이는 알림이다.
+site:
+  submitted: "지원서가 제출되었습니다.{edit_note}"
+  submitted_edit_note: " {edit_until}까지 수정할 수 있습니다."
+  screen_passed: "1차 서류에 합격했습니다.{range_note}"
+  screen_passed_range_note: " 응시 기간은 {exam_from} ~ {close_at}입니다."

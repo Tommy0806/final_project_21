@@ -1,0 +1,87 @@
+{
+  "candidate_code": "N23",
+  "posting_code": "JP-BE-04",
+  "headline": "오랜 기간 기업 시스템을 유지보수해 온 개발자입니다.",
+  "pii": {
+    "name": "최하늘",
+    "gender": "여",
+    "birth_date": "1988-06-30",
+    "phone": "010-0000-3023",
+    "email": "n23@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n23"
+  },
+  "educations": [
+    {
+      "start_ym": "2007-03-01",
+      "end_ym": "2013-02-01",
+      "school": "새솔대학교",
+      "major": "전산학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "대한정보시스템",
+      "role": "SI 개발",
+      "start_ym": "2013-03-01",
+      "end_ym": "2019-12-01",
+      "months": 81,
+      "total_text": "총 6년 9개월",
+      "summary_line": "공공기관 배치 시스템 유지보수",
+      "duty_detail": "대한정보시스템에서 공공기관의 야간 배치 프로그램을 Java로 유지보수했습니다. 배치가 실패하면 다음 날 아침 담당자가 수동으로 다시 실행했고, 실패 원인은 운영 일지에 적었습니다. 메시지 대기열을 운영해 본 경험은 없습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2012-11-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Java, Python",
+      "description": "배치 프로그램 유지보수, 간단한 점검 스크립트",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "Oracle, SQL",
+      "description": "배치 조회·적재 쿼리 수정",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "배치 점검표 정리",
+      "topic": "야간 배치 점검",
+      "url": "https://example.com/n23",
+      "start_date": "2018-03-01",
+      "end_date": "2018-06-30",
+      "team_size": 2,
+      "motivation": "야간 배치 실패를 아침마다 확인하던 일을 줄이려고 점검표를 정리했습니다.",
+      "env_raw": "Java, Oracle, Excel",
+      "role": "점검표 작성과 배치 수정 담당.",
+      "process_result": "실패한 배치 목록을 엑셀 점검표로 정리하고, 자주 실패하는 배치 세 개의 조회 조건을 고쳤습니다. 실패한 배치는 담당자가 수동으로 다시 실행했고, 같은 데이터가 두 번 적재되는지는 따로 확인하지 않았습니다.",
+      "reflection": "반복되는 실패는 기록부터 모아야 원인이 보인다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "오랜 유지보수 경험을 바탕으로 새로운 분야인 의료 영상 플랫폼에 도전하고 싶어 지원했습니다.",
+    "기술수행경험": "야간 배치가 자주 실패해 아침마다 수동으로 다시 돌리는 일이 많았습니다. 실패 목록을 점검표로 모아 자주 실패하는 배치의 조회 조건을 고쳤고, 실패 횟수가 줄었습니다.",
+    "입사후포부": "새 기술을 빠르게 익히겠습니다.",
+    "성격장단점": "장점은 책임감입니다. 단점은 새 환경 적응에 시간이 걸리는 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N23_synthetic.json",
+  "warnings": [],
+  "file_sha256": "aa1c5c5f28394e5806c8c35a987e87d6ba57c94fa1544c4fef3a6717c8b3d22e"
+}

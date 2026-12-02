@@ -1,0 +1,48 @@
+/* 관리자 화면: 남색 사이드바 + 흰 본문 */
+:root{--navy:#1e1b4b;--navy2:#312e81;--bg:#f8fafc;--line:#e5e7eb;--fg:#111827;--mut:#6b7280;--pri:#4338ca;--ok:#15803d;--okbg:#dcfce7;--warn:#a16207;--warnbg:#fef9c3;--bad:#b91c1c;--badbg:#fee2e2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.55;font-size:14px}
+a{color:var(--pri)}
+#shell{display:flex;min-height:100vh}
+#side{width:216px;background:var(--navy);color:#fff;padding:18px 0;flex:none}
+#side .brand{padding:0 20px 18px;font-weight:800;font-size:19px}#side .brand small{display:block;font-weight:400;font-size:12px;opacity:.8}
+#side a{display:block;padding:10px 20px;color:#e0e7ff;text-decoration:none;font-size:14px}
+#side a:hover{background:#ffffff14}#side a.on{background:var(--navy2);color:#fff;font-weight:700}#side a.soon:after{content:"예정";float:right;font-size:10px;background:#ffffff22;padding:1px 6px;border-radius:8px}
+#main{flex:1;min-width:0}
+#top{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:10px 24px;border-bottom:1px solid var(--line);background:#fff;font-size:13px}
+#top .pill{background:#e0e7ff;color:#3730a3;padding:3px 10px;border-radius:999px;font-weight:700}#top .pill.test{background:#fef3c7;color:#92400e}
+#top a{color:#4b5563;text-decoration:none}
+#content{padding:22px 26px 60px;max-width:1280px}
+h1.pt{font-size:22px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--fg);display:inline-block}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e5e7eb;color:#374151}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.blue{background:#e0e7ff;color:#3730a3}
+.muted{color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background:#f9fafb;text-align:left;white-space:nowrap}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.t tr.click{cursor:pointer}table.t tr.click:hover{background:#f5f7ff}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:8px 0 16px}
+.tabs a{padding:9px 16px;text-decoration:none;color:#4b5563;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;font-weight:700}
+.tabs a.on{background:var(--navy);color:#fff}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+@media(max-width:1000px){.cards4{grid-template-columns:1fr 1fr}}
+.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:26px;font-weight:800}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.flowrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.flowrow .name{width:90px;font-weight:700}
+.sbox{border:2px solid;border-radius:8px;padding:6px 12px;min-width:92px;text-align:center;cursor:pointer;background:#fff}.sbox small{display:block;font-size:11px;color:var(--mut)}.sbox b{font-size:20px}
+.sbox.high{border-color:#16a34a}.sbox.mid{border-color:#f59e0b}.sbox.low{border-color:#ef4444}.sbox.none{border-color:#d1d5db}
+.sitcard{background:#f3f4f6;border-radius:8px;padding:10px 12px;margin:8px 0}.sitcard b{display:inline-block;width:64px;color:#4b5563}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700}
+.need{background:#fff7ed;border:1px solid #fed7aa}.need li{margin:6px 0}
+.rec{border:2px solid var(--pri);background:#eef2ff}
+.form{display:grid;gap:10px;max-width:420px}.form input,.form select{padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:6px 12px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.lock{color:var(--ok);font-weight:700}
+span.ok{color:var(--ok);font-weight:700}span.err{color:var(--bad);font-weight:700}span.warn{color:var(--warn);font-weight:700}   /* 공고 본문 검사 결과(ADM-022): 통과·차단·검토 의견 */
+.hidden{display:none!important}   /* 숨김 표시(지원자 화면 light.css 와 같은 규칙). 이 규칙이 없어 관리자 화면의 숨김 요소가 모두 보이고 있었다 */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}   /* 가로 배치·빈 공간(지원자 화면 light.css 와 같은 규칙). 관리자 화면 코드는 이 규칙을 전제로 쓰였는데 빠져 있었다 */
+div.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:6px 0;font-weight:600}   /* 알림 상자(기재 부족·삭제 예정·같은 직무 공고 경고) */

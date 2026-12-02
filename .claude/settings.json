@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/reference/**)",
+      "Edit(/corpus/**)",
+      "Edit(/corpus_extra/**)",
+      "Edit(/fixtures/**)",
+      "Edit(/seed/**)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

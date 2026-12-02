@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인력 요청 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">인력 요청</h1>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>문서 편입</th><th>파일</th><th>상태</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="muted">인력 요청은 문서 확인 뒤에 올라옵니다. 직무·레벨별 인원·공고 나누기·접수 마감·코딩 언어와 시간을 고쳐 확정하거나 사유를 적어 거부합니다.</div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+const L = { pending: "검토 대기", confirmed: "확정", rejected: "거부" };
+adminShell("staffing").then(async (m) => { if (!m) return; const r = await admApi("/api/admin/staffing");
+  $("tb").innerHTML = r.data.items.map((x) => `<tr><td>${x.run_id}</td><td>${esc(x.file_name)}</td><td><span class="chip ${x.status === "pending" ? "warn" : x.status === "confirmed" ? "ok" : "bad"}">${L[x.status]}</span></td><td><a href="/admin/staffing/${x.run_id}">${x.status === "pending" ? "검토하기 →" : "보기"}</a></td></tr>`).join("") || '<tr><td colspan="4" class="muted">인력 요청이 없습니다</td></tr>'; });
+</script></body></html>

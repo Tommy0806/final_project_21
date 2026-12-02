@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="3177.414" timestamp="2026-11-20T16:54:23.338589+09:00" hostname="MegaIT-636"><testcase classname="tests.test_e2e_paper" name="test_E2E_PAPER_document_to_final_backend_traced" time="3174.733" /></testsuite></testsuites>

@@ -1,0 +1,354 @@
+{
+ "reached": "final_announced",
+ "error": null,
+ "seconds": {
+  "1_document_to_postings": 396.2,
+  "2_apply": 6.2,
+  "3_screening_T7": 398.4,
+  "6a_coding_alice": 141.0,
+  "6b_coding_bob": 195.8,
+  "6c_interview_alice": 474.9,
+  "6d_interview_bob": 411.2,
+  "8_reports_and_rank_T35": 0.4
+ },
+ "publish_log": [],
+ "calls": {
+  "screening": [
+   [
+    "handoff_checkin",
+    2,
+    0,
+    8774
+   ],
+   [
+    "hyde",
+    2,
+    0,
+    6997
+   ],
+   [
+    "score",
+    2,
+    0,
+    151995
+   ],
+   [
+    "sparse_check",
+    2,
+    0,
+    4679
+   ],
+   [
+    "summary",
+    9,
+    0,
+    89952
+   ]
+  ],
+  "coding": [
+   [
+    "agent",
+    12,
+    0,
+    18185
+   ],
+   [
+    "band",
+    2,
+    0,
+    8564
+   ],
+   [
+    "generate",
+    2,
+    0,
+    137303
+   ],
+   [
+    "hyde",
+    2,
+    0,
+    18656
+   ],
+   [
+    "review",
+    6,
+    0,
+    49483
+   ]
+  ],
+  "interview": [
+   [
+    "agent",
+    59,
+    0,
+    104904
+   ],
+   [
+    "eval",
+    16,
+    0,
+    118963
+   ],
+   [
+    "nontech_eval",
+    4,
+    0,
+    13968
+   ],
+   [
+    "q1",
+    2,
+    0,
+    14925
+   ],
+   [
+    "q2",
+    2,
+    0,
+    13811
+   ],
+   [
+    "q_main",
+    8,
+    0,
+    122989
+   ],
+   [
+    "q_retry",
+    8,
+    0,
+    58695
+   ],
+   [
+    "q_shorten",
+    17,
+    0,
+    119653
+   ],
+   [
+    "sample_answer",
+    20,
+    1,
+    171235
+   ],
+   [
+    "summary",
+    2,
+    0,
+    22668
+   ],
+   [
+    "tts",
+    20,
+    0,
+    793
+   ]
+  ],
+  "final_report": [
+   [
+    "judge",
+    4,
+    0,
+    229189
+   ]
+  ],
+  "doc_tools": [
+   [
+    "apply_to_corpus",
+    1
+   ],
+   [
+    "classify",
+    1
+   ],
+   [
+    "finish",
+    1
+   ],
+   [
+    "llm:d_cards",
+    1
+   ],
+   [
+    "llm:d_classify_tech",
+    1
+   ],
+   [
+    "llm:d_gen_open_issue",
+    1
+   ],
+   [
+    "llm:d_gen_project1",
+    1
+   ],
+   [
+    "llm:d_gen_project2",
+    1
+   ],
+   [
+    "llm:d_gen_project3",
+    1
+   ],
+   [
+    "llm:d_gen_research",
+    1
+   ],
+   [
+    "llm:d_gen_unit_code",
+    1
+   ],
+   [
+    "llm:d_jd",
+    1
+   ],
+   [
+    "llm:d_posting",
+    3
+   ],
+   [
+    "llm:d_posting_review",
+    3
+   ],
+   [
+    "llm:d_staffing",
+    1
+   ],
+   [
+    "llm:supervisor",
+    12
+   ],
+   [
+    "propose_jd_items",
+    1
+   ],
+   [
+    "propose_open_issues",
+    1
+   ],
+   [
+    "propose_staffing_request",
+    1
+   ],
+   [
+    "propose_tech_cards",
+    1
+   ],
+   [
+    "propose_tech_docs",
+    1
+   ],
+   [
+    "read_document",
+    1
+   ],
+   [
+    "set_label",
+    1
+   ],
+   [
+    "submit_for_approval",
+    1
+   ],
+   [
+    "translate_and_store",
+    1
+   ]
+  ],
+  "ranking_runs": [
+   [
+    1
+   ]
+  ]
+ },
+ "per_applicant": {
+  "alice": {
+   "status": [
+    [
+     "final_pass",
+     "final_pass"
+    ]
+   ],
+   "screening": [
+    [
+     1
+    ]
+   ],
+   "coding": [
+    [
+     "100.00",
+     "L5",
+     "상",
+     "score_band+llm",
+     [],
+     "agent",
+     6
+    ]
+   ],
+   "interview": [
+    [
+     "12.91"
+    ]
+   ],
+   "report": [
+    [
+     "ok",
+     "extra_interview",
+     2
+    ]
+   ]
+  },
+  "bob": {
+   "status": [
+    [
+     "final_fail",
+     "final_fail"
+    ]
+   ],
+   "screening": [
+    [
+     1
+    ]
+   ],
+   "coding": [
+    [
+     "70.00",
+     "L3",
+     "중",
+     "score_band+llm",
+     [],
+     "agent",
+     6
+    ]
+   ],
+   "interview": [
+    [
+     "2.55"
+    ]
+   ],
+   "report": [
+    [
+     "ok",
+     "hold",
+     2
+    ]
+   ]
+  },
+  "eve": {
+   "status": [
+    [
+     "screen_rejected",
+     "screen_fail"
+    ]
+   ],
+   "screening": [
+    [
+     0
+    ]
+   ],
+   "coding": [],
+   "interview": [],
+   "report": []
+  }
+ }
+}

@@ -1,0 +1,171 @@
+{
+  "candidate_code": "P03",
+  "posting_code": "JP-AI-02",
+  "as_of": null,
+  "form_version": "v0.3",
+  "file_name": "JP-AI-02_추건영.pdf",
+  "file_sha256": "d03b697edd9e3eaa781fff0349479ad49e6c47aec56ccf403fa710ea6c591890",
+  "headline": "AI 시니어 지원 흉부 영상 모델을 연구하고 Java 추론 서버로 병원 배포까지 맡아 온 8년차 AI 개발자입니다.",
+  "pii": {
+    "name": "추건영",
+    "gender": "남",
+    "birth_date": "1991-03-14",
+    "phone": "010-0000-4207",
+    "email": "geonyoung.chu@example.com",
+    "address": "서울특별시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example"
+  },
+  "educations": [
+    {
+      "start_ym": "2010-03-01",
+      "end_ym": "2017-02-01",
+      "school": "가람대학교",
+      "major": "컴퓨터공학과",
+      "gpa": 3.71,
+      "gpa_scale": 4.5,
+      "status": "졸업"
+    },
+    {
+      "start_ym": "2017-03-01",
+      "end_ym": "2019-02-01",
+      "school": "가람대학교 대학원",
+      "major": "컴퓨터공학과(영상처리)",
+      "gpa": 4.21,
+      "gpa_scale": 4.5,
+      "status": "석사 졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2024-11-01",
+      "name": "사내 기술상",
+      "issuer": "빛결헬스케어",
+      "description": "병원 배포 전 실험 승인 기준과 장비별 하위군 평가를 도입해 배포 후 성능 저하 보고를 줄임 (기준 설계 책임)"
+    }
+  ],
+  "careers": [
+    {
+      "company": "도담소프트",
+      "role": "서버 개발",
+      "start_ym": "2019-03-01",
+      "end_ym": "2020-12-01",
+      "months": 22,
+      "total_text": "총 1년 10개월",
+      "summary_line": "Java·Spring Boot 영상 저장 서버 API와 배포 파이프라인 개발",
+      "duty_detail": "Java 11과 Spring Boot로 병원 영상 저장·조회 서버의 API를 개발했습니다. 영상 전송 실패 시 재시도 규칙과 전송 기록을 구현했고, Jenkins와 Docker로 배포 파이프라인을 만들어 수동 배포 절차를 스크립트로 바꿨습니다. 서버 응답 지연을 측정하는 부하 시험 스크립트도 작성했습니다.",
+      "is_relevant": null
+    },
+    {
+      "company": "빛결헬스케어",
+      "role": "AI 시니어 연구원",
+      "start_ym": "2021-01-01",
+      "end_ym": "2026-08-01",
+      "months": 68,
+      "total_text": "총 5년 8개월",
+      "summary_line": "흉부 영상 판독 보조 모델 연구, 실험 승인 기준 수립, Java 추론 서버 배포",
+      "duty_detail": "Python과 PyTorch로 흉부 X-ray 소견 분류 모델을 연구하고, 환자 단위 분할과 소견별 민감도·특이도 평가 절차를 정했습니다. ONNX로 변환한 모델을 Java 추론 서버에서 ONNX Runtime으로 서비스하도록 구현했습니다. 병원 배포 전 실험 승인 기준을 세우고 연구원 4명의 실험 리뷰를 맡았습니다.",
+      "is_relevant": null
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2018-11-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [
+    {
+      "start_ym": "2023-03-01",
+      "end_ym": "2023-05-01",
+      "institution": "세움 AI 교육원",
+      "course": "의료 AI 임상 성능 평가 과정 수료",
+      "detail": "임상 성능 평가 설계, 하위군 분석, 모델 변경 이력 관리 실습"
+    }
+  ],
+  "skills": [
+    {
+      "field_raw": "AI 개발",
+      "skill_text_raw": "Python, PyTorch",
+      "description": "흉부 영상 다중 소견 분류 모델 학습과 증강 실험",
+      "is_empty": false
+    },
+    {
+      "field_raw": "추론 서버",
+      "skill_text_raw": "Java, Spring Boot, ONNX Runtime",
+      "description": "ONNX 모델을 불러 추론하는 Java 서버, 배치 크기·스레드 설정 조정",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 처리",
+      "skill_text_raw": "NumPy, pandas, pydicom",
+      "description": "환자 단위 분할 목록, 병원·장비별 하위군 메타데이터 정리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "평가",
+      "skill_text_raw": "scikit-learn, 부트스트랩 신뢰구간",
+      "description": "소견별 민감도·특이도·AUROC와 하위군별 신뢰구간 계산",
+      "is_empty": false
+    },
+    {
+      "field_raw": "불균형 처리",
+      "skill_text_raw": "가중 손실, 층화 샘플링",
+      "description": "기흉·결절 등 드문 소견의 가중치 비교 실험",
+      "is_empty": false
+    },
+    {
+      "field_raw": "모델 변환",
+      "skill_text_raw": "ONNX, TensorRT",
+      "description": "변환 전후 출력 차이 검사와 장치별 추론 지연 측정",
+      "is_empty": false
+    },
+    {
+      "field_raw": "영상 처리",
+      "skill_text_raw": "OpenCV",
+      "description": "장비별 밝기·대비 차이 정규화와 증강 구현",
+      "is_empty": false
+    },
+    {
+      "field_raw": "실험 관리",
+      "skill_text_raw": "MLflow, DVC",
+      "description": "데이터 버전, 실험 설정, 승인 판정 결과 기록",
+      "is_empty": false
+    },
+    {
+      "field_raw": "배포",
+      "skill_text_raw": "Docker, Jenkins, Kubernetes",
+      "description": "추론 서버 이미지 빌드와 병원별 단계 배포",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Git, GitLab, Confluence",
+      "description": "실험 리뷰 진행과 승인 기준 문서화",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "판독 보조 모델 배포 판정 절차",
+      "topic": "병원 배포 전 실험 승인 기준 수립",
+      "url": "https://example.com/projects/release-gate",
+      "start_date": "2023-06-01",
+      "end_date": "2024-03-31",
+      "team_size": 5,
+      "motivation": "내부 검증에서 좋던 모델이 일부 병원 장비에서 민감도가 떨어지는 문제를 막기 위해, 배포 전에 통과해야 할 실험 승인 기준을 세운 프로젝트입니다.",
+      "env_raw": "Python 3.11, PyTorch, ONNX Runtime, Java 17, Spring Boot, MLflow, Docker, Jenkins",
+      "role": "기준 설계와 리뷰 책임. 승인 기준 초안, 하위군 평가 코드, ONNX 변환 검사, Java 추론 서버의 지연 측정을 맡았고 연구원 4명의 실험 결과 리뷰를 진행했습니다.",
+      "process_result": "배포 후 성능 저하가 보고된 2개 병원의 영상을 분석해 장비 제조사별 기흉 민감도가 최대 0.09 차이 난다는 것을 확인했습니다. 승인 기준을 장비별 하위군 민감도 하한 0.85, ONNX 변환 전후 점수 차이 0.01 이하, 병원 서버 사양에서 영상당 추론 300ms 이하의 세 조건으로 정했습니다. 하나라도 못 넘으면 배포하지 않고 원인을 기록하게 했습니다. 도입 후 1년간 후보 모델 11개 중 4개가 보류됐고, 배포 후 성능 저하 보고는 연 5건에서 1건으로 줄었습니다.",
+      "reflection": "평균 지표가 좋아도 특정 장비에서 무너지면 현장에서는 실패한 모델이라는 점을 배웠습니다. 기준을 숫자로 문서화하자 보류 결정을 두고 논쟁하는 시간이 줄었고, 보류된 실험도 기록으로 남기는 습관이 팀에 생겼습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "판독 보조 모델은 내부 검증 숫자보다 병원마다 다른 장비와 서버에서 같은 성능을 내는지가 중요하다고 생각합니다. 5년 넘게 흉부 영상 모델을 연구하면서 Python으로 학습·평가를, Java로 추론 서버와 배포를 함께 맡아 왔습니다. 루미스캔의 장비별 성능 차이와 경량화 과제에서 배포 환경을 반영한 실험 승인 기준을 세워 온 경험을 쓰고 싶어 지원했습니다. 평균 지표보다 하위군 결과를 먼저 보는 습관을 팀에 남기고 싶습니다.",
+    "기술수행경험": "새 모델을 배포한 뒤 2개 병원에서 기흉 미검출 보고가 이어졌습니다. 저는 두 병원의 영상 3,600장을 장비 제조사별로 나눠 평가했고, 특정 장비에서 민감도가 0.09 낮다는 것을 확인했습니다. 밝기 분포 차이가 원인이라는 가설을 세워 장비별 정규화와 증강을 넣고 재학습했습니다. 동시에 하위군 민감도 하한, ONNX 변환 오차, 추론 지연 세 조건을 승인 기준으로 정했고, 하위군 데이터 정리는 팀원이 맡았습니다. 이후 1년간 성능 저하 보고가 연 5건에서 1건으로 줄었습니다.",
+    "입사후포부": "초기에는 루미스캔의 평가 데이터 구성과 배포 절차를 파악하고, 현재 승인 기준과 하위군 평가의 빈틈부터 정리하겠습니다. 중기에는 장치 위 경량화 모델의 변환 오차와 지연 기준을 실험으로 정해 배포 판단에 연결하고, 판독 화면의 히트맵 표시 기준 논의에도 실험 근거를 보태겠습니다. 장기적으로는 연구원들이 같은 기준으로 실험을 설명하는 문화를 만드는 시니어가 되겠습니다.",
+    "성격장단점": "장점은 불리한 결과도 기록으로 남겨 결정을 돕는 점입니다. 승인 기준 도입 후 제가 만든 후보 모델이 보류됐을 때도 원인과 수치를 그대로 공유했습니다. 단점은 기준을 세세하게 만들려다 결정이 늦어지는 경향입니다. 처음 기준 초안은 조건이 9개여서 팀이 매번 적용하기 어려워했습니다. 지금은 핵심 조건 세 개를 먼저 합의해 적용하고, 나머지는 한 분기 관찰한 뒤 기준에 넣을지 정합니다."
+  },
+  "warnings": [],
+  "note": null
+}

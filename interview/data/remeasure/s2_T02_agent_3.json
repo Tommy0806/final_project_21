@@ -1,0 +1,184 @@
+{
+ "person": "T02",
+ "level": "normal",
+ "version": "agent",
+ "run": 3,
+ "seconds": 650.7,
+ "status": "done",
+ "graph_version": "s2-agent-1",
+ "flags": [],
+ "tech_score": 40.63,
+ "provisional": false,
+ "items": 10,
+ "tails": 0,
+ "retries": 0,
+ "supps": 0,
+ "fallbacks": 0,
+ "no_answer": 0,
+ "rejected": 0,
+ "turns": [
+  {
+   "item": 1,
+   "kind": "q1",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null
+  },
+  {
+   "item": 2,
+   "kind": "q2",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null
+  },
+  {
+   "item": 3,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 63.0
+  },
+  {
+   "item": 4,
+   "kind": "main",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 66.0
+  },
+  {
+   "item": 5,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 63.0
+  },
+  {
+   "item": 6,
+   "kind": "main",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 69.0
+  },
+  {
+   "item": 7,
+   "kind": "main",
+   "track": "tech",
+   "topic": "PAY",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 59.0
+  },
+  {
+   "item": 8,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 66.0
+  },
+  {
+   "item": 9,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 65.0
+  },
+  {
+   "item": 10,
+   "kind": "main",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 62.0
+  }
+ ],
+ "llm_calls": 71,
+ "llm_fail": 0,
+ "agent_calls": 33,
+ "calls": [
+  [
+   "anthropic",
+   "agent",
+   33,
+   0,
+   56613
+  ],
+  [
+   "anthropic",
+   "eval",
+   8,
+   0,
+   74191
+  ],
+  [
+   "anthropic",
+   "nontech_eval",
+   2,
+   0,
+   5564
+  ],
+  [
+   "anthropic",
+   "q1",
+   1,
+   0,
+   6322
+  ],
+  [
+   "anthropic",
+   "q2",
+   1,
+   0,
+   1988
+  ],
+  [
+   "anthropic",
+   "q_main",
+   8,
+   0,
+   110846
+  ],
+  [
+   "anthropic",
+   "q_shorten",
+   17,
+   0,
+   135257
+  ],
+  [
+   "anthropic",
+   "summary",
+   1,
+   0,
+   11361
+  ]
+ ],
+ "leak_rows": 0,
+ "error": null
+}

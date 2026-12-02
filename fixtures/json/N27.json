@@ -1,0 +1,87 @@
+{
+  "candidate_code": "N27",
+  "posting_code": "JP-AI-01",
+  "headline": "AI 데이터를 다루는 일을 해 온 지원자입니다.",
+  "pii": {
+    "name": "진하람",
+    "gender": "남",
+    "birth_date": "1995-11-09",
+    "phone": "010-0000-3027",
+    "email": "n27@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n27"
+  },
+  "educations": [
+    {
+      "start_ym": "2014-03-01",
+      "end_ym": "2020-02-01",
+      "school": "푸른숲대학교",
+      "major": "산업공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "라벨웍스",
+      "role": "데이터 운영",
+      "start_ym": "2021-03-01",
+      "end_ym": "2024-03-01",
+      "months": 36,
+      "total_text": "총 3년 0개월",
+      "summary_line": "이미지 라벨링 운영",
+      "duty_detail": "라벨웍스에서 이미지 라벨링 작업자 30명의 작업 배정과 검수 결과 집계를 맡았습니다. 모델을 직접 학습시켜 본 적은 없습니다. 검수 결과는 Python 스크립트로 집계했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2022-06-01",
+      "name": "ADsP",
+      "issuer": "한국데이터산업진흥원"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Python",
+      "description": "라벨 검수 결과 집계 스크립트",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 처리",
+      "skill_text_raw": "Pandas, Excel",
+      "description": "작업량과 검수 통과율 집계",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "라벨 검수 집계",
+      "topic": "라벨 검수 통과율 집계",
+      "url": "https://example.com/n27",
+      "start_date": "2022-04-01",
+      "end_date": "2022-07-31",
+      "team_size": 1,
+      "motivation": "작업자별 검수 통과율을 매주 손으로 세던 일을 줄이려고 집계 스크립트를 만들었습니다.",
+      "env_raw": "Python, Pandas, Excel",
+      "role": "전체 구현.",
+      "process_result": "검수 결과 파일을 읽어 작업자별 통과율을 계산하고 엑셀로 저장했습니다. 집계 시간이 반나절에서 20분으로 줄었습니다. 모델 학습이나 평가는 하지 않았습니다.",
+      "reflection": "데이터 품질은 작업 과정에서 정해진다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "라벨링 운영을 하며 AI 데이터의 중요성을 알게 되었습니다. 이제 모델 개발을 직접 해 보고 싶어 지원했습니다.",
+    "기술수행경험": "작업자별 검수 통과율이 주마다 크게 달라 원인을 찾았습니다. 검수 기준 문서가 두 가지 판으로 돌고 있었고, 하나로 통일한 뒤 통과율 차이가 줄었습니다.",
+    "입사후포부": "딥러닝 모델 학습부터 차근차근 배우겠습니다.",
+    "성격장단점": "장점은 사람과 일정을 조율하는 능력입니다. 단점은 모델 개발 경험이 없다는 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N27_synthetic.json",
+  "warnings": [],
+  "file_sha256": "dc37790069c99d638cbddcfcb82a6673f8f48dacef71ade2b8e202c332fcefbd"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate_code": "N19",
+  "posting_code": "JP-BE-01",
+  "headline": "조회 성능과 데이터 정합성을 꼼꼼히 보는 백엔드 개발자입니다.",
+  "pii": {
+    "name": "조민혁",
+    "gender": "남",
+    "birth_date": "1996-10-14",
+    "phone": "010-0000-3019",
+    "email": "n19@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n19"
+  },
+  "educations": [
+    {
+      "start_ym": "2015-03-01",
+      "end_ym": "2021-02-01",
+      "school": "푸른숲대학교",
+      "major": "컴퓨터공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "다온커머스",
+      "role": "백엔드 개발",
+      "start_ym": "2022-01-01",
+      "end_ym": "2025-05-01",
+      "months": 40,
+      "total_text": "총 3년 4개월",
+      "summary_line": "상품·재고 관리 API",
+      "duty_detail": "다온커머스에서 Django와 PostgreSQL로 상품과 재고 관리 API를 개발했습니다. 재고 변경 이력과 현재 재고를 하나의 트랜잭션으로 저장해 두 값이 어긋나지 않게 했고, 상품 검색 조회는 실행 계획을 보고 인덱스를 다시 잡아 평균 900ms를 150ms로 줄였습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2020-11-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Python, Django",
+      "description": "상품·재고 관리 API",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL",
+      "description": "트랜잭션, 인덱스, 실행 계획",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "pytest",
+      "description": "재고 변경 시험",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "재고 이력 정리",
+      "topic": "재고 변경 이력 저장",
+      "url": "https://example.com/n19",
+      "start_date": "2023-03-01",
+      "end_date": "2023-08-31",
+      "team_size": 4,
+      "motivation": "재고 수량과 변경 이력이 어긋나 마감 때마다 손으로 맞추던 문제를 줄이려고 저장 방식을 바꿨습니다.",
+      "env_raw": "Python, Django, PostgreSQL, pytest",
+      "role": "백엔드 담당. 재고 저장 구조와 시험을 맡았습니다.",
+      "process_result": "재고 변경 이력을 먼저 쓰고 현재 재고를 갱신하던 두 단계를 하나의 트랜잭션으로 묶었습니다. 이력 합계와 현재 재고가 다른 상품을 매일 찾는 점검 쿼리를 만들었고, 바꾼 뒤 3개월 동안 불일치가 0건이었습니다. 상품 검색은 실행 계획을 보고 인덱스를 바꿔 조회 시간을 줄였습니다.",
+      "reflection": "두 값이 같이 바뀌어야 하면 한 번에 저장해야 한다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "재고처럼 숫자가 정확해야 하는 데이터를 다루며 트랜잭션과 조회 성능의 중요성을 배웠습니다. 더 많은 요청이 몰리는 예매 서비스에서 정합성을 지키는 일을 해 보고 싶어 지원했습니다.",
+    "기술수행경험": "재고 수량과 변경 이력이 어긋나는 문제가 있었습니다. 이력 합계와 현재 재고를 비교하는 쿼리로 불일치 상품을 찾고, 이력 저장과 재고 갱신 사이에 실패하면 한쪽만 남는 것이 원인임을 확인했습니다. 두 저장을 하나의 트랜잭션으로 묶은 뒤 3개월 동안 불일치가 생기지 않았습니다.",
+    "입사후포부": "조회 성능 측정과 정합성 점검 쿼리를 팀에 맞게 정리하겠습니다.",
+    "성격장단점": "장점은 꼼꼼함입니다. 단점은 일을 혼자 끌어안는 편이라 자주 공유합니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N19_synthetic.json",
+  "warnings": [],
+  "file_sha256": "2784f240db8a7426db42365eab0e12d23508efc3fad5b6c0b80b1a999401bce5"
+}

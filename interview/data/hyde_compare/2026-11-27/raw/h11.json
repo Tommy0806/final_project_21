@@ -1,0 +1,339 @@
+{
+ "case": "h11",
+ "family": "EMB",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "bitmask",
+   "partial": 40.0,
+   "quality": "하",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "구현 정확성",
+    "경계값 처리"
+   ],
+   "algorithms": [
+    "impl"
+   ],
+   "failed_groups": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "impl",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "impl"
+   ],
+   "failed_groups": []
+  }
+ ],
+ "summary_text": "1번(비트마스킹): 점수 40, 사용 알고리즘 ['구현/시뮬레이션'], 약점 태그 ['구현 정확성', '경계값 처리'], 실패 그룹 [2, 3, 4]\n2번(구현/시뮬레이션): 점수 100, 사용 알고리즘 ['구현/시뮬레이션'], 약점 태그 없음, 실패 그룹 없음",
+ "needed": [
+  "bitmask"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-11",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-11 상태 비트 플래그",
+    "types": [
+     "bitmask"
+    ],
+    "related": [
+     "PRJ-MED-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 촬영실 게이트웨이의 장치 상태를 비트 플래그로 묶어 저장하고 조합 조건을 빠르게 검사할 수 있는 분.\n- 역량 키워드: 비트마스킹, bitmask, 비트 플래그, bit flag, AND, OR, 상태 레지스터\n- 코딩 테스트 증거: 그룹2 일반 입력에서 오답, 사소한 실수(비트 번호 하나 차이). 코드 리뷰 '가독성' 항목 감점.\n- 약점 태그: 구현 정확성\n- 연결 알고리즘 유형: 비트마스킹\n- 화상 면접 질문 방향: 비트 번호와 의미를 코드 한곳에서 관리하는 방법과, 플래그가 늘어날 때의 한계를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-04",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-04 센서 값 경계 처리",
+    "types": [
+     "impl"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 센서가 최솟값, 최댓값, 끊긴 값을 보낼 때도 단말이 멈추지 않게 경계를 처리하는 분.\n- 역량 키워드: 경계값, edge case, 센서 값, 범위 검사, 예외 처리, 기본값, 이상 값\n- 코딩 테스트 증거: 그룹1 최소·경계 입력 실패, 사소한 실수(범위 끝 포함 여부). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 경계값 처리, 예외 입력 처리\n- 연결 알고리즘 유형: 구현/시뮬레이션\n- 화상 면접 질문 방향: 범위 밖 값을 버릴지, 직전 값으로 대신할지, 경고를 낼지 정하는 기준을 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 계층으로 된 장치 설정 정보를 트리로 읽고, 상위 설정이 하위 장치에 이어지는 값을 계산할 수 있는 분.\n- 역량 키워드: 트리, tree, 장치 트리, device tree, 순회, traversal, 상속 값, 재귀\n- 코딩 테스트 증거: 그룹5 깊은 트리에서 호출 스택 초과, 접근 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 하위 장치가 상위 설정을 덮어쓸 때 우선 규칙을 정하고, 재귀 대신 반복으로 바꾸는 방법을 아는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "경계값 처리 구현 정확성 구현/시뮬레이션 비트마스킹",
+   "bm25": "경계값 처리 구현 정확성 구현/시뮬레이션 그룹2 그룹3 그룹4 비트마스킹 트리 tree 장치 트리 실시간 처리 real-time 제어 주기 시간 복잡도 time complexity 임베디드 자료구조 data structure 고정 크기 배열"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-11",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-11 상태 비트 플래그",
+    "rrf_rank": 1,
+    "rrf_score": 0.03128,
+    "bm25_rank": 6,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-04",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-04 센서 값 경계 처리",
+    "rrf_rank": 2,
+    "rrf_score": 0.0311,
+    "bm25_rank": 8,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "rrf_rank": 3,
+    "rrf_score": 0.03102,
+    "bm25_rank": 3,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-08",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-08 체크섬 검증",
+    "rrf_rank": 4,
+    "rrf_score": 0.03031,
+    "bm25_rank": 7,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "rrf_rank": 5,
+    "rrf_score": 0.03021,
+    "bm25_rank": 2,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-16",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-16 실시간 처리 주기와 지연",
+    "rrf_rank": 6,
+    "rrf_score": 0.02973,
+    "bm25_rank": 1,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-07",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-07 링 버퍼와 이동 평균",
+    "rrf_rank": 7,
+    "rrf_score": 0.02967,
+    "bm25_rank": 5,
+    "vec_rank": 10
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-05",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-05 패킷·시리얼 데이터 파싱",
+    "rrf_rank": 8,
+    "rrf_score": 0.02957,
+    "bm25_rank": 13,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-02",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-02 메모리 제한 자료구조",
+    "rrf_rank": 9,
+    "rrf_score": 0.02951,
+    "bm25_rank": 4,
+    "vec_rank": 12
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-06",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-06 고정 소수점과 오버플로",
+    "rrf_rank": 10,
+    "rrf_score": 0.02951,
+    "bm25_rank": 12,
+    "vec_rank": 4
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 권한 플래그 집합 처리 단위 설명서 / 업무 상황: 시스템에서 사용자별 접근 권한을 여러 항목의 켜짐·꺼짐으로 관리합니다. 권한 묶음을 정수 하나에 담아 두고, 항목 추가·삭제·포함 여부 확인을 빠르게 처리해야 합니다. 항목 수는 정해진 범위 안에서 달라집니다. / 쓰는 알고리즘: 비트마스킹(AND·OR·XOR, 시프트), 부분집합 순회. / 흔한 실수: 비트 위치를 0부터 셀지 1부터 셀지 섞어 한 칸씩 어긋남, 항목이 0개이거나 전부일 때의 경계 처리 누락, 연산자 우선순위 괄호 누락, 정수 범위 초과.",
+  "hyde_s": 7.73,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-11",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-11 상태 비트 플래그",
+    "types": [
+     "bitmask"
+    ],
+    "related": [
+     "PRJ-MED-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 촬영실 게이트웨이의 장치 상태를 비트 플래그로 묶어 저장하고 조합 조건을 빠르게 검사할 수 있는 분.\n- 역량 키워드: 비트마스킹, bitmask, 비트 플래그, bit flag, AND, OR, 상태 레지스터\n- 코딩 테스트 증거: 그룹2 일반 입력에서 오답, 사소한 실수(비트 번호 하나 차이). 코드 리뷰 '가독성' 항목 감점.\n- 약점 태그: 구현 정확성\n- 연결 알고리즘 유형: 비트마스킹\n- 화상 면접 질문 방향: 비트 번호와 의미를 코드 한곳에서 관리하는 방법과, 플래그가 늘어날 때의 한계를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 계층으로 된 장치 설정 정보를 트리로 읽고, 상위 설정이 하위 장치에 이어지는 값을 계산할 수 있는 분.\n- 역량 키워드: 트리, tree, 장치 트리, device tree, 순회, traversal, 상속 값, 재귀\n- 코딩 테스트 증거: 그룹5 깊은 트리에서 호출 스택 초과, 접근 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 하위 장치가 상위 설정을 덮어쓸 때 우선 규칙을 정하고, 재귀 대신 반복으로 바꾸는 방법을 아는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "types": [
+     "hash",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 연산 장치와 메모리가 작은 단말에서 처리 시간이 입력 크기에 따라 어떻게 늘어나는지 계산할 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 임베디드, embedded, 처리 주기, 연산량, 메모리 제한\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류(이중 반복문). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 해시\n- 화상 면접 질문 방향: Python이나 Java 풀이를 단말에 옮기면 무엇이 먼저 부족해질지 복잡도로 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 권한 플래그 집합 처리 단위 설명서 / 업무 상황: 시스템에서 사용자별 접근 권한을 여러 항목의 켜짐·꺼짐으로 관리합니다. 권한 묶음을 정수 하나에 담아 두고, 항목 추가·삭제·포함 여부 확인을 빠르게 처리해야 합니다. 항목 수는 정해진 범위 안에서 달라집니다. / 쓰는 알고리즘: 비트마스킹(AND·OR·XOR, 시프트), 부분집합 순회. / 흔한 실수: 비트 위치를 0부터 셀지 1부터 셀지 섞어 한 칸씩 어긋남, 항목이 0개이거나 전부일 때의 경계 처리 누락, 연산자 우선순위 괄호 누락, 정수 범위 초과. 경계값 처리 구현 정확성 구현/시뮬레이션 비트마스킹",
+   "bm25": "경계값 처리 구현 정확성 구현/시뮬레이션 그룹2 그룹3 그룹4 비트마스킹 트리 tree 장치 트리 실시간 처리 real-time 제어 주기 시간 복잡도 time complexity 임베디드 자료구조 data structure 고정 크기 배열"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-11",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-11 상태 비트 플래그",
+    "rrf_rank": 1,
+    "rrf_score": 0.03154,
+    "bm25_rank": 6,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "rrf_rank": 2,
+    "rrf_score": 0.0315,
+    "bm25_rank": 3,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "rrf_rank": 3,
+    "rrf_score": 0.03128,
+    "bm25_rank": 2,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-04",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-04 센서 값 경계 처리",
+    "rrf_rank": 4,
+    "rrf_score": 0.03083,
+    "bm25_rank": 8,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-14",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-14 연결 장치 묶음 관리",
+    "rrf_rank": 5,
+    "rrf_score": 0.03037,
+    "bm25_rank": 9,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-02",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-02 메모리 제한 자료구조",
+    "rrf_rank": 6,
+    "rrf_score": 0.03012,
+    "bm25_rank": 4,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-08",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-08 체크섬 검증",
+    "rrf_rank": 7,
+    "rrf_score": 0.02901,
+    "bm25_rank": 7,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-10",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-10 재동기화 충돌 규칙",
+    "rrf_rank": 8,
+    "rrf_score": 0.0289,
+    "bm25_rank": 14,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-07",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-07 링 버퍼와 이동 평균",
+    "rrf_rank": 9,
+    "rrf_score": 0.02872,
+    "bm25_rank": 5,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-05",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-05 패킷·시리얼 데이터 파싱",
+    "rrf_rank": 10,
+    "rrf_score": 0.02862,
+    "bm25_rank": 13,
+    "vec_rank": 7
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-EMB#JDC-EMB-15": 1,
+  "CRT-JDC-EMB#JDC-EMB-04": 2,
+  "CRT-JDC-EMB#JDC-EMB-11": 2,
+  "CRT-JDC-EMB#JDC-EMB-01": 1
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": false,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": false,
+   "judge_mean": 1.3333333333333333,
+   "judge2_rate": 0.3333333333333333,
+   "n_unit": 0
+  }
+ }
+}

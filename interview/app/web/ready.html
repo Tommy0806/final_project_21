@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>면접 안내 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+<header class="hd"><div class="in"><a class="logo" href="/me/applications"><i></i>정돌테크</a><span class="sub">2차 전형 · AI 화상면접</span></div></header>
+<div class="wrap" style="max-width:700px"><div class="card" style="margin-top:50px">
+  <h1 class="t" style="text-align:center;font-size:22px">준비가 되면 AI 화상면접을 시작하세요</h1>
+  <ul class="list">
+    <li>10문항 · 1·2번은 경험·가치 질문, 3번부터 기술 질문(답변에 따라 더 깊게 묻거나 한 번 다시 물을 수 있음)</li>
+    <li>질문마다 생각 시간(1·2번 10초, 3번부터 20초) 뒤 녹음 · 답변 최대 3분 · 답변을 마치면 '답변 끝' 버튼 · 다시 녹음 불가</li>
+    <li>시작하면 끝까지 이어서 진행 · 탭 이탈 등은 기록만 합니다 · 끊겨도 같은 문항에서 이어서 할 수 있습니다</li>
+    <li>영상은 저장하지 않고, 음성은 텍스트로 바꾼 뒤 지웁니다</li>
+  </ul>
+  <div id="prep" class="muted" style="text-align:center;margin:14px 0">질문을 준비하고 있습니다…</div>
+  <div class="row" style="justify-content:center"><button class="btn" id="b_tut">튜토리얼 (연습, 저장·채점 없음)</button>
+    <button class="btn pri big" id="b_start" disabled>AI 화상면접 시작</button></div>
+  <div id="tut" class="hidden note" style="margin-top:16px;background:#f9fafb;border-color:#d1d5db;color:var(--fg)">
+    <b>연습 문항 (저장되지 않습니다)</b>
+    <div id="tq" style="font-size:17px;margin:6px 0">최근에 가장 어려웠던 기술 문제를 어떻게 풀었는지 말씀해 주세요.</div>
+    <div class="muted" id="tt">생각 시간 00:10 뒤 녹음이 시작됩니다. 연습에서는 녹음하지 않습니다.</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="tclose">건너뛰기 / 닫기</button></div></div>
+  <div id="err" class="res err hidden" style="margin-top:12px"></div>
+</div></div>
+<script src="/static/common.js"></script>
+<script>
+function setErr(m) { $("err").textContent = m || ""; $("err").classList.toggle("hidden", !m); }
+async function route() {
+  const r = await api(`/api/interview/${AID}/state`);
+  if (r.status === 401) { location.href = "/"; return; }
+  const st = r.data;
+  if (st.stage === "not_started" || st.stage === "device_check" || st.stage === "wait_staff") { location.href = `/interview/${AID}/precheck`; return; }   // 점검·동의가 먼저다
+  if (st.stage === "live") { location.href = `/interview/${AID}/live`; return; }
+  if (st.stage === "done") { location.href = `/interview/${AID}/done`; return; }
+  if (st.stage === "rejected") { setErr("지금은 응시할 수 없습니다. (" + st.code + ")"); return; }
+  if (st.stage === "ready") { $("prep").textContent = "준비가 끝났습니다. 시작 버튼을 눌러 주세요."; $("b_start").disabled = false; return; }
+  $("prep").textContent = "질문을 준비하고 있습니다…";
+  if (st.error && !st.busy) { setErr("질문 준비에 실패했습니다. 다시 시도합니다."); api(`/api/interview/${AID}/prepare`, { method: "POST" }); }
+}
+$("b_start").onclick = async () => { $("b_start").disabled = true; const r = await api(`/api/interview/${AID}/start`, { method: "POST" }); if (r.ok) location.href = `/interview/${AID}/live`; else { setErr("시작하지 못했습니다."); $("b_start").disabled = false; } };
+// 튜토리얼은 화면 안에서만 돈다. 서버로 아무것도 보내지 않는다(저장·채점 0건)
+$("b_tut").onclick = () => { $("tut").classList.remove("hidden"); let s = 10; const t = setInterval(() => { s--; $("tt").textContent = s > 0 ? `생각 시간 ${fmt(s)} 뒤 녹음이 시작됩니다. 연습에서는 녹음하지 않습니다.` : "실제 면접에서는 이때부터 녹음됩니다."; if (s <= 0) clearInterval(t); }, 1000); $("tclose").onclick = () => { clearInterval(t); $("tut").classList.add("hidden"); }; };
+const es = new EventSource(`/api/interview/${AID}/events`);
+es.onmessage = (m) => { const e = JSON.parse(m.data); if (e.type === "state") route(); };
+route();
+</script></body></html>

@@ -1,0 +1,105 @@
+{
+ "scenario": "low",
+ "version": "agent",
+ "run": 4,
+ "seconds": 117.8,
+ "error": null,
+ "grade": "L3",
+ "avg": 50.0,
+ "path": "agent",
+ "fallback": false,
+ "flags": [],
+ "problem_id": "g3-3144-1",
+ "llm_calls_work": 4,
+ "llm_by_node": {
+  "review": 2,
+  "hyde": 1,
+  "generate": 1
+ },
+ "elapsed_s": 117.8,
+ "critic_ran": false,
+ "rewrites": 0,
+ "first_verify_ok": true,
+ "rejected": [],
+ "agent": {
+  "turns": 6,
+  "rejects": 0,
+  "ended": "done"
+ },
+ "calls": [
+  [
+   "agent",
+   "anthropic",
+   6,
+   0,
+   9405
+  ],
+  [
+   "generate",
+   "anthropic",
+   1,
+   0,
+   61547
+  ],
+  [
+   "hyde",
+   "anthropic",
+   1,
+   0,
+   9281
+  ],
+  [
+   "review",
+   "anthropic",
+   2,
+   0,
+   11358
+  ]
+ ],
+ "agent_calls": 6,
+ "grading_ms": [
+  2618,
+  2255
+ ],
+ "steps": [
+  {
+   "step": "review",
+   "at": 8.6,
+   "slot": 1
+  },
+  {
+   "step": "review",
+   "at": 15.0,
+   "slot": 2
+  },
+  {
+   "step": "hyde",
+   "at": 25.5,
+   "chars": 294
+  },
+  {
+   "step": "search",
+   "at": 30.1,
+   "n": 1,
+   "hits": 3
+  },
+  {
+   "step": "write",
+   "at": 93.1,
+   "type": "hash",
+   "docs": 0
+  },
+  {
+   "step": "verify",
+   "at": 116.7,
+   "ok": true,
+   "errors": [],
+   "after_fix": 0
+  },
+  {
+   "step": "persist",
+   "at": 117.8,
+   "problem_id": "g3-3144-1"
+  }
+ ]
+}

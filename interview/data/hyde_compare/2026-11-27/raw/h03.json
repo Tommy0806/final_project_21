@@ -1,0 +1,353 @@
+{
+ "case": "h03",
+ "family": "BE",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "bsearch",
+   "partial": 70.0,
+   "quality": "중",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "이분 탐색",
+    "경계값 처리"
+   ],
+   "algorithms": [
+    "bsearch"
+   ],
+   "failed_groups": [
+    2
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "dp",
+   "partial": 30.0,
+   "quality": "하",
+   "timeout": true,
+   "warnings": [],
+   "weak_tags": [
+    "동적 계획법"
+   ],
+   "algorithms": [
+    "brute"
+   ],
+   "failed_groups": [
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "summary_text": "1번(이진 탐색): 점수 70, 사용 알고리즘 ['이진 탐색'], 약점 태그 ['이분 탐색', '경계값 처리'], 실패 그룹 [2]\n2번(동적 계획법): 점수 30, 사용 알고리즘 ['완전탐색'], 약점 태그 ['동적 계획법'], 실패 그룹 [3, 4, 5]",
+ "needed": [
+  "bsearch",
+  "dp"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "types": [
+     "bfsdfs",
+     "unionfind"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 격자 지도 위에서 이동 가능한 영역을 탐색하는 로직을 구현할 수 있는 분.\n- 역량 키워드: 그래프 탐색, graph traversal, BFS, DFS, 격자, grid, 방문 처리\n- 코딩 테스트 증거: 그룹3 장애물이 많은 입력에서 오답, 사소한 실수(방문 표시 누락). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색, 경계값 처리\n- 연결 알고리즘 유형: DFS/BFS, Union Find\n- 화상 면접 질문 방향: 방문 표시를 언제 하는지, 큐에 넣을 때와 꺼낼 때의 차이를 이해하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "types": [
+     "heap",
+     "shortest"
+    ],
+    "related": [
+     "PRJ-DRN-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 가중치가 있는 지도에서 최단 경로를 계산하는 서비스를 설계하고 구현할 수 있는 분.\n- 역량 키워드: 최단 경로, shortest path, 다익스트라, Dijkstra, 우선순위 큐, 가중치 그래프\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과 또는 오답, 접근 오류(BFS로 가중치 처리). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 최단 경로\n- 연결 알고리즘 유형: 최단 경로(다익스트라), 우선순위 큐/힙\n- 화상 면접 질문 방향: 가중치가 있을 때 BFS가 틀리는 이유와 다익스트라의 전제 조건을 설명하는지 확인한다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "types": [
+     "bsearch",
+     "sort"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 정렬된 데이터에서 이진 탐색으로 빠르게 범위를 찾을 수 있는 분.\n- 역량 키워드: 이진 탐색, binary search, 정렬, sort, lower bound, 범위 조회\n- 코딩 테스트 증거: 그룹1 최소·경계 입력에서 오답, 사소한 실수(종료 조건). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 이분 탐색\n- 연결 알고리즘 유형: 이진 탐색, 정렬\n- 화상 면접 질문 방향: 탐색 구간을 닫힌 구간으로 둘지 반열린 구간으로 둘지 정하고 일관되게 쓰는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "경계값 처리 동적 계획법 이분 탐색 완전탐색 이진 탐색 이진 탐색 동적 계획법",
+   "bm25": "경계값 처리 동적 계획법 이분 탐색 완전탐색 이진 탐색 그룹2 그룹3 그룹4 그룹5 이진 탐색 동적 계획법 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 1,
+    "rrf_score": 0.0315,
+    "bm25_rank": 3,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 2,
+    "rrf_score": 0.03132,
+    "bm25_rank": 1,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "rrf_rank": 3,
+    "rrf_score": 0.03089,
+    "bm25_rank": 9,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-14",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-14 인덱스 설계와 쿼리 튜닝",
+    "rrf_rank": 4,
+    "rrf_score": 0.03031,
+    "bm25_rank": 7,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 5,
+    "rrf_score": 0.0303,
+    "bm25_rank": 6,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "UNT-A25#s1",
+    "doc_id": "UNT-A25",
+    "heading": "UNT-A25 쿠폰 최소 장수 (동적 계획법)",
+    "rrf_rank": 6,
+    "rrf_score": 0.02932,
+    "bm25_rank": 4,
+    "vec_rank": 13
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-30",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-30 표준 컬렉션 관용법",
+    "rrf_rank": 7,
+    "rrf_score": 0.02759,
+    "bm25_rank": 13,
+    "vec_rank": 12
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "rrf_rank": 8,
+    "rrf_score": 0.02742,
+    "bm25_rank": 11,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-02",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-02 자료구조 선택",
+    "rrf_rank": 9,
+    "rrf_score": 0.01613,
+    "bm25_rank": 2,
+    "vec_rank": null
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-06",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-06 경계값과 예외 입력 처리",
+    "rrf_rank": 10,
+    "rrf_score": 0.01613,
+    "bm25_rank": null,
+    "vec_rank": 2
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 예산 한도 내 최적 항목 선택 모듈\n업무 상황: 항목마다 비용과 기대 효과가 있고 총예산이 정해져 있다. 효과 합이 최대인 조합을 구해야 하는데 항목이 많아 전수 확인은 어렵다. 목표 효과를 달성하는 최소 예산도 함께 구한다.\n쓰는 알고리즘: 동적 계획법(예산별 최대 효과 표를 항목마다 갱신), 최소 예산 탐색에는 이분 탐색.\n흔한 실수: 완전탐색으로 시간 초과, 초기값 누락, 항목 중복 사용(갱신 순서 오류), 이분 탐색의 경계 포함 여부·종료 조건 혼동.",
+  "hyde_s": 10.42,
+  "hits": [
+   {
+    "chunk_id": "UNT-A25#s1",
+    "doc_id": "UNT-A25",
+    "heading": "UNT-A25 쿠폰 최소 장수 (동적 계획법)",
+    "types": [
+     "dp"
+    ],
+    "related": [
+     "PRJ-TKT-3",
+     "PUB-02"
+    ],
+    "text": "### 설명서\n줄서기는 공연 예매 때 할인 쿠폰을 여러 장 함께 쓸 수 있다. 쿠폰 금액 종류가 주어지고 같은 종류는 몇 장이든 쓸 수 있다. 고객이 할인으로 맞추고 싶은 금액을 정확히 맞추는 데 필요한 가장 적은 쿠폰 수를 구한다. 출력은 최소 장수이고, 정확히 맞출 수 없으면 -1이다. 금액은 1,000원 단위로 받은 정수다.\n큰 쿠폰부터 쓰는 그리디는 3, 4 단위 쿠폰으로 6을 맞출 때 4+?로 막혀 틀린 답을 낸다. 금액 0부터 목표까지 최소 장수를 차례로 채우는 동적 계획법을 쓴다. 쿠폰 종류 K가 최대 50, 목표 M이 최대 1만이라 O(K×M) 50만 칸이면 충분하다. 목표가 0이면 0장이다. 금액이 0 이하인 쿠폰은 무한 반복을 만들 수 있어 버린다. 목표가 음수면 ValueError를 낸다. 이 코드는 맞출 수 없는 금액에 큰 수를 그대로 돌려주는 실수를 막는다.\n연결 약점 태그: 동적 계획법, 그리디 판단\n\n### 코드\n```python\ndef min_coupons(values, target):\n    \"\"\"같은 쿠폰을 여러 번 써서 target을 맞추는 최소 장수, 불가능하면 -1.\"\"\"\n    if target < 0:\n        raise ValueError(\"목표 금액은 0 이상이어야 한다\")\n    coins = [v for v in values if v > 0]  # 0 이하 쿠폰은 버린다\n    INF = float(\"inf\")\n    dp = [0] + [INF] * target  # dp[x] = x를 맞추는 최소 장수\n    for x in range(1, target + 1):\n        for v in coins:\n            if v <= x and dp[x - v] + 1 < dp[x]:\n                dp[x] = dp[x - v] + 1\n    return dp[target] if dp[target] != INF else -1\n\n\nif __name__ == \"__main__\":\n    print(min_coupons([1, 3, 4], 6))  # 2\n    print(min_coupons([5, 10], 7))    # -1\n    print(min_coupons([3, 0], 0))     # 0\n```"
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "types": [
+     "dp"
+    ],
+    "related": [
+     "PRJ-MED-3",
+     "INC-MED-01-P",
+     "PUB-04"
+    ],
+    "text": "### 설명서\n루미스캔 추론 서버는 대기 중인 X-ray 영상을 한 번에 묶어 GPU에 올린다. 영상마다 필요한 메모리(MB 단위 정수)와 우선도 점수가 있다. 한 배치의 메모리 합은 한도를 넘으면 안 된다. 목표는 한도 안에서 우선도 합이 가장 큰 영상 묶음을 고르는 것이다. 출력은 최대 우선도 합과 고른 영상 번호 목록이다.\n각 영상을 넣거나 빼는 0/1 배낭 문제라서 동적 계획법을 쓴다. 우선도가 높은 순으로 담는 그리디는 큰 영상 하나가 작은 영상 여러 개를 밀어내 틀린 답을 낸다. 영상 수 N은 최대 100, 한도 M은 최대 8천이라 O(N×M) 80만 칸이면 충분하다. 고른 목록을 되짚기 위해 2차원 표를 쓴다. 영상이 없으면 (0, [])을 돌려준다. 한도가 0이면 메모리 0인 영상만 담긴다. 한도, 메모리, 우선도가 음수면 ValueError를 낸다. 이 코드는 1차원 표를 앞에서부터 갱신해 같은 영상을 두 번 담는 실수를 막는다.\n연결 약점 태그: 동적 계획법, 그리디 판단\n\n### 코드\n```python\ndef pack_batch(items, limit):\n    \"\"\"items=[(메모리, 우선도)]. 한도 안 최대 우선도 합과 고른 번호를 돌려준다.\"\"\"\n    if limit < 0 or any(m < 0 or s < 0 for m, s in items):\n        raise ValueError(\"한도, 메모리, 우선도는 0 이상이어야 한다\")\n    n = len(items)\n    dp = [[0] * (limit + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        mem, score = items[i - 1]\n        for cap in range(limit + 1):\n            dp[i][cap] = dp[i - 1][cap]  # i번째 영상을 넣지 않음\n            if mem <= cap:\n                dp[i][cap] = max(dp[i][cap], dp[i - 1][cap - mem] + score)\n    # 표를 거꾸로 따라가며 고른 영상을 찾는다\n    picked, cap = [], limit\n    for i in range(n, 0, -1):\n        if dp[i][cap] != dp[i - 1][cap]:\n            picked.append(i - 1)\n            cap -= items[i - 1][0]\n    return dp[n][limit], sorted(picked)\n\n\nif __name__ == \"__main__\":\n    imgs = [(600, 5), (300, 3), (300, 3), (400, 4)]\n    print(pack_batch(imgs, 1000))  # (10, [1, 2, 3])\n    print(pack_batch([], 1000))    # (0, [])\n    print(pack_batch([(0, 2), (500, 4)], 0))  # (2, [0])\n```"
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "types": [
+     "heap",
+     "shortest"
+    ],
+    "related": [
+     "PRJ-DRN-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 가중치가 있는 지도에서 최단 경로를 계산하는 서비스를 설계하고 구현할 수 있는 분.\n- 역량 키워드: 최단 경로, shortest path, 다익스트라, Dijkstra, 우선순위 큐, 가중치 그래프\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과 또는 오답, 접근 오류(BFS로 가중치 처리). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 최단 경로\n- 연결 알고리즘 유형: 최단 경로(다익스트라), 우선순위 큐/힙\n- 화상 면접 질문 방향: 가중치가 있을 때 BFS가 틀리는 이유와 다익스트라의 전제 조건을 설명하는지 확인한다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 예산 한도 내 최적 항목 선택 모듈\n업무 상황: 항목마다 비용과 기대 효과가 있고 총예산이 정해져 있다. 효과 합이 최대인 조합을 구해야 하는데 항목이 많아 전수 확인은 어렵다. 목표 효과를 달성하는 최소 예산도 함께 구한다.\n쓰는 알고리즘: 동적 계획법(예산별 최대 효과 표를 항목마다 갱신), 최소 예산 탐색에는 이분 탐색.\n흔한 실수: 완전탐색으로 시간 초과, 초기값 누락, 항목 중복 사용(갱신 순서 오류), 이분 탐색의 경계 포함 여부·종료 조건 혼동. 경계값 처리 동적 계획법 이분 탐색 완전탐색 이진 탐색 이진 탐색 동적 계획법",
+   "bm25": "경계값 처리 동적 계획법 이분 탐색 완전탐색 이진 탐색 그룹2 그룹3 그룹4 그룹5 이진 탐색 동적 계획법 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "UNT-A25#s1",
+    "doc_id": "UNT-A25",
+    "heading": "UNT-A25 쿠폰 최소 장수 (동적 계획법)",
+    "rrf_rank": 1,
+    "rrf_score": 0.03202,
+    "bm25_rank": 4,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "UNT-A05#s1",
+    "doc_id": "UNT-A05",
+    "heading": "UNT-A05 추론 영상 배치 묶기 (동적 계획법)",
+    "rrf_rank": 2,
+    "rrf_score": 0.03102,
+    "bm25_rank": 6,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 3,
+    "rrf_score": 0.03089,
+    "bm25_rank": 1,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "rrf_rank": 4,
+    "rrf_score": 0.03062,
+    "bm25_rank": 9,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-14",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-14 인덱스 설계와 쿼리 튜닝",
+    "rrf_rank": 5,
+    "rrf_score": 0.03031,
+    "bm25_rank": 7,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 6,
+    "rrf_score": 0.02837,
+    "bm25_rank": 3,
+    "vec_rank": 20
+   },
+   {
+    "chunk_id": "UNT-A10#s1",
+    "doc_id": "UNT-A10",
+    "heading": "UNT-A10 격자 경로 계획 (최단 경로(다익스트라))",
+    "rrf_rank": 7,
+    "rrf_score": 0.02837,
+    "bm25_rank": 10,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "rrf_rank": 8,
+    "rrf_score": 0.02707,
+    "bm25_rank": 11,
+    "vec_rank": 17
+   },
+   {
+    "chunk_id": "UNT-A35#s1",
+    "doc_id": "UNT-A35",
+    "heading": "UNT-A35 알림 전달 최소 지연 (최단 경로(다익스트라))",
+    "rrf_rank": 9,
+    "rrf_score": 0.02667,
+    "bm25_rank": 14,
+    "vec_rank": 16
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-30",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-30 표준 컬렉션 관용법",
+    "rrf_rank": 10,
+    "rrf_score": 0.02636,
+    "bm25_rank": 13,
+    "vec_rank": 19
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-BE#JDC-BE-04": 1,
+  "CRT-JDC-BE#JDC-BE-03": 1,
+  "UNT-A25#s1": 2,
+  "UNT-A05#s1": 2,
+  "CRT-JDC-BE#JDC-BE-05": 2
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": false,
+   "judge_mean": 1.3333333333333333,
+   "judge2_rate": 0.3333333333333333,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": true,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 2
+  }
+ }
+}

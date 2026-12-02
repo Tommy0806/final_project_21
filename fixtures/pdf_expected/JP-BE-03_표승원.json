@@ -1,0 +1,138 @@
+{
+  "candidate_code": "P11",
+  "posting_code": "JP-BE-03",
+  "as_of": null,
+  "form_version": "v0.3",
+  "file_name": "JP-BE-03_표승원.pdf",
+  "file_sha256": "1376bc0d46ecae4f67479385278552c6112bbab2244b109083129454d40b9106",
+  "headline": "예매 서버 개발 신입 지원 Java와 Spring Boot로 예약 요청을 받아 관계형 데이터베이스에 저장하고 조회해 본 신입 백엔드 개발자입니다.",
+  "pii": {
+    "name": "표승원",
+    "gender": "남",
+    "birth_date": "2000-07-03",
+    "phone": "010-0000-3003",
+    "email": "seungwon.pyo@example.com",
+    "address": "서울특별시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example"
+  },
+  "educations": [
+    {
+      "start_ym": "2019-03-01",
+      "end_ym": "2026-02-01",
+      "school": "가람누리대학교",
+      "major": "컴퓨터소프트웨어학과",
+      "gpa": 3.76,
+      "gpa_scale": 4.5,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2025-10-01",
+      "name": "캠퍼스 해커톤 장려상",
+      "issuer": "가람누리대학교 소프트웨어교육원",
+      "description": "4명 팀에서 서버 구현을 맡아 축제 부스 예약 API와 MySQL 저장소를 연결함"
+    }
+  ],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2025-06-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    },
+    {
+      "acquired_ym": "2025-09-01",
+      "name": "SQL 개발자(SQLD)",
+      "issuer": "한국데이터산업진흥원"
+    }
+  ],
+  "trainings": [
+    {
+      "start_ym": "2026-03-01",
+      "end_ym": "2026-08-01",
+      "institution": "한누리 소프트웨어아카데미",
+      "course": "Java·Spring 백엔드 개발자 과정 수료",
+      "detail": "Java 객체지향, Spring Boot, JPA, MySQL, JUnit, Docker 실습과 팀 프로젝트 2회"
+    }
+  ],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Java 17, Spring Boot",
+      "description": "예약 생성·취소·조회 REST API, Bean Validation 요청 검증",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 접근",
+      "skill_text_raw": "JPA, Spring Data JPA",
+      "description": "엔티티 연관관계 설계, 조회 전용 쿼리 분리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "MySQL, SQL",
+      "description": "고유 제약, 트랜잭션 처리, 인덱스 추가 전후 실행 계획 비교",
+      "is_empty": false
+    },
+    {
+      "field_raw": "예외 처리",
+      "skill_text_raw": "공통 오류 응답, 로그",
+      "description": "마감·중복 예약·자리 없음 오류 코드 구분과 요청별 로그 기록",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "JUnit 5, Mockito",
+      "description": "정상·중복 예약·동시 예약·취소 분기 41개 단위·통합 테스트 작성",
+      "is_empty": false
+    },
+    {
+      "field_raw": "개발환경",
+      "skill_text_raw": "Gradle, Docker Compose",
+      "description": "로컬 API·MySQL 실행 환경 구성과 팀원용 실행 안내 작성",
+      "is_empty": false
+    },
+    {
+      "field_raw": "API 문서",
+      "skill_text_raw": "REST, JSON, Swagger",
+      "description": "요청·응답 예시와 오류 명세 작성, 화면 담당 팀원과 형식 합의",
+      "is_empty": false
+    },
+    {
+      "field_raw": "알고리즘",
+      "skill_text_raw": "Java 자료구조",
+      "description": "교내 알고리즘 스터디에서 그래프·정렬 문제 풀이와 시간 복잡도 기록",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Git, GitHub, Notion",
+      "description": "기능 브랜치와 리뷰 요청, 회의록과 결정 사항 정리",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "부스타임",
+      "topic": "축제 부스 체험 예약 서비스",
+      "url": "https://example.com/projects/booth-time",
+      "start_date": "2025-09-15",
+      "end_date": "2025-11-28",
+      "team_size": 4,
+      "motivation": "대학 축제 체험 부스에 줄이 몰려 수기 명단이 엉키던 문제를 시간대별 온라인 예약과 남은 자리 조회로 바꾸는 팀 프로젝트입니다.",
+      "env_raw": "Java 17, Spring Boot 3, Spring Data JPA, MySQL 8, JUnit 5, Gradle, Docker Compose",
+      "role": "백엔드 담당. 예약 생성·취소·조회 API, 엔티티와 테이블 설계, 조회 쿼리, 테스트를 맡았습니다. 화면은 팀원 2명이, 배포 서버 설정은 다른 팀원 1명이 맡았습니다.",
+      "process_result": "해커톤에서 만든 시제품을 축제 운영에 맞게 확장했습니다. Spring Boot와 JPA로 예약 요청을 받아 MySQL에 저장하고, 부스별·시간대별 남은 자리를 조회하는 API를 만들었습니다. 학번·시간대 조합에 고유 제약을 두고 남은 자리 차감과 예약 저장을 한 트랜잭션으로 처리했습니다. 축제 이틀 동안 학생 1,340명이 예약 2,870건을 남겼습니다. 시험 데이터 5만 건에서 남은 자리 조회에 인덱스를 추가해 같은 조건 20회 평균이 310ms에서 40ms로 줄었습니다.",
+      "reflection": "요청 검증과 데이터 제약을 먼저 정하면 오류 응답을 일관되게 만들 수 있다는 점을 배웠습니다. 축제 첫날 오전 접속이 몰려 데이터베이스 연결이 부족했던 일을 겪고, 예상 사용량으로 미리 부하를 시험해야 한다는 것을 알게 됐습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "축제 부스 예약 서비스를 운영하며 예약이 열리는 첫 몇 분에 요청이 몰리고, 그 순간의 처리 하나가 사용자 신뢰를 좌우한다는 것을 경험했습니다. 줄서기처럼 많은 사용자가 같은 좌석을 두고 경쟁하는 서비스에서 이 문제를 더 깊이 배우고 싶습니다. Java와 Spring Boot로 요청을 받아 관계형 데이터베이스에 저장하고 조회하는 흐름을 직접 만들었고, 고유 제약과 트랜잭션으로 중복 예약을 막아 보았습니다. 이 경험을 실무 규모로 넓히고자 지원했습니다.",
+    "기술수행경험": "축제 전 시험에서 같은 학생이 예약 버튼을 빠르게 두 번 누르면 예약이 두 건 저장되고 남은 자리가 2개 줄었습니다. 저는 요청 로그와 테이블 변경 순서를 비교하고, 같은 요청 10건을 동시에 보내는 통합 테스트로 현상을 재현했습니다. 존재 여부를 먼저 조회하는 방식은 동시 요청을 막지 못한다고 판단해 학번·시간대 고유 제약을 두고, 남은 자리 차감과 예약 저장을 한 트랜잭션으로 묶었습니다. 이후 같은 테스트 50회에서 예약은 항상 한 건만 남았습니다. 팀원 리뷰에서 제약 위반 오류가 그대로 노출된다는 지적을 받아 중복 예약 오류 코드로 바꿨습니다.",
+    "입사후포부": "초기에는 예매 API의 코드 구조와 데이터 모델, 장애 기록을 읽고 작은 변경을 테스트와 함께 완성하겠습니다. 중기에는 좌석 선점처럼 동시 요청이 몰리는 구간을 시험으로 재현하고, 측정 조건과 함께 개선안을 제안하겠습니다. 장기적으로는 정합성을 지키는 방법을 고른 이유와 그 방법이 실패하는 경우까지 설명하는 백엔드 개발자로 성장하겠습니다.",
+    "성격장단점": "장점은 문제가 생기면 기록부터 남기고 원인을 차분하게 좁혀 가는 태도입니다. 축제 첫날 오전 데이터베이스 연결 부족으로 응답이 늦어졌을 때 오류 시각과 요청 수를 정리해 팀원과 30분 안에 설정을 조정했습니다. 단점은 여러 일을 동시에 맡으면 우선순위를 늦게 정하는 점입니다. 지금은 매일 아침 할 일을 세 가지로 줄여 적고, 끝내지 못한 일은 이유와 함께 팀 채널에 공유합니다."
+  },
+  "warnings": [],
+  "note": null
+}

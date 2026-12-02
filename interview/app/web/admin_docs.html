@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문서 올리기 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>.stage{display:inline-block;padding:2px 10px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:12px;white-space:nowrap}.stage.rej{background:#fee2e2;color:#b91c1c}.stage.hold{background:#fef9c3;color:#a16207}
+.msg{margin:8px 0;font-weight:700}.err{color:var(--bad)}.sec{display:flex;gap:8px;align-items:center;margin:3px 0;flex-wrap:wrap}.sec input{padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+.drop{border:2px dashed #3b82f6;background:#eff6ff;border-radius:14px;padding:26px;text-align:center;cursor:pointer}.drop.on{background:#dbeafe}.drop b{font-size:17px}
+.legend{color:var(--mut);font-size:13px;padding:10px 14px;border-top:1px solid var(--line)}</style></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">문서 올리기</h1>
+  <div id="extai" class="card" style="background:#fff7ed;border-color:#fed7aa;font-weight:700">시험 판: 문서는 외부 AI(Anthropic)로 처리됩니다</div>
+  <div id="trace" class="card hidden" style="background:#fff7ed;border-color:#fed7aa"></div>
+  <div class="card"><b>프로젝트 문서 올리기</b>
+    <label class="drop" id="drop" style="display:block;margin-top:10px"><b>PDF를 끌어 놓거나 선택</b><div class="muted">올리면 AI가 읽고 분류해 회사 문서와 면접 기준, 인력 요청을 만듭니다. 담당자가 확인해야 공고가 게시됩니다(공고는 문서에서만 생깁니다).</div>
+      <input type="file" id="file" accept="application/pdf" class="hidden"><div id="fname" class="muted" style="margin-top:6px"></div></label>
+    <div class="row" style="margin-top:8px"><span class="sp"></span><button class="btn pri" id="go">올리기</button></div><div id="msg" class="msg"></div></div>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>문서</th><th>분류</th><th>진행 단계</th><th>결과</th><th style="text-align:right">다음</th></tr></thead><tbody id="tb"></tbody></table><div class="legend">읽는 중 → 분류 → 문서 생성 → 확인 대기 → 코퍼스 반영 → 인력 요청 대기 → 공고 · 확인 대기 = 등급·섹션 공개 구분·금지어를 담당자가 확인해야 검색에 반영됩니다</div></div>
+  <div class="card hidden" id="detail"></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+let OPEN = null;
+const cls = (s) => (s === "거부" ? "rej" : s === "보류" || s === "실패" ? "hold" : "");
+async function list() {
+  const r = await admApi("/api/admin/doc-runs"); if (!r.ok) return;
+  $("extai").classList.toggle("hidden", !r.data.external_ai_notice); if (r.data.external_ai_notice) $("extai").textContent = r.data.external_ai_text;   // UI-214
+  if (r.data.tracing_notice) { $("trace").classList.remove("hidden"); $("trace").textContent = r.data.tracing_text; } else $("trace").classList.add("hidden");
+  $("tb").innerHTML = r.data.items.map((x) => {
+    const note = x.stage === "거부" ? `거부 (${esc(x.reject_reason)})` : (x.stage === "보류" || x.stage === "실패") ? esc(x.hold_reason || "") : x.postings.length ? "공고 " + x.postings.length + "개" : x.duplicate_of ? "같은 파일 재투입" : "";
+    const act = x.stage === "확인 대기" ? `<a href="#" onclick="show(${x.run_id});return false">확인하기 →</a>` : x.stage === "승인 대기" ? `<a href="#" onclick="show(${x.run_id});return false">승인하기 →</a>` : x.stage === "인력 요청 대기" ? `<a href="/admin/staffing/${x.run_id}">인력 요청 검토 →</a>` : x.stage === "공고" ? `<a href="/admin/job-postings">공고 보기 →</a>` : `<a href="#" onclick="show(${x.run_id});return false">보기</a>`;
+    const label = { tech: "기술", non_tech: "비기술", unrelated: "무관" }[x.label] || (x.stage === "거부" ? "무관" : "—");
+    return `<tr><td>${esc(x.file_name)} <span class="muted">#${x.run_id}</span></td><td>${label}</td><td><span class="stage ${cls(x.stage)}">${x.stage}</span></td><td class="muted">${note}</td><td style="text-align:right">${act || (x.stage === "거부" ? "—" : x.label === "non_tech" ? '<span class="muted">공고 없음</span>' : "")}</td></tr>`;
+  }).join("") || '<tr><td colspan="5" class="muted">올린 문서가 없습니다</td></tr>';
+  if (OPEN) show(OPEN, true);
+}
+async function show(id, quiet) {
+  OPEN = id; const r = await admApi(`/api/admin/doc-runs/${id}`); if (!r.ok) return; const d = r.data;
+  const box = $("detail"); if (!quiet || !box.dataset.edit) box.classList.remove("hidden");
+  if (box.dataset.edit === String(id) && quiet) return;   // 편집 중에는 새로 그리지 않는다
+  const canEdit = d.stage === "확인 대기";
+  box.innerHTML = `<h3>문서 편입 ${d.run_id} · ${esc(d.file_name)} <span class="stage">${d.stage}</span></h3>
+    <div class="muted">도구 호출 ${d.steps}번 · LLM 호출 ${d.llm_calls}번 · 오류 ${d.tool_errors}번</div>
+    ${d.docs.map((x) => `<div class="card" style="margin:8px 0"><b>${esc(x.doc_id)}</b> ${esc(x.title)} <span class="chip">${x.tier}급</span>
+      ${canEdit ? `<select data-doc="${x.doc_id}" class="tier">${[0, 1, 2, 3].map((t) => `<option ${t === x.tier ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}
+      ${x.sections.map((s) => `<div class="sec"><span class="muted">${esc(s.heading)}</span>${x.tier >= 1 && x.tier <= 2 ? (canEdit ? `<select data-doc="${x.doc_id}" data-sec="${s.sec}" class="vis">${["situation", "hidden", "excluded"].map((v) => `<option value="${v}" ${v === s.visibility ? "selected" : ""}>${{ situation: "상황", hidden: "숨김", excluded: "제외" }[v]}</option>`).join("")}</select>` : `<span class="chip">${{ situation: "상황", hidden: "숨김", excluded: "제외" }[s.visibility] || "-"}</span>`) : ""}</div>`).join("")}
+      ${x.tier >= 1 && x.tier <= 2 ? `<div class="sec">금지어: ${canEdit ? `<input data-doc="${x.doc_id}" class="forbid" style="min-width:320px" value="${esc((x.sections[0] && x.sections[0].forbid || []).join("|"))}">` : esc((x.sections[0] && x.sections[0].forbid || []).join(", "))}</div>` : ""}</div>`).join("")}
+    ${d.stage === "승인 대기" ? '<div class="row"><button class="btn pri" id="ap">후보 승인(코퍼스에 반영)</button><button class="btn" id="rj">승인하지 않음</button></div>' : ""}
+    ${canEdit ? '<div class="row"><button class="btn" id="save">수정 저장</button><button class="btn pri" id="ok">확인(검색 대상으로 올리기)</button></div><div class="muted">확인하기 전에는 이 문서가 어느 단계의 검색에도 나오지 않습니다. 확인 뒤에는 같은 검사를 다시 통과해야 합니다.</div>' : ""}
+    <div id="dmsg" class="msg"></div>`;
+  box.dataset.edit = canEdit ? String(id) : "";
+  const msg = (t, bad) => { $("dmsg").className = "msg" + (bad ? " err" : ""); $("dmsg").textContent = t; };
+  if (canEdit) {
+    $("save").onclick = async () => {
+      for (const el of box.querySelectorAll(".tier")) { const tier = Number(el.value); const doc = d.docs.find((x) => x.doc_id === el.dataset.doc); if (tier !== doc.tier) { const q = await admApi(`/api/admin/docs/${el.dataset.doc}`, { method: "PUT", body: { tier } }); if (!q.ok) return msg(q.data.detail.message, true); } }
+      for (const el of box.querySelectorAll(".vis")) { const q = await admApi(`/api/admin/docs/${el.dataset.doc}`, { method: "PUT", body: { visibility: { [el.dataset.sec]: el.value } } }); if (!q.ok) return msg(q.data.detail.message, true); }
+      for (const el of box.querySelectorAll(".forbid")) { const q = await admApi(`/api/admin/docs/${el.dataset.doc}`, { method: "PUT", body: { forbid: el.value.split("|").map((x) => x.trim()).filter(Boolean) } }); if (!q.ok) return msg(q.data.detail.message, true); }
+      msg("저장했습니다(누가 언제 고쳤는지 기록됩니다)");
+    };
+    $("ok").onclick = async () => { const q = await admApi(`/api/admin/doc-runs/${id}/confirm`, { method: "POST" }); if (q.ok) { box.dataset.edit = ""; OPEN = null; box.classList.add("hidden"); list(); } else msg((q.data.detail && q.data.detail.message) || "확인하지 못했습니다", true); };
+  }
+  if (d.stage === "승인 대기") { $("ap").onclick = async () => { const q = await admApi(`/api/admin/doc-runs/${id}/approve`, { method: "POST", body: { approve: true } }); if (q.ok) { OPEN = null; box.classList.add("hidden"); list(); } else msg(q.data.detail.message, true); };
+    $("rj").onclick = async () => { await admApi(`/api/admin/doc-runs/${id}/approve`, { method: "POST", body: { approve: false } }); OPEN = null; box.classList.add("hidden"); list(); }; }
+}
+const drop = $("drop");                                                                       // 끌어 놓기(파일 선택과 같은 칸에 넣는다)
+$("file").onchange = () => ($("fname").textContent = $("file").files[0] ? "고른 파일: " + $("file").files[0].name : "");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("on"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) { $("file").files = e.dataTransfer.files; $("file").onchange(); } });
+$("go").onclick = async () => {
+  const f = $("file").files[0]; if (!f) { $("msg").textContent = "PDF 파일을 골라 주세요"; return; }
+  const fd = new FormData(); fd.append("file", f); $("msg").textContent = "올리는 중…";
+  const r = await fetch("/api/admin/doc-runs", { method: "POST", body: fd, credentials: "same-origin" }); const j = await r.json().catch(() => ({}));
+  $("msg").className = "msg" + (r.ok ? "" : " err"); $("msg").textContent = r.ok ? j.message : (j.detail && j.detail.message) || "올리지 못했습니다"; if (r.ok) list();
+};
+adminShell("docs").then((m) => { if (!m) return; list(); setInterval(list, 5000); });   // 목록은 5초마다 새로 읽는다(DOC-63)
+</script></body></html>

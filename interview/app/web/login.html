@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그인 · 정돌테크</title><link rel="stylesheet" href="/static/light.css">
+<link rel="stylesheet" href="/static/auth.css"></head>
+<body>
+<div class="lw">
+  <h1 class="t">로그인</h1>
+  <div id="sys" class="sysmsg hidden"></div>
+  <div class="card">
+    <div id="gbox" class="hidden">
+      <a class="gbtn" href="/api/auth/social/google/start"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google로 계속하기</a>
+      <div class="sep">또는 이메일로 로그인</div>
+    </div>
+    <div id="msg" class="err"></div>
+    <form id="f">
+      <label>이메일<input class="f" id="email" type="email" autocomplete="username" placeholder="name@example.com"></label>
+      <label>비밀번호<input class="f" id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn pri big" style="width:100%" type="submit">로그인</button>
+    </form>
+    <p class="muted" style="text-align:center;margin:14px 0 0">계정이 없으신가요? <a id="su" href="/signup"><b>회원가입</b></a></p>
+  </div>
+  <div id="tbox" class="tm hidden">                                       <!-- 시험 모드에서만 보인다(UI-116·117) -->
+    <div class="hdr"><b>시험 모드</b><span class="chip">test_mode</span></div>
+    <button class="btn tgl" id="tp" type="button" aria-expanded="false">시험 지원자로 시작 <span id="caret">▾</span></button>
+    <div id="pick" class="pick hidden"></div>
+    <div id="tpmsg" class="muted" style="margin-top:6px"></div>
+  </div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+const MSG = { google_cancelled: "Google 로그인이 취소되었습니다", EMAIL_UNVERIFIED: "이메일 확인이 끝난 Google 계정으로 다시 시도해 주세요", EMAIL_TAKEN_BY_PASSWORD: "이미 가입된 이메일입니다. 비밀번호로 로그인한 뒤 내 정보에서 Google을 연결해 주세요" };
+const FAM = { BE: "백엔드", FE: "프론트엔드", AI: "AI", DATA: "데이터", EMB: "임베디드" };
+let fixtures = null, showAll = false;
+const applyTarget = () => { const m = (nextUrl() || "").match(/^\/jobs\/([^/?#]+)\/apply/); return m ? decodeURIComponent(m[1]) : null; };   // 지원하기 → 로그인으로 온 경우의 공고
+
+function renderPick() {
+  const famOf = (code) => FAM[(String(code || "").split("-")[1]) || ""] || "";
+  const row = (k, c, name, sub) => `<button type="button" data-k="${k}" data-c="${esc(c)}"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`;
+  const all = [...fixtures.json.map((x) => ({ ...x, k: "json", sub: `${famOf(x.posting_code)} · 지원서 채워짐` })), ...fixtures.pdf.map((x) => ({ ...x, k: "pdf", sub: `${famOf(x.posting_code)} · 이력서 PDF 올라감` }))];
+  const list = showAll ? all : all.slice(0, 2);
+  $("pick").innerHTML = row("new", "", "새 지원자", "빈 지원서")
+    + list.map((x) => row(x.k, x.code, x.name, x.sub)).join("")
+    + (showAll ? "" : `<button type="button" id="more">… 가상 지원자 ${all.length - list.length}명 더 보기</button>`);
+  const more = $("more"); if (more) more.onclick = () => { showAll = true; renderPick(); };
+  $("pick").querySelectorAll("button[data-k]").forEach((b) => (b.onclick = async () => {
+    $("tpmsg").textContent = "만드는 중…";
+    const r = await api("/api/auth/test-start", { method: "POST", body: { kind: b.dataset.k, code: b.dataset.c || null, posting_code: applyTarget() } });    // 가입 없이 새 계정을 만들고 바로 로그인. 지원하기에서 왔으면 그 공고에 지원한다
+    if (!r.ok) { $("tpmsg").textContent = detail(r); return; }
+    const d = r.data.draft; location.href = d ? `/jobs/${d.posting_id}/apply` : (nextUrl() || "/me/applications");
+  }));
+}
+
+(async () => {
+  const me = await api("/api/me"); if (me.ok) { location.href = "/me/applications"; return; }          // 이미 로그인한 상태면 지원 현황으로
+  await header();
+  const cfg = await api("/api/auth/config");
+  if (!cfg.ok) { $("sys").textContent = "잠시 뒤 다시 시도해 주세요"; $("sys").classList.remove("hidden"); return; }
+  if (cfg.data.google) $("gbox").classList.remove("hidden");                                                // 키가 없으면 Google 버튼과 구분선을 숨긴다
+  if (cfg.data.test_mode) {
+    $("tbox").classList.remove("hidden");
+    $("tp").onclick = async () => {
+      const open = $("pick").classList.toggle("hidden") === false;
+      $("tp").setAttribute("aria-expanded", String(open)); $("caret").textContent = open ? "▴" : "▾";
+      if (open && !fixtures) { const fx = await api("/api/test/fixtures"); if (!fx.ok) { $("tpmsg").textContent = detail(fx); return; } fixtures = fx.data; renderPick(); }
+    };
+  }
+  const m = new URLSearchParams(location.search).get("msg"); if (m) $("msg").textContent = MSG[m] || "";
+  const n = nextUrl(); if (n) $("su").href = "/signup?next=" + encodeURIComponent(n);
+})();
+$("f").onsubmit = async (e) => {
+  e.preventDefault(); $("msg").textContent = ""; $("sys").classList.add("hidden");
+  const r = await api("/api/auth/login", { method: "POST", body: { email: $("email").value, password: $("pw").value } });
+  if (r.ok) { location.href = nextUrl() || "/me/applications"; return; }
+  if (r.status >= 500) { $("sys").textContent = "잠시 뒤 다시 시도해 주세요"; $("sys").classList.remove("hidden"); return; }   // 서버 오류는 입력 오류처럼 보이지 않게 화면 위에
+  $("msg").textContent = detail(r);
+};
+</script></body></html>

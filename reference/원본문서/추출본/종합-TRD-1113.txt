@@ -1,0 +1,440 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력
+요청 자동화 · 면접 흐름
+ ​Nov 13, 2026 · ​@YOUNGCHAN
+프로젝트 문서 한 장이 들어오면 LLM이 필요 인력·기술·알고리즘을 뽑아 인사 담당자에게 인력 요청을
+올리고, 담당자가 직무·인원을 드롭다운으로 고쳐 확정하면 공고와 면접 기준(JD·기술 카드·코딩 문제)이
+같은 문서에서 이어진다. 화면의 공고 입력 부문은 없앤다.
+1. 한눈에 보기
+문서가 들어오면 기술 문서·JD·기술 카드는 검사만 통과하면 자동으로 코퍼스에 들어가고, 사람이 보는
+것은 인력 요청 한 가지다. 인사 담당자가 직무·레벨별 인원·날짜를 드롭다운으로 고쳐 확정하면 직무마다
+공고가 열리고, 1차 서류·코딩 3번·화상 면접은 그 시점의 코퍼스 버전을 기준으로 돈다.
+전체 흐름 · 3개 층, 사람 판단 1곳(인사 담당자 검토)
+화면의 공고 입력 양식(ADM-020 작성 부분)은 없어지고, 그 자리에 인력 요청 검토 화면(ADM-021)이
+들어간다. 면접 시스템 쪽 바깥 순서(S0 → 코딩 → S1 → S2 → S3)와 사람 판단 두 곳(1차 결정·최종 결정)
+은 그대로다.
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+2. 근거 문서와 합치는 원칙
+이 TRD는 아래 여섯 문서를 하나로 합친 것이다. 충돌하면 이 문서의 3절 결정이 이기고, 그 밖에는 원본
+이 그대로 유효하다.
+ 원본 다루는 범위 이 TRD에서의 취급
+ 문서 편입 에이전트 TRD doc_agent.py: 분류·번역·기 1부로 요약. 승인 범위와 공고 방식은 3절
+ (rev 21) 술 문서·승인 대기·공고·연결 로 바뀜
+ 검사
+ 코퍼스 메타데이터 가이드 문서·섹션 META 칸, tier, 19 그대로 유효. dept 코드만 job_families
+ 개 파일, 연결 규칙 5개로 고정
+ 화면정의서 6.1 (11-12 개정, 지원자·관리자 화면 ADM-020 작성 양식 삭제, ADM-021 추
+ 22화면) 가. 나머지 그대로
+ 화면정의서 6.1 코딩 맞춤판 CAN-010·ADM-034·ADM- 그대로 유효. L1~L5 ↔ 밴드는 코딩 TRD
+ (25화면) 035 코딩 세부 CT-37 그대로(6.3)
+ DB ERD (migration 표 84·뷰 27·함수 159 5부의 변경은 이 스키마 기준. 바꾸는 표는
+ 0033) job_postings·company_docs·새 표 2
+ 개
+ AGENTIFY TRD·변경 요 S1·S2 에이전트판(플래그) 그대로 유효. 에이전트가 보는 JD·단위 코
+ 약 (11-13) 드가 코퍼스에서 오는 점만 3부에 적음
+ 면접 시스템 매인 TRD(현 S0~S3 각 단계의 평가 규칙· 그대로 유효. 이 TRD가 쓰는 것: 1차의
+ 재 결정만) · 1차 이력서 검색 짝·점수 공식·그래프 career_band·레벨 필터·s4 직접 읽기
+ TRD v0.3 · 코딩 테스트 (6.2), 코딩의 CT-37 규칙 밴드
+ TRD(11-11) · S3 종합 평가 ·grade_allowed_type(6.3), RAG의 검
+ TRD v0.2 · RAG 활용 TRD 색 짝 이름(6.4)
+ v0.6.9 · LangGraph 아키
+ 텍처 확정본
+ 테스트 화면 6.1 (E2E 사진 11-12 시험 결과 참고만. pytest 150·vitest 35·e2e 9 통
+ 40장) 과 상태가 출발점
+문서 사이 용어는 다음으로 통일한다: 인력 요청(코퍼스의 17 부서인력요청서, HRQ-직무-제품), 공고
+(job_postings 한 행), 직무(job_families 코드 BE·AI·FE·EMB·DATA, 코퍼스 dept 칸과 같음), 레벨
+(신입·주니어·시니어, DB career_level과 같음), 인사 담당자(ADM-021을 보는 계정), 면접 담당관(1차
+·최종 결정을 하는 채용 담당 계정).
+3. 바뀐 결정 (2026-11-13 확정)
+여덟 모두 기존 문서와 충돌하던 자리다. 각 행의 '바뀌는 것'이 이 TRD의 나머지 절에 반영돼 있다.
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ # 결정 충돌하던 원본 바뀌는 것
+ D1 공고 입력 화면을 없애고, LLM이 ADM-020 '부서 요청 → 공고 작성 → 부 ADM-020은 목록·마감·삭제만 남김. 작성은 ADM-021(검
+ 프로젝트 문서로 인력 요청을 쓴다 서 확인 → 게시' 토)으로
+ D2 날짜는 정책 기본값이 채워지고 담 공고 작성 규칙 '마감일을 지어내지 않는 hiring_policy에
+ 당자가 검토 화면에서 고친다 다' apply_days·close_days·coding_minutes·coding_lang
+ s 추가. LLM은 날짜를 쓰지 않고 코드가 채움
+ D3 총인원은 문서 한 건당 2~10명, 직 (새 규칙) 에이전트 코드 검사: 합계가 범위 밖이면 거절하고 다시 쓰게
+ 무별 분배는 LLM 제안 함. 담당자도 같은 범위 안에서만 수정
+ D4 직무는 job_families 5개 코퍼스 dept 칸이 팀 이름이던 곳 LLM 프롬프트·드롭다운·코퍼스 dept 모두 이 코드. 장기 유
+ (BE·AI·FE·EMB·DATA)만 지할 부서·제품 목록은 계정주(상황 담당자)가 관리
+ D5 직무마다 공고 1건, 레벨은 여러 개 job_postings.career_level 한 값 + 0034: career_levels text[]로, 레벨별 인원
+ CHECK band_range posting_headcounts 표. 1차 평가는 지원자 레벨(경력 개
+ 월 → 신입/주니어/시니어)에 맞는 필수 요건만 본다
+ D6 새 제품 코드는 products 표 + topic CHECK 7개 고정 0034: products 표, CHECK → FK. 에이전트가 제품 행을
+ FK (job_postings·company_docs) 같이 내고, 적재 전에 없는 코드는 거부
+ D7 인사 담당자는 인력 요청만 본다. 편입 TRD의 '평가 기준 문서는 모두 승인 승인 대기 항목 = hrq만. jd·card는 check_block +
+ JD 요구역량·기술 카드는 검사 통 대기' check_links 통과 시 기술 문서와 같은 트랜잭션으로 반영.
+ 과 시 자동 반영 인재상(09·16)·서류 가이드(18)는 승인 대기 유지
+ D8 담당자 확정 = 요청 부서 확인으로 ADM-020 부서 확인 상자 부서 확인 상자 삭제. 공고 행에 decided_by = 담당자 계정,
+ 간주, 확정 즉시 공고 open, 면접 생성자 = system:doc_agent
+ 담당관 알림
+바뀌지 않는 것도 적어 둔다. 면접 시스템의 바깥 순서, 사람 판단 두 곳(S0 1차·S3 최종), 점수 공식과 기
+준값(40·70·gate), tier 규칙(1·2는 사내 모델), 지원자 화면 전부, AGENTIFY 플래그 동작.
+4. 1 부 — 문서 편입 에이전트 (doc_agent.py)
+LLM(Claude) 이 19개 도구를 골라 진행하고, 코퍼스에 쓰는 것은 apply_to_corpus 한 곳뿐이다. 모
+든 선은 프롬프트가 아니라 코드가 막는다(AGENTIFY와 같은 원칙). 세부는 편입 TRD rev 21이 기준이
+고, 여기서는 이 문서의 결정으로 바뀐 곳만 적는다.
+흐름 (기술 문서 1건)
+ 1. read_document → classify → set_label (기술 / 비기술 / 무관 → reject_document )
+ 2. translate_and_store (번역·청크·임베딩, bge-m3 로컬)
+ 3. propose_tech_docs → 3급·2급·1급·연구·단위 코드 생성, 단위 코드 약점 태그는 13개 어휘로 맞
+ 춤
+ 4. propose_open_issues (07, 기밀) · 사후분석 문서일 때만 propose_incident (06·06b)
+ 5. propose_staffing_request → 2부의 입력 (직무별 인원·요건·수상·비기술 요구)
+ 6. propose_jd_items → propose_tech_cards (JD 요구역량 → 카드가 JD ID를 가리킴)
+ 7. apply_to_corpus : 잠금 → 기준 검증 → 스냅샷 → 쓰기 → verify_1110 + check_links → 실패
+ 시 롤백 → 버전 올림
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+D7로 바뀜 것: 6번의 JD·카드는 승인 대기에 가지 않고 7번 트랜잭션에 같이 들어간다. 조건은
+check_block (형식·어휘) + check_links (related가 있는 ID를 가리킴) 통과. 실패한 항목은 그 항
+목만 빼고 사유를 기록한다(문서 전체를 막지 않음). 승인 대기에 남는 것은 인력 요청(hrq)과, 비기술 문
+서에서 나오는 인재상(09·16)·서류 가이드(18)뿐이다.
+유지되는 가드레일 (값은 코드 상수)
+ 항목 값 넘으면
+ 도구 오류 누적 6 hold_for_human
+ MAX_ERRORS
+ 문서 재생성 MAX_REGEN 2 그 문서 제외 또는 보류
+ 단계 max_steps / LLM 호출 25 / 80 중단·보류
+ max_llm_calls
+ 총인원 (D3) 2~10 propose_staffing_request 거절,
+ 사유 반환
+ 직무 코드 (D4) 개
+ job_families 5 거절
+ 제품 코드 (D6) products 표에 있거나 새 적재 전 거부
+ 로 등록 요청
+ 코퍼스 잠금 out/.corpus.lock 다른 작업 끝난 뒤 재시도
+테스트: test_agent.py 51개(API 없이 가짜 LLM으로), 2026-11-13 사용자 PC에서 전부 통과. 기존
+코퍼스의 어휘 밖 태그는 --fix-vocab 으로 한 번 정리한다.
+5. 2 부 — 인력 요청 자동화
+문서에서 인력 요청까지는 LLM이 쓰고, 확정은 인사 담당자가 한다. 확정과 동시에 공고가 열리고 면접
+담당관에게 알림이 간다.
+5.1 LLM이 쓰는 것 ( propose_staffing_request )
+입력은 방금 만든 기술 문서의 공개 섹션(tier 0·3)과 단위 코드 요약뿐이다. 출력은 JSON 한 덩어리:
+ 필드 내용 코드가 검사하는 것
+ requests[].dept 직무 코드 job_families 5개 중 하나, 중복 없음
+ requests[].headcount {신입, 주니어, 시니어} 인원 각 0 이상, 직무 합 1 이상, 문서 총합
+ 2~10
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 필드 내용 코드가 검사하는 것
+ requests[].reason 이 문서의 기술이 왜 이 직무를 80자 이상, 금지어(고객사·내부 시스
+ 필요로 하는지 (문서 근거) 템 이름) 없음
+ requests[].requirements[] R1~Rn: 구분(필수/우대)·레벨· 요청한 레벨마다 필수 요건 1개 이상
+ 요건 문장 (level_gap)
+ requests[].skills 기술 이름 목록 skills 표에 있는 이름만
+ posting_skills로, 나머지는 요건 문
+ 장에만
+ requests[].algos 연결 알고리즘 유형 18개 이름 안에서만 (JD 항목과 같은
+ 어휘)
+ requests[].awards 반기는 수상·자격 s4 섹션으로, 가점 조건
+ requests[].non_tech 비기술 요구 s3 섹션
+코퍼스 파일로는 HRQ-<직무>-<제품> 문서(s1 배경·인원, s3 비기술, s4 수상, s5부터 요건)가 되고, 같
+은 내용이 staffing_requests 행(5부)으로 들어간다. s2는 1차 검색이 제외하는 자리라 비워 둔다.
+5.2 인사 담당자 검토 (ADM-021, 새 화면)
+한 문서에서 나온 요청이 한 화면에 직무별 카드로 보인다. 담당자가 바꿀 수 있는 것과 없는 것:
+ 바꿀 수 있음 (드롭다운·숫자) 볼 수만 있음 없음
+ 직무 (5개 중 바꾸기·카드 삭제· LLM 이유, 요건 R1~Rn, 기 요건 문장 직접 편집 (코퍼스 승인 대기
+ 추가) 술·알고리즘 의 items/*.md에서 고침)
+ 레벨별 인원 (총 2~10 안에서) 기본 날짜의 출처 점수·기준값
+ (hiring_policy)
+ 접수 마감·전형 마감·발표일 (기
+ 본값 채워짐)
+ 코딩 언어·시간 (기본
+ Python+Java·90분)
+버튼은 둘: 확정(직무마다 공고 open + 코퍼스 반영 + 담당관 알림)과 거부(사유 필수, 코퍼스·공고 변화
+없음). 직무를 바꾸면 LLM 원본과의 차이(diff)가 확정 전에 보인다(편입 TRD의 --review 와 같은 내
+용을 화면으로).
+5.3 확정 뒤 코드가 하는 일 (한 트랜잭션)
+ 1. 코퍼스: HRQ 문서를 17 파일에 반영, 버전 올림 ( CorpusGuard.transaction )
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 2. DB: products 행(없으면) → staffing_requests 행 status=confirmed → 직무마다
+ job_postings 행 status=open, corpus_version = 방금 올린 버전, decided_by = 담당자 계정
+ → posting_headcounts·posting_skills 행
+ 3. 공고 본문: 생성 LLM(POST_SYSTEM) → 코드 검사(차별 표현 정규식·금지어·인원 일치·제품명)
+ → 검토 LLM(REVIEW_SYSTEM) → 통과하면 job_descriptions 행. 하나라도 실패하면 공고는
+ draft로 남기고 담당자에게 차단 사유 표시 (인력 요청 확정은 유지)
+ 4. 알림: 면접 담당관 계정에 "공고 <코드> 열림 — 문서 <제목>, 직무·인원, 1차 기준 HRQ-<ID>" (관
+ 리자 화면 알림, D11)
+2번에서 실패하면 1번을 롤백한다(스냅샷 복원 + 버전 되돌림). 코퍼스에는 있는데 DB에 없는 인력 요청
+이 생기지 않게 하는 것이 목적이다.
+5.4 에이전트 쪽 변경 (doc_agent.py)
+ Config.posting_mode : draft (기본, 공고 행만) / auto (검사 통과 시 open). 2단계에서
+ auto로.
+ auto_post 출력에 구조화 필드 {dept, levels, headcount, skills,
+ corpus_version, product} JSON 추가. --on-posted 훅이 이걸 읽어 DB 행을 넣는다.
+ 승인 대기 항목 종류에서 jd·card 제외 (D7). approve 의 의존 체인(JD 거부 → 카드 연쇄 거부)은
+ 자동 반영 경로에서 같은 규칙으로 유지.
+ REVIEW_SYSTEM 에 고정 문구 4가지(회사명·전형 절차·지원 안내·'신규 프로젝트' 가림)를 허용 목
+ 록으로 명시 (11-13 수정 완료).
+ 인원 합계 2~10 검사(D3), 직무 코드 5개 검사(D4)를 normalize_requests 에 추가.
+6. 3 부 — 공고와 면접 시스템 연동
+코퍼스에서 생긴 문서가 1차·코딩·화상의 어느 칸으로 들어가는지가 연동의 전부다. 면접 시스템 쪽 코드
+는 바꾸지 않고, 바뀜 데이터만 넣는다.
+6.1 기준 버전 고정 (언제 무엇을 읽나)
+ 단계 읽는 문서 기준 버전
+ 공고 open HRQ 요건, JD, 기술 카드 open 시점의 corpus_version을
+ job_postings.corpus_version에 박음
+ S0 1차 서류 (접 v_posting_requirements → HRQ R 공고의 corpus_version만 (그 사이 들어온
+ 수 마감 뒤 일괄) 항목 새 문서는 안 봄)
+ S1 코딩 3번 단위 코드(14)·JD(13) 검색 공고의 corpus_version
+ S2 화상 프로젝트·장애(공개) · 꼬리는 tier 1·2 · 공고의 corpus_version
+ JD 역량 ID · 카드
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 단계 읽는 문서 기준 버전
+ S3 종합 같음 공고의 corpus_version
+규칙: 공고가 열린 뒤 코퍼스가 올라가도 그 공고의 평가는 안 바뀜다. 새 문서는 다음 공고부터. ADM-
+020의 '지원자가 생긴 뒤 잠금'과 같은 뜻을 코퍼스 쪽에도 적용한 것이다. corpus_versions 표에
+is_active 한 개만 있어도 이전 버전 청크는 남아 있어야 한다(chunk_versions 불변, 이미 그렇게 돼 있
+음).
+6.2 1차 서류 (S0, ADM-040)
+ 평가 기준 = 공고의 hrq_doc이 가리키는 HRQ R 항목. 1차 TRD v0.3의 규칙이 이미 레벨을 거른
+ 다: 지원자 경력 구간(career_band, 신입 0~23 · 주니어 24~59 · 시니어 60+)이 검색 레벨, 신입·
+ 주니어는 필수만, 시니어는 필수+우대. D5로 바뀜 것은 한 줄: '구간이 공고 범위 밖이면 공고 레벨'
+ → '공고의 career_levels에 없으면 그 중 가장 가까운 레벨로 평가하고 비고'. 자동 탈락 없음.
+ 추천 = 필수 요건 모두 충족 + 가점 조건. HRQ s4(반기는 수상)는 1차 TRD가 이미 '직접 읽는 문
+ 서'로 두고 있어(검색 아님, award_cert_opinion) 추가 작업 없음. 에이전트가 s4를 비우지 만 않
+ 으면 된다(check_block이 막음).
+ 근거 = 요건 ID + 이력서 원문 인용 2개 이상. 요건 ID(HRQ-AI-DRY-R1)는 담당관 화면에만, 공고
+ 본문에는 안 나감(POST_SYSTEM 규칙).
+ 에이전트가 만드는 HRQ는 1차 TRD가 읽는 자리(s1 직군·레벨 한 줄, s3 비기술, s4 수상, s5부터 R
+ 항목, 각 항목 META에 level)를 그대로 따른다. s2는 '옆 s2' 제외 규칙 때문에 비운다.
+6.3 코딩 3번 (S1, CAN-010·ADM-034)
+ 검색 대상: 단위 코드(UNT-A, algo 키 18개)와 JD 항목의 '연결 알고리즘 유형'. 검색 필터는 **직무
+ (job_family)와 등급별 허용 유형(grade_allowed_type)**이고 ct_band는 쓰지 않는다(코딩
+ TRD §4). 에이전트판(AGENT_LEAD_S1)도 같은 search_units 도구를 쓰므로 달라지는 것 없
+ 음.
+ 등급 ↔ 밴드: 코딩 TRD CT-37의 규칙 밴드 그대로 — 골드 2·3(L5·L4) → 상, 골드 4(L3) → 중, 골
+ 드 5·실버 1(L2·L1) → 하. 이 밴드는 3번 출제가 아니라 화상 시작 난이도(interview_band)에 쓰이
+ 고, 코퍼스 ct_band 하·중·상과 같은 값이다. 새 단위 코드의 algo 키는 DB algo_type 18개와 같아
+ 야 한다(적재 때 대조).
+ coverage: 직무×등급마다 그 등급에 허용된 유형의 단위 코드가 있는지를 에이전트가 문서마다 보
+ 고한다(지금 코드의 밴드 기준 coverage를 grade_allowed_type 기준으로 바꿈). 부족하면 공고
+ 는 열리되 담당관 알림에 "3번 출제 대체 문제 가능성"을 붙인다.
+6.4 화상 (S2, CAN-012·ADM-033)
+ 본 질문 근거 = tier 3 프로젝트·장애 공개판, 꼬리 1 = tier 2(2급·장애 상세·07), 꼬리 2 = tier 1(연
+ 구·1급). related 체인이 코퍼스에서 이미 검사되므로(check_links) 적재 뒤 끊김 없음.
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ JD 역량 ID와 기술 카드: 직무의 JDC-항목이 질문 방향, 카드(related=JDC ID)가 답변 평가 근거.
+ D7로 JD·카드가 기술 문서와 같은 트랜잭션에 들어가므로, 공고가 열릴 때 신제품 JD가 없는 경우
+ 는 없다(있다면 연결 검사 실패로 거부된 것이고, 그 때는 기존 직무 JD로 돼).
+ tier 1·2는 사내 모델(AGENTIFY §6 그대로). 에이전트는 문서 ID·주제만 본다.
+7. 4 부 — 화면 변경
+화면정의서 6.1 기준. 바뀜 화면 3개, 새 화면 1개, 나머지 19개는 그대로.
+ 화면 변경 내용
+ ADM-020 채용 공고 관리 축소 작성·수정 양식·부서 확인 상자 삭제. 남는 것: 목록·상태, 마
+ 감(closed_at)·삭제, 공고 본문·인원·날짜 보기, '어느 문서·
+ 인력 요청에서 생겼는지' 링크. 차단된 draft는 사유와 함께
+ 표시하고 '다시 생성' 버튼 + 본문 편집 칸 + '검사 후 게
+ 시'(D16)
+ ADM-021 인력 요청 검토 새 화면 /admin/staffing · /admin/staffing/[요청]. 사용자: 인사
+ 담당자. 목록(문서·상태 대기/확정/거부·직무·총인원) → 상
+ 세: 직무 카드(드롭다운 5개, 레벨별 인원 숫자, LLM 이유,
+ 요건 R1~Rn 읽기 전용, 기술·알고리즘) + 날짜 3개(기본값)
+ + 코딩 언어·시간 + 총인원 표시(2~10 밖이면 확정 비활성)
+ + '직무 추가'(LLM 재생성 1회, D10) + '열린 공고 있음' 경
+ 고(D15) + 제품 공개 토글(D14) + 확정·거부(사유). 확정
+ 전 diff 표시. API: GET/PUT /api/admin/staffing/{id},
+ POST …/confirm, …/reject
+ ADM-040 1차 서류 결정 작은 변경 평가 기준 표에 '지원자 레벨'과 그 레벨의 필수 요건만 강조
+ (다른 레벨 요건은 회색). s4 가점 의견 칸 표시
+ ADM-030 지원자 현황 작은 변경 공고 열에 corpus_version 표시(어느 기준으로 평가됐는
+ 지)
+ CAN-001 채용 홈 없음 공고 본문은 job_descriptions 그대로. 신제품은 '신규 프
+ 로젝트'로 가려 나감(show_product 설정 전까지)
+ 그 밖 18개 없음
+알림은 화면이 아니라 메시지다. 면접 담당관에게 가는 알림 내용: 공고 코드·직무·인원·날짜·기준 HRQ
+ID·coverage 경고. 채널은 관리자 화면 알림만(D11): notifications 표에 행을 넣고 상단 배지로 보인다.
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+8. 5 부 — DB 변경 (migration 0034, ERD 0033 기준)
+표 4개 추가, 표 3개 변경, 뷰 1개 변경. 기존 61개 마이그레이션 테스트와 pytest 150개는 그대로 통과해
+야 한다. 데이터를 잃는 변경은 없다(CHECK → FK는 기존 7개 값을 먼저 표에 넣고 바꾼다).
+새표
+ 표 칸 설명
+ products code text PK · name text · is_public boolean · 제품 코드 목록. 첫 행 7개 = 기존
+ source_doc text · created_by text · created_at topic(MED·DRN·TKT·PAY·FAC·CSB·COMMON). 에이
+ 전트가 새 코드를 is_public=false로 등록, show_product
+ 전까지 공고에는 '신규 프로젝트'
+ staffing_requests request_id bigint PK · source_doc text · LLM 원본(llm_proposal)과 담당자 확정본(final)을 따로
+ product_code FK→products · hrq_doc text · 두어 diff가 남음. decided_by는 계정 ID(ADM-001 규칙)
+ corpus_version FK→corpus_versions · llm_proposal
+ jsonb · final jsonb · total_headcount smallint CHECK
+ 2~10 · status text CHECK
+ (pending/confirmed/rejected) · reject_reason text ·
+ decided_by text · decided_at · created_at
+ posting_headcounts posting_code FK · career_level text CHECK( 신입/주 D5: 공고 하나의 레벨별 인원
+ 니어 시니어
+ / ) · headcount smallint ≥ 1 ·
+ PK(posting_code, career_level)
+ notifications notification_id bigint PK · to_account text · kind text 면접 담당관·인사 담당자 알림. 관리자 화면 상단 배지가
+ D11:
+ (posting_opened/posting_blocked/staffing_pendin 읽지 않은 행 수를 보여 줌. 외부 발송 없음
+ g) · posting_code FK · request_id FK · body text ·
+ read_at · created_at
+바뀜 표
+ 표 변경 이유
+ job_postings topic CHECK 삭제
+ → D5·D6·D8, 6.1 기준 버전 고정
+ FK→products.code · career_level
+ 값
+ → career_levels text[] (CHECK
+ 3개 안 개 이상
+ ,1 ) · band_range
+ CHECK를 배열 기준으로 가 (min =
+ 장 낮은 레벨 하한 가장 높은 레
+ , max =
+ 벨 상한 ) · headcount =
+ 합계 트리거
+ posting_headcounts (
+ 로 유지 추가)· : corpus_version FK,
+ staffing_request_id FK,
+ created_by text
+ ('system:doc_agent'),
+ decided_by text, decided_at,
+ blocked_reason text
+ company_docs topic CHECK → 삭제 가 적재 전에
+ D6. load_docs
+ FK→products.code products 에 없는 코드를 거부
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 표 변경 이유
+ hiring_policy 추가: apply_days smallint(기본 14) D2·D9 확정
+ · close_days smallint(기본 21,
+ apply_days보다 커야) ·
+ announce_days smallint(기본 7) ·
+ coding_minutes smallint(90) ·
+ coding_langs text[]
+ ({python,java})
+ v_posting_requirements 단일 값 대신 요건 섹션
+ career_level D5, 6.2
+ 뷰
+ ( ) 의 쳨을 그대로 내보내고, 평가 쪽
+ level
+ 이 지원자 레벨로 필터
+마이그레이션 순서 (0034 한 파일, 되돌리기 가능)
+ 1. products 표 만들고 7개 행 insert
+ 2. job_postings·company_docs: topic CHECK drop → FK add ( 기존 행은 7개 안이라 실패 없
+ 음)
+ 3. posting_headcounts 만들고 기존 공고마다 (career_level, headcount) 1행 복사
+ 4. job_postings.career_levels 추가 ← ARRAY[career_level]; band_range CHECK 교체;
+ career_level 칸은 한 버전 더 남김(뷰·코드가 읽는 곳 정리 뒤 0035에서 drop)
+ 5. staffing_requests · job_postings 추가 칸 · hiring_policy 추가 칸
+ 6. v_posting_requirements · v_posting_jdc_requirements 재정의
+적재 훅: load_docs --corpus-version 앞에 doc_agent.py --check-links 를 두고, 오류가
+있으면 적재하지 않는다. 단위 코드의 algo 키가 algo_type 표에 없으면 거부.
+9. 6 부 — 가드레일과 비기능 요구
+원칙은 AGENTIFY와 같다: LLM이 고르고, 코드가 막고, 사람이 결정한다. 에이전트가 넘으면 안 되는
+선은 프롬프트가 아니라 도구 안과 카운터가 막고, 거절된 시도는 기록되되 실행되지 않는다.
+ 영역 규칙 막는 곳
+ 기밀 tier 원문은 외부 로 안 나감 면접 단계
+ tier 1·2 API . AgentLLM 라우터(예정)
+ 는 AGENTIFY §6 그대로 문서 편입 단계는
+ .
+ 지금 외부 로 급 연구 급 을 생성한다
+ API 2 · ·1 ·07
+ — 가상 회사라 그대로 두고 판매판에서 (D13),
+ 만 생성 호출을 사내 모델로 분리
+ tier 1·2
+ 감독 LLM 도구 결과의 tier 1·2 본문은 운영 전환 때 문서 Run._docs_report
+ 이 보는 것 ID·요약으로 바꿈(편입 TRD §12 항목)
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 영역 규칙 막는 곳
+ 공고 본문 차별 표현 정규식(POST_BIAS) · forbid 낱말 check_posting → REVIEW_SYSTEM.
+ · 내부 ID · 인원·레벨 일치 · 제품명 가림 → 검 하나라도 실패 = draft 유지
+ 토 LLM
+ 인력 요청 직무 5개 · 총 2~10 · 레벨별 필수 요건 · 이유 normalize_requests,
+ 80자 이상 · 날짜는 LLM이 쓰지 않음 check_block(hrq)
+ 코퍼스 쓰 잠금 → 기준 검증 → 스냅샷 → 쓰기 → CorpusGuard.transaction
+ 기 verify_1110 + check_links → 롤백
+ DB 쓰기 코퍼스 반영과 같은 확정 흐름 안에서. DB 실 --on-posted 훅 → 실패 코드로 롤백
+ 패 → 코퍼스 롤백
+ 상태 변경 applications.status는 여전히 면접 시스템 guard_status_transition
+ 코드 노드 한 곳만. 이 TRD의 어떤 경로도 건
+ 드리지 않음
+ 기록 편입 로그( <stem>_agent_log.json , 도구 이미 있는 것 그대로
+ 호출 전부) · 코퍼스_버전.jsonl · 공고기
+ 록.jsonl ·
+ staffing_requests.llm_proposal vs final ·
+ interview_llm_call purpose
+ 되돌리기 코퍼스 = 백업 폴더의 이전 버전 복사 · 공고 =
+ 담당관이 닫음(closed_at, 삭제 아님) · 에이
+ 전트 전체 = posting_mode=draft로 내리면
+ 사람이 공고를 열는 흐름
+ 개인정보 이 TRD의 경로는 지원자 데이터를 읽지 않는
+ 다(문서·인력 요청·공고뿐). 3일 파기 규칙과
+ 무관
+비기능 값: 문서 1건 편입 ≤ LLM 80회(번역 포함) · 인력 요청 확정 → 공고 open 단일 트랜잭션 · 코퍼스
+동시 작업 1개(잠금) · 공고 본문 500~1800자.
+10. 추가 결정 D9~D16 (2026-11-13 확정, 미결 없음)
+미결이던 여덟을 모두 정했다. 이제 계정주 결정을 기다리는 항목은 없다.
+ # 결정 반영되는 곳
+ D9 공고 날짜 기본값 = 접수 14일 · 전형 마감 접 hiring_policy.apply_days 14 · close_days 21 ·
+ 수 마감 + 7일(=21일) · 발표 전형 마감 + 7 announce_days 7 (8절)
+ 일
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ # 결정 반영되는 곳
+ D10 검토 화면에서 직무를 추가하면 LLM이 같 ADM-021 '직무 추가' 버튼 → POST
+ 은 문서로 그 직무의 요건·이유를 재생성(1 /api/admin/staffing/{id}/regenerate?dept= →
+ 회)하고 담당자가 확인. 직무를 전부 삭제 = 에이전트
+ 거부 propose_staffing_request(dept=) 재호출
+ D11 면접 담당관 알림은 관리자 화면 알림만 (메 notifications 표(새 표, 8절에 추가) + 관리자 화면
+ 일·Slack 없음) 상단 배지
+ D12 등급 ↔ 밴드는 코딩 TRD CT-37 규칙 밴드 6.3
+ 그대로(L5·L4 상, L3 중, L2·L1 하). 3번 검
+ 색은 ct_band를 쓰지 않고 직무 +
+ grade_allowed_type
+ D13 문서 편입은 계속 외부 API. 기밀 유지는 화 9절 기밀 tier 행. 정돌테크는 가상 회사라 편입 원문
+ 상 면접과 코딩 테스트 단계(AGENTIFY 에 실제 기밀 없음. 판매판에서 분리할 자리는
+ §6)에서만 AgentLLM 라우터 한 곳
+ D14 제품 목록만 화면에서: ADM-021에 '제품 7절 ADM-021, PUT
+ 공개 전환(is_public)' 토글. 직무 목록은 /api/admin/products/{code}
+ DB
+ D15 같은 직무에 열린 공고가 있어도 별도 공고 ADM-021 경고 표시. 지원자는 하나만 지원(E-01)
+ 로 연다. 검토 화면에 '열린 공고 있음' 경고
+ 를 보이고, 담당자가 확인 뒤 거부하거나 기
+ 존 공고를 닫는다
+ D16 차단된 draft 공고는 '다시 생성' 또는 본문 ADM-020 차단 draft에 본문 편집 칸 + '검사 후 게
+ 직접 수정. 수정한 본문도 같은 코드 검사(차 시' 버튼. 공고 양식은 본문 칸 하나만 되돌아옴
+ 별 표현·금지어·인원 일치)와 검토 LLM을
+ 다시 통과해야 open
+11. 구현 순서 (Claude Code)
+각 단계는 앞 단계 없이 돌지 않지만, 각 단계만으로도 시스템이 깨지지 않게 나눐다. 각 단계 끝에 기존 테
+스트(pytest 150 · 마이그레이션 61 · test_agent 51)가 전부 통과해야 한다.
+ 단계 할일 완료 기준
+ 1. DB 0034 8절 마이그레이션 6단계 + 뷰 재정의 기존 테스트 통과, 기존 공고
+ + hiring_policy 기본값 행이 그대로 읽힘, products
+ 에 없는 코드는 insert 거부
+면접 시스템 종합 TRD — 문서 편입 에이전트 · 인력 요청 자동화 · 면접 흐름
+ 단계 할일 완료 기준
+ 2. 적재 훅 load_docs 앞에 --check-links, 에이전트가 낸 corpus_v3을
+ algo 키 대조, products 자동 등록 그대로 적재할 수 있음
+ (is_public=false)
+ 3. 에이전트 수정 구조화 필드 출력
+ posting_mode · · 통과 + 드라이런
+ test_agent
+ (doc_agent.py) jd/card 자동 반영 총인원 직
+ (D7) · · 에서 승인 대기가 hrq만
+ 무 검사 (D3·D4) · --on-confirmed
+ 훅
+ 4. ADM-021 + API 목록·상세
+ /api/admin/staffing 드라이런 문서 → 화면에서 직
+ 확정 트랜잭 무 바꾸고 확정 → 공고 open
+ ·PUT·confirm·reject,
+ 션 담당관 알림
+ (5.3), · 코퍼스 버전 올라감 · 실패 시
+ 둘 다 원상복구
+ 5. ADM-020 축소 · ADM- 7절 E2E 9개 중 공고 작성 시나리
+ 040·030 작은 변경 오를 ADM-021 경로로 바꾼
+ 뒤 통과
+ 6. S0 레벨 필터 · s4 가점 6.2 신입 지원자가 시니어 필수 요
+ 건으로 비고가 붙지 않음
+ 7. coverage 경고 6.3, D12 직무×등급마다 허용 유형의
+ (grade_allowed_type 기준) 단위 코드가 비지 않음
+ 8. 전환 posting_mode=auto, 실제 문서 1 문서 투입 → 담당자 확정 한
+ 건으로 한 바퀴 번 → 공고·면접까지 사람 입
+ 력 없이 돌아감
+Claude Code 에 주는 첫 지시: "이 TRD의 8절과 3절 D5·D6를 읽고, 기존 61개 마이그레이션 테스트를
+깨지 않는 0034 초안을 먼저 보여 달라." 코드 수정 전에 마이그레이션 계획을 보고 결정하기로 한 순서
+다.
+참고 문서: 문서 편입 에이전트 TRD(rev 21) · 코퍼스 메타데이터 가이드 · 화면정의서 6.1(11-12 개정, 코
+딩 맞춤판) · DB ERD migration 0033 · AGENTIFY TRD 및 변경 요약(11-13) · 테스트 화면 6.1.

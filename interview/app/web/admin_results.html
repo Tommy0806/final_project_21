@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평가 결과 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">평가 결과</h1>
+  <p class="muted">지원자마다 탭 셋: ① 코딩 테스트 ② 화상 면접 ③ 종합 결과. 종합 점수는 없고 두 점수를 따로 보입니다.</p>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>지원 번호</th><th>이름</th><th>공고</th><th>상태</th><th>화상 기술 점수</th><th>탭</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+adminShell("results").then(async (m) => {
+  if (!m) return;
+  const r = await admApi("/api/admin/results");
+  $("rows").innerHTML = r.data.items.map((i) => `<tr><td>${i.application_id}</td><td>${esc(i.name)} ${i.is_test ? '<span class="chip warn">시험</span>' : ""}</td><td>${esc(i.posting_code)}</td><td>${esc(i.status_label)}</td>
+    <td>${i.tech_score != null ? "<b>" + i.tech_score + "</b> / 100" + (i.provisional ? ' <span class="chip warn">확정 아님</span>' : "") : '<span class="muted">면접 중</span>'}</td>
+    <td><a href="/admin/results/${i.application_id}/coding">코딩</a> · <a href="/admin/results/${i.application_id}/interview">화상 면접</a> · <a href="/admin/results/${i.application_id}/summary">종합</a></td></tr>`).join("")
+    || '<tr><td colspan="6" class="muted">화상 면접을 본 지원자가 없습니다</td></tr>';
+});
+</script></body></html>

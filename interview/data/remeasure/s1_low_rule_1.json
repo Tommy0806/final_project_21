@@ -1,0 +1,116 @@
+{
+ "scenario": "low",
+ "version": "rule",
+ "run": 1,
+ "seconds": 291.1,
+ "error": null,
+ "grade": "L3",
+ "avg": 50.0,
+ "path": "rule",
+ "fallback": false,
+ "flags": [],
+ "problem_id": "g3-3146-1",
+ "llm_calls_work": 5,
+ "llm_by_node": {
+  "review": 2,
+  "hyde": 1,
+  "generate": 1,
+  "editor": 1
+ },
+ "elapsed_s": 291.1,
+ "critic_ran": false,
+ "rewrites": 1,
+ "first_verify_ok": false,
+ "rejected": [],
+ "agent": null,
+ "calls": [
+  [
+   "editor",
+   "anthropic",
+   1,
+   0,
+   43886
+  ],
+  [
+   "generate",
+   "anthropic",
+   1,
+   0,
+   83520
+  ],
+  [
+   "hyde",
+   "anthropic",
+   1,
+   0,
+   6728
+  ],
+  [
+   "review",
+   "anthropic",
+   2,
+   0,
+   13045
+  ]
+ ],
+ "agent_calls": 0,
+ "grading_ms": [
+  2548,
+  3040
+ ],
+ "steps": [
+  {
+   "step": "review",
+   "at": 7.7,
+   "slot": 1
+  },
+  {
+   "step": "review",
+   "at": 13.1,
+   "slot": 2
+  },
+  {
+   "step": "hyde",
+   "at": 19.8,
+   "chars": 262
+  },
+  {
+   "step": "search",
+   "at": 20.4,
+   "n": 1,
+   "hits": 3
+  },
+  {
+   "step": "write",
+   "at": 103.9,
+   "type": "heap",
+   "docs": 0
+  },
+  {
+   "step": "verify",
+   "at": 172.5,
+   "ok": false,
+   "errors": [
+    "REF_PYTHON_FAIL:timeout",
+    "REF_TOO_SLOW:2268ms > 제한의 50%"
+   ],
+   "after_fix": 0
+  },
+  {
+   "step": "fix",
+   "at": 216.4
+  },
+  {
+   "step": "verify",
+   "at": 283.6,
+   "ok": true,
+   "errors": [],
+   "after_fix": 1
+  },
+  {
+   "step": "persist",
+   "at": 291.1,
+   "problem_id": "g3-3146-1"
+  }
+ ]
+}

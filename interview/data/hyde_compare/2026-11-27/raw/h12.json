@@ -1,0 +1,340 @@
+{
+ "case": "h12",
+ "family": "EMB",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "sort",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "sort"
+   ],
+   "failed_groups": []
+  },
+  {
+   "slot": 2,
+   "type": "shortest",
+   "partial": 50.0,
+   "quality": "하",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "최단 경로",
+    "시간 복잡도"
+   ],
+   "algorithms": [
+    "bfsdfs"
+   ],
+   "failed_groups": [
+    4,
+    5
+   ]
+  }
+ ],
+ "summary_text": "1번(정렬): 점수 100, 사용 알고리즘 ['정렬'], 약점 태그 없음, 실패 그룹 없음\n2번(최단 경로(다익스트라)): 점수 50, 사용 알고리즘 ['DFS/BFS'], 약점 태그 ['최단 경로', '시간 복잡도'], 실패 그룹 [4, 5]",
+ "needed": [
+  "shortest"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "types": [
+     "hash",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 연산 장치와 메모리가 작은 단말에서 처리 시간이 입력 크기에 따라 어떻게 늘어나는지 계산할 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 임베디드, embedded, 처리 주기, 연산량, 메모리 제한\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류(이중 반복문). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 해시\n- 화상 면접 질문 방향: Python이나 Java 풀이를 단말에 옮기면 무엇이 먼저 부족해질지 복잡도로 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 계층으로 된 장치 설정 정보를 트리로 읽고, 상위 설정이 하위 장치에 이어지는 값을 계산할 수 있는 분.\n- 역량 키워드: 트리, tree, 장치 트리, device tree, 순회, traversal, 상속 값, 재귀\n- 코딩 테스트 증거: 그룹5 깊은 트리에서 호출 스택 초과, 접근 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 하위 장치가 상위 설정을 덮어쓸 때 우선 규칙을 정하고, 재귀 대신 반복으로 바꾸는 방법을 아는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-14",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-14 연결 장치 묶음 관리",
+    "types": [
+     "bfsdfs",
+     "unionfind"
+    ],
+    "related": [
+     "PRJ-MED-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 촬영 장비와 게이트웨이 사이 연결 정보가 추가될 때마다 서로 통신 가능한 장치 묶음을 갱신할 수 있는 분.\n- 역량 키워드: Union Find, 서로소 집합, disjoint set, 연결 요소, 장치 묶음\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(연결마다 BFS 재실행). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 자료구조 선택, 그래프 탐색\n- 연결 알고리즘 유형: Union Find, DFS/BFS\n- 화상 면접 질문 방향: 연결이 끊기는 경우까지 다뤄야 할 때 Union Find로 충분한지 판단하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "시간 복잡도 최단 경로 DFS/BFS 정렬 최단 경로(다익스트라)",
+   "bm25": "시간 복잡도 최단 경로 DFS/BFS 정렬 그룹4 그룹5 최단 경로(다익스트라) 트리 tree 장치 트리 실시간 처리 real-time 제어 주기 시간 복잡도 time complexity 임베디드 자료구조 data structure 고정 크기 배열"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "rrf_rank": 2,
+    "rrf_score": 0.03226,
+    "bm25_rank": 2,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-14",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-14 연결 장치 묶음 관리",
+    "rrf_rank": 3,
+    "rrf_score": 0.03077,
+    "bm25_rank": 5,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-02",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-02 메모리 제한 자료구조",
+    "rrf_rank": 4,
+    "rrf_score": 0.03055,
+    "bm25_rank": 4,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-18",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-18 비행 기록 고도 변화 탐지",
+    "rrf_rank": 5,
+    "rrf_score": 0.03033,
+    "bm25_rank": 8,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-07",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-07 링 버퍼와 이동 평균",
+    "rrf_rank": 6,
+    "rrf_score": 0.0303,
+    "bm25_rank": 6,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-10",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-10 재동기화 충돌 규칙",
+    "rrf_rank": 7,
+    "rrf_score": 0.02976,
+    "bm25_rank": 12,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-13",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-13 영상 전송 대기열 우선순위",
+    "rrf_rank": 8,
+    "rrf_score": 0.02963,
+    "bm25_rank": 7,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-16",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-16 실시간 처리 주기와 지연",
+    "rrf_rank": 9,
+    "rrf_score": 0.02939,
+    "bm25_rank": 3,
+    "vec_rank": 14
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-06",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-06 고정 소수점과 오버플로",
+    "rrf_rank": 10,
+    "rrf_score": 0.02819,
+    "bm25_rank": 9,
+    "vec_rank": 13
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 가중치 경로 최소 비용 계산 단위\n업무 상황: 물류 거점 사이의 구간마다 이동 비용이 다릅니다. 출발 거점에서 모든 거점까지의 최소 비용을 구해 배차 기준표를 만듭니다. 거점은 수만 개까지 늘어날 수 있습니다.\n쓰는 알고리즘: 다익스트라. 우선순위 큐로 비용이 가장 낮은 거점부터 확정하고, 이웃 거점의 비용을 갱신합니다. 시간 복잡도는 O((V+E)logV)입니다.\n흔한 실수: 가중치 그래프에 BFS/DFS만 써서 최소 비용이 아닌 경로를 얻음, 우선순위 큐 없이 매번 전체를 훑어 시간 초과, 이미 확정된 거점을 재처리, 음수 가중치에 적용.",
+  "hyde_s": 8.78,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "types": [
+     "hash",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 연산 장치와 메모리가 작은 단말에서 처리 시간이 입력 크기에 따라 어떻게 늘어나는지 계산할 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 임베디드, embedded, 처리 주기, 연산량, 메모리 제한\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류(이중 반복문). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 해시\n- 화상 면접 질문 방향: Python이나 Java 풀이를 단말에 옮기면 무엇이 먼저 부족해질지 복잡도로 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-02",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-02 메모리 제한 자료구조",
+    "types": [
+     "hash",
+     "heap"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 정해진 메모리 안에서 배열, 큐, 해시 중 무엇을 쓸지 조회 비용과 공간을 함께 따져 고를 수 있는 분.\n- 역량 키워드: 자료구조, data structure, 고정 크기 배열, 큐, queue, 메모리 사용량, 정적 할당\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(리스트 앞쪽 삭제 반복). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 자료구조 선택\n- 연결 알고리즘 유형: 해시, 우선순위 큐/힙\n- 화상 면접 질문 방향: 동적 할당을 피해야 하는 단말에서 크기가 정해진 자료구조를 어떻게 설계하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-07",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-07 링 버퍼와 이동 평균",
+    "types": [
+     "prefix",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 고정 크기 링 버퍼로 최근 센서 값을 보관하고 이동 평균을 한 번의 갱신으로 계산할 수 있는 분.\n- 역량 키워드: 링 버퍼, ring buffer, 순환 큐, 이동 평균, moving average\n- 코딩 테스트 증거: 그룹1 버퍼가 가득 찬 경계에서 오답, 사소한 실수(인덱스 되감기). 그룹5 시간 초과(창마다 재합산). 코드 리뷰 '경계 처리' 감점.\n- 약점 태그: 경계값 처리, 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 누적 합\n- 화상 면접 질문 방향: 버퍼가 찼을 때 가장 오래된 값을 덮어쓰며 합계를 함께 고치는 방법을 본다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 가중치 경로 최소 비용 계산 단위\n업무 상황: 물류 거점 사이의 구간마다 이동 비용이 다릅니다. 출발 거점에서 모든 거점까지의 최소 비용을 구해 배차 기준표를 만듭니다. 거점은 수만 개까지 늘어날 수 있습니다.\n쓰는 알고리즘: 다익스트라. 우선순위 큐로 비용이 가장 낮은 거점부터 확정하고, 이웃 거점의 비용을 갱신합니다. 시간 복잡도는 O((V+E)logV)입니다.\n흔한 실수: 가중치 그래프에 BFS/DFS만 써서 최소 비용이 아닌 경로를 얻음, 우선순위 큐 없이 매번 전체를 훑어 시간 초과, 이미 확정된 거점을 재처리, 음수 가중치에 적용. 시간 복잡도 최단 경로 DFS/BFS 정렬 최단 경로(다익스트라)",
+   "bm25": "시간 복잡도 최단 경로 DFS/BFS 정렬 그룹4 그룹5 최단 경로(다익스트라) 트리 tree 장치 트리 실시간 처리 real-time 제어 주기 시간 복잡도 time complexity 임베디드 자료구조 data structure 고정 크기 배열"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-01",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-01 제한 자원에서의 연산량",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-02",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-02 메모리 제한 자료구조",
+    "rrf_rank": 2,
+    "rrf_score": 0.03175,
+    "bm25_rank": 4,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-07",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-07 링 버퍼와 이동 평균",
+    "rrf_rank": 3,
+    "rrf_score": 0.03102,
+    "bm25_rank": 6,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-13",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-13 영상 전송 대기열 우선순위",
+    "rrf_rank": 4,
+    "rrf_score": 0.03055,
+    "bm25_rank": 7,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-14",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-14 연결 장치 묶음 관리",
+    "rrf_rank": 5,
+    "rrf_score": 0.03054,
+    "bm25_rank": 5,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-15",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-15 장치 설정 트리 순회",
+    "rrf_rank": 6,
+    "rrf_score": 0.03021,
+    "bm25_rank": 2,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-16",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-16 실시간 처리 주기와 지연",
+    "rrf_rank": 7,
+    "rrf_score": 0.02903,
+    "bm25_rank": 3,
+    "vec_rank": 16
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-18",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-18 비행 기록 고도 변화 탐지",
+    "rrf_rank": 8,
+    "rrf_score": 0.02899,
+    "bm25_rank": 8,
+    "vec_rank": 10
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-10",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-10 재동기화 충돌 규칙",
+    "rrf_rank": 9,
+    "rrf_score": 0.02881,
+    "bm25_rank": 12,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-EMB#JDC-EMB-04",
+    "doc_id": "CRT-JDC-EMB",
+    "heading": "JDC-EMB-04 센서 값 경계 처리",
+    "rrf_rank": 10,
+    "rrf_score": 0.02872,
+    "bm25_rank": 15,
+    "vec_rank": 5
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-EMB#JDC-EMB-14": 1,
+  "CRT-JDC-EMB#JDC-EMB-07": 2,
+  "CRT-JDC-EMB#JDC-EMB-01": 2,
+  "CRT-JDC-EMB#JDC-EMB-02": 1,
+  "CRT-JDC-EMB#JDC-EMB-15": 1
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.0,
+   "unit_hit": false,
+   "judge_mean": 1.3333333333333333,
+   "judge2_rate": 0.3333333333333333,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.0,
+   "unit_hit": false,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 0
+  }
+ }
+}

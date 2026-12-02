@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평가 결과 ② 화상 면접 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:4px"><a href="/admin/results">← 평가 결과 목록</a></div>
+  <h1 class="pt" id="hd">지원 번호</h1>
+  <div class="tabs" id="tabs"></div>
+  <div id="empty" class="card hidden">화상 면접을 아직 보지 않았습니다</div>
+  <div id="body" class="hidden">
+    <div class="cards4">
+      <div class="card stat"><div class="l">화상 기술 점수</div><div class="v"><span id="c_score">-</span><span class="muted" style="font-size:14px"> / 100</span> <span id="c_prov"></span></div><div class="l">3~10번 · 난이도와 깊이를 반영해 코드가 계산</div></div>
+      <div class="card stat"><div class="l">AI 추천 기준 (화상)</div><div class="v" id="c_rec">-</div><div class="l" id="c_diff"></div></div>
+      <div class="card stat"><div class="l">주제와 깊이</div><div class="v" id="c_topics">-</div><div class="l" id="c_chain"></div></div>
+      <div class="card stat"><div class="l">시작 난이도 → 끝</div><div class="v" id="c_band">-</div><div class="l" id="c_cnt"></div></div>
+    </div>
+    <div class="card"><h3>질문 흐름 한눈에 <span class="muted" style="font-weight:400">— 70점 이상이면 더 깊은 질문으로, 40~69점이면 다른 주제로 넘어갑니다</span></h3><div id="flow"></div>
+      <div class="muted" style="margin-top:8px">초록 = 70점 이상, 노랑 = 40~69점, 빨강 = 40점 미만. 1·2번(이력서 확인·인재상)은 점수가 없습니다.</div></div>
+    <div class="card" style="padding:0;overflow:auto"><div style="padding:14px 18px 0"><h3>문항표</h3></div>
+      <table class="t"><thead><tr><th>#</th><th>종류</th><th>주제 · 난이도</th><th>질문</th><th>점수</th><th>정확·적용·깊이·근거</th><th>평가 경로</th><th>표시</th></tr></thead><tbody id="tbody"></tbody></table>
+      <div class="muted" style="padding:10px 18px">표시의 뜻 — 기준선 근처: 65~74점 · 인용 확인 실패: AI가 든 인용이 답변 원문에 없음 · 질문 고쳐 씀: 점검에서 질문을 고침 · 회사 기준 감점 표현: 회사 사례를 말하지 않았다는 이유의 감점 문장(점수는 그대로) · 반복 답변 · 미평가</div></div>
+    <div class="card" id="detail"></div>
+    <div class="card"><h3>비기술 문항 <span class="muted" style="font-weight:400">(점수 없음 · 의견만)</span></h3><div class="cols2" id="nontech"></div></div>
+    <div class="card"><h3>총평 <span class="muted" style="font-weight:400">(AI가 코드 점수를 받아 문장만 씀 · 합격·불합격 의견 없음)</span></h3><div id="summary"></div></div>
+    <div class="card"><h3>참고 <span class="muted" style="font-weight:400">(평가에 반영되지 않음)</span></h3><div id="ref" class="muted"></div><div id="affect" style="margin-top:10px"></div></div>
+  </div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+const AIDV = pathId();
+function tabs(active) {
+  $("tabs").innerHTML = [["coding", "① 코딩 테스트"], ["interview", "② 화상 면접"], ["summary", "③ 종합 결과"]].map(([k, t]) => `<a href="/admin/results/${AIDV}/${k}" class="${k === active ? "on" : ""}">${t}</a>`).join("");
+}
+async function header() {
+  const r = await admApi(`/api/admin/results/${AIDV}/header`); if (!r.ok) return;
+  const h = r.data;
+  $("hd").innerHTML = `지원 번호 ${h.application_id} · ${esc(h.name)} <span class="chip">${esc(h.family)} · ${esc((h.levels || []).join("·"))}</span> <span class="chip">${esc(h.posting_code)}</span> ${h.is_test ? '<span class="chip warn">시험 지원자</span>' : ""} <span class="muted" style="font-size:13px;font-weight:400">상태: ${esc(h.status_label)}${h.announce_at ? " · 발표일 " + h.announce_at.slice(5, 10).replace("-", "월 ") + "일" : ""}</span>`;
+}
+async function load() {
+  const r = await admApi(`/api/admin/interviews/${AIDV}`); const v = r.data;
+  if (!v.started) { $("empty").classList.remove("hidden"); return; }
+  $("body").classList.remove("hidden");
+  const c = v.cards;
+  $("c_score").textContent = c.tech_score ?? "-";
+  $("c_prov").innerHTML = c.provisional ? '<span class="chip warn">확정 아님</span>' : "";
+  $("c_rec").innerHTML = c.recommend.met == null ? "-" : c.recommend.met ? '<span class="chip ok">충족</span>' : '<span class="chip warn">미충족</span>';
+  $("c_diff").textContent = c.recommend.diff == null ? "" : `기준 ${c.recommend.threshold}점 · ${c.recommend.diff > 0 ? "+" : ""}${c.recommend.diff}점`;
+  $("c_topics").innerHTML = `${c.topics}개 <span class="muted" style="font-size:14px">· 최대 깊이 ${c.max_depth}</span>`;
+  $("c_chain").textContent = Object.entries(c.topic_chain).map(([t, k]) => `${t} ${k.length}`).join(" · ");
+  $("c_band").textContent = `${c.band_from} → ${c.band_to}`;
+  $("c_cnt").textContent = `무응답 ${c.no_answer} · 평가 실패 ${c.unevaluated} · 보충 질문 ${c.supp}`;
+  $("flow").innerHTML = v.flow.map((f) => `<div class="flowrow"><div class="name">${esc(f.topic)}</div>` +
+    f.boxes.map((b, i) => `${i ? "→" : ""}<div class="sbox ${b.tone || "none"}" onclick="show(${b.item})"><small>${b.item}번 · ${b.kind} · ${b.band ?? ""}</small><b>${b.score ?? "-"}</b></div>`).join("") +
+    (f.depth_unmeasured ? '<span class="chip warn">깊이 미측정 · 문항이 끝남</span>' : "") + "</div>").join("");
+  $("tbody").innerHTML = v.table.map((t) => {
+    const sc = t.scores ? Object.values(t.scores).join(" · ") : "—";
+    return `<tr class="click" onclick="show(${t.item})"><td>${t.item}</td><td>${t.kind}</td><td>${esc(t.topic || "—")}${t.band ? " · " + t.band : ""}</td><td>${esc(t.question)}</td>` +
+      `<td>${t.track === "tech" ? (t.score ?? "-") : '<span class="muted">점수 없음</span>'}</td><td>${sc}</td><td>${t.route}</td><td>${t.flags.map((f) => `<span class="chip warn">${esc(f)}</span>`).join(" ") || "—"}</td></tr>`; }).join("");
+  $("nontech").innerHTML = "";
+  for (const t of v.table.filter((x) => x.track === "nontech")) { const d = await admApi(`/api/admin/interviews/${AIDV}/turns/${t.item}`); $("nontech").innerHTML += `<div><b>${t.item}번 ${t.kind}</b><p>${esc(d.data.opinion || "(의견 없음 · 무응답이면 점수와 의견이 없습니다)")}</p></div>`; }
+  const sm = v.summary;
+  $("summary").innerHTML = sm && sm.overall ? `<p>${esc(sm.overall)}</p>` + (sm.highlights || []).map((x) => `<li>잘한 점: ${esc(x)}</li>`).join("") + (sm.watch || []).map((x) => `<li>확인할 점: ${esc(x)}</li>`).join("") : '<span class="muted">총평이 아직 없습니다</span>';
+  const rf = v.reference || {}, pr = rf.proctor || {}, cs = rf.consents || {};
+  const idn = rf.identity ? ({ skipped_no_reference: "기준 사진 없음(건너뜀)", verified: "일치", mismatch: "불일치", no_face: "얼굴 없음", human_review: "사람 확인 필요", pending_media: "확인 전" }[rf.identity.status] || rf.identity.status) : "기록 없음";
+  $("ref").innerHTML = `본인 확인: <b>${idn}</b>${cs.biometric ? "" : " (생체정보 동의 없음)"}<br>감독 기록(기록만 하며 경고·자동 종료 없음): 얼굴 없음 ${pr.no_face ?? 0} · 여러 명 ${pr.multi_face ?? 0} · 본인 불일치 ${pr.identity_mismatch ?? 0} · 화면 이탈 ${pr.tab_hidden ?? 0}<br>` +
+    `답변 출처: 음성 ${(rf.answer_sources || {}).voice ?? 0} · 글 ${(rf.answer_sources || {}).text ?? 0} · 다시 듣기 사용 ${rf.replay_used ?? 0}회 · 표정 분석 ${cs.affect ? "동의" : "동의 없음"}<br><span class="chip">평가 미반영</span> ${esc(rf.note || "")}`;
+  $("affect").innerHTML = affectHtml(rf.affect);
+  const first = v.table.find((t) => t.track === "tech"); if (first) show(first.item);
+}
+async function show(item) {
+  const r = await admApi(`/api/admin/interviews/${AIDV}/turns/${item}`); const t = r.data; if (!t) return;
+  const sc = t.scores ? Object.entries(t.scores).map(([k, v]) => `${k} ${v}`).join(" · ") : "";
+  const li = (a, q) => (a || []).map((x) => `<li><span class="chip">${esc(x.axis)}</span> ${esc(x.point)}${q && x.quote ? `<div class="muted">“${esc(x.quote)}”</div>` : ""}</li>`).join("") || "<li class='muted'>없음</li>";
+  $("detail").innerHTML = `<h3>${t.item}번 · ${t.kind}${t.topic ? " · " + esc(t.topic) : ""} <span class="chip ${t.score >= 70 ? "ok" : t.score >= 40 ? "warn" : "bad"}">${t.score ?? "-"}점</span> <span class="muted" style="font-weight:400">${sc}</span></h3>` +
+    `<div class="sitcard">${t.situation ? `<b>상황 카드</b>${esc(t.situation)}<br>` : ""}<b>질문</b>${esc(t.question)}</div>` +
+    `<details><summary>답변 전문</summary><p>${esc(t.answer || "(무응답)")}</p></details>` +
+    `<div class="cols2"><div><b>잘한 점</b><ul>${li(t.strengths, true)}</ul></div><div><b>부족한 점</b><ul>${li(t.weaknesses, false)}</ul></div></div>` +
+    `<div class="muted">${esc(t.comment || "")}${t.jdc_id ? " · 역량 " + esc(t.jdc_id) : ""}${t.card ? " · 기술 카드 " + esc(t.card) : ""}</div>` +
+    `<details id="dd"><summary>상세 — 근거 문서와 검색 순위</summary><div id="ddb" class="muted">불러오는 중…</div></details>`;
+  $("dd").ontoggle = async () => { if (!$("dd").open) return; const d = await admApi(`/api/admin/interviews/${AIDV}/turns/${item}?detail=true`);
+    const x = d.data.detail; const tm = x.timing ? `질문이 나가기까지: 검색 ${x.timing.search_ms}ms · 생성·점검 ${x.timing.write_ms}ms(LLM ${x.timing.llm_ms}ms)<br>` : "";
+    $("ddb").innerHTML = tm + `질문 관련성 ${x.ce == null ? "-" : x.ce.toFixed(3)} · 겹침 ${x.overlap ?? "-"}<br>` + (x.evidence || []).map((e) => `${esc(e.chunk_id)} (RRF ${e.rrf_rank}, 필터 ${e.filter_ok ? "통과" : "위반"})`).join("<br>") + `<br>답변 출처 ${x.answer_source || "-"} · 다시 듣기 ${x.replay_used ? "사용" : "미사용"}`; };
+}
+adminShell("results").then((m) => { if (!m) return; tabs("interview"); header(); load(); });
+</script></body></html>

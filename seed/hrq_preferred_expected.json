@@ -1,0 +1,15 @@
+{
+ "_about": "인력 요청서(corpus/17)의 \"우대 기술\" 요건을 표준 기술 사전에 맞춘 기대값. 문서 편입 에이전트의 맞추기 결과와 화면의 \"사전에 없음\" 표시를 시험할 때 쓴다. not_in_dictionary는 넓은 표현이라 사전의 기술로 맞추지 않는 것이다.",
+ "requests": [
+  {"request": "HRQ-AI-MED", "source_text": "PyTorch, NumPy, Scikit-Learn, OpenCV, ONNX 같은 변환 도구, 실험 기록 도구", "matched": ["NumPy", "ONNX", "OpenCV", "PyTorch", "scikit-learn"], "not_in_dictionary": ["실험 기록 도구"]},
+  {"request": "HRQ-AI-DRN", "source_text": "PyTorch, OpenCV, 객체 검출 모델, 시각-관성 위치 추정, ROS 2, C++", "matched": ["C++", "OpenCV", "PyTorch", "ROS 2"], "not_in_dictionary": ["객체 검출 모델", "시각-관성 위치 추정"]},
+  {"request": "HRQ-BE-TKT", "source_text": "Kotlin, Spring Boot, FastAPI, PostgreSQL, Redis, Kafka, Docker", "matched": ["Docker", "FastAPI", "Kafka", "Kotlin", "PostgreSQL", "Redis", "Spring Boot"], "not_in_dictionary": []},
+  {"request": "HRQ-BE-MED", "source_text": "FastAPI, PostgreSQL, 객체 저장소, 메시지 대기열, DICOM과 PACS 연동 지식, Prometheus와 Grafana 같은 관측 도구", "matched": ["DICOM", "FastAPI", "Grafana", "PACS", "PostgreSQL", "Prometheus", "객체 저장소", "메시지 대기열"], "not_in_dictionary": []},
+  {"request": "HRQ-FE-TKT", "source_text": "Canvas, WebGL, React Query, Next.js, 화면 단위 시험 도구, Figma", "matched": ["Canvas", "Figma", "Next.js", "React Query", "WebGL"], "not_in_dictionary": ["화면 단위 시험 도구"]},
+  {"request": "HRQ-FE-MED", "source_text": "React, Canvas, WebGL, 웹 워커, 3D 지도 라이브러리, 화면 성능 측정 도구", "matched": ["Canvas", "React", "WebGL", "웹 워커"], "not_in_dictionary": ["3D 지도 라이브러리", "화면 성능 측정 도구"]},
+  {"request": "HRQ-EMB-DRN", "source_text": "C, C++, PX4 계열 비행 제어 소프트웨어, ROS 2, MQTT, 리눅스 보드 경험", "matched": ["C", "C++", "MQTT", "PX4", "ROS 2", "임베디드 리눅스"], "not_in_dictionary": []},
+  {"request": "HRQ-EMB-MED", "source_text": "C, 리눅스 서비스 관리, MQTT, 원격 업데이트 도구, 서명 검증", "matched": ["C", "Linux", "MQTT", "원격 업데이트"], "not_in_dictionary": ["서명 검증"]},
+  {"request": "HRQ-DATA-TKT", "source_text": "Pandas, SQL, Airflow 같은 작업 관리 도구, Kafka, Spark", "matched": ["Airflow", "Kafka", "Pandas", "SQL", "Spark"], "not_in_dictionary": []},
+  {"request": "HRQ-DATA-MED", "source_text": "SQL, Pandas, 시계열 데이터베이스, Airflow 같은 작업 관리 도구, Spark", "matched": ["Airflow", "Pandas", "SQL", "Spark", "시계열 데이터베이스"], "not_in_dictionary": []}
+ ]
+}

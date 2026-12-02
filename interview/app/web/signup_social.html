@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>간편 가입 마무리 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"><link rel="stylesheet" href="/static/auth.css"></head>
+<body>
+<div class="lw wide">
+  <h1 class="t">간편 가입 마무리</h1>
+  <p class="lead">Google 계정으로 처음 오셨습니다. 아래를 확인하면 가입이 끝납니다. 다음부터는 버튼 한 번으로 로그인됩니다.</p>
+  <div class="card">
+    <div class="gacc" id="gacc"><b>Google 계정</b><span class="ok">확인됨</span></div>
+    <div id="msg" class="err"></div>
+    <form id="f" novalidate>
+      <label>이름 <span class="hint">(Google에서 가져옴 · 고칠 수 있음)</span><input class="f" id="name"></label><div class="fe" id="e_name"></div>
+      <label>이메일 <span class="hint">(Google에서 가져옴 · 고칠 수 없음)</span><input class="f" id="email" readonly></label><div class="fe"></div>
+      <span class="lab">휴대폰 *</span>
+      <div class="ph"><input class="f p1" id="p1" inputmode="numeric" placeholder="010" aria-label="휴대폰 앞자리"><span>-</span><input class="f p2" id="p2" inputmode="numeric" placeholder="0000" aria-label="휴대폰 가운데"><span>-</span><input class="f p3" id="p3" inputmode="numeric" placeholder="0000" aria-label="휴대폰 끝자리"></div><div class="fe" id="e_phone"></div>
+      <div class="agree">
+        <label class="all"><input type="checkbox" id="ag_all"> 전체 동의</label>
+        <div class="sub"><label><input type="checkbox" id="ag_terms"> 이용 약관 (필수)</label><label><input type="checkbox" id="ag_privacy"> 개인정보 수집·이용 (필수)</label></div>
+      </div><div class="fe" id="e_agree"></div>
+      <button class="btn pri big" style="width:100%" type="submit">가입하고 계속하기</button>
+    </form>
+  </div>
+  <div class="notice">비밀번호는 묻지 않습니다. 저장하는 것은 제공사 이름과 Google의 사용자 ID뿐이고, Google 토큰은 저장하지 않습니다.</div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+const phone = phoneBoxes(), agreed = agreeBoxes();
+$("gacc").insertAdjacentHTML("afterbegin", GICON);
+(async () => {
+  await header();
+  const r = await api("/api/auth/social/pending"); if (!r.ok) { location.href = "/login"; return; }           // 마무리 화면을 닫고 나가면 계정은 만들어지지 않는다
+  $("name").value = r.data.name; $("email").value = r.data.email;
+})();
+$("f").onsubmit = async (e) => {
+  e.preventDefault(); document.querySelectorAll(".fe").forEach((x) => (x.textContent = "")); $("msg").textContent = "";
+  const r = await api("/api/auth/social/complete", { method: "POST", body: { name: $("name").value, phone: phone(), agree: agreed() } });
+  if (r.ok) { location.href = "/me/applications"; return; }
+  const d = r.data && r.data.detail;
+  if (r.status < 500 && d && d.field && $("e_" + d.field)) $("e_" + d.field).textContent = d.message; else $("msg").textContent = r.status >= 500 ? "잠시 뒤 다시 시도해 주세요" : detail(r);
+};
+</script></body></html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코딩 테스트 · 정돌테크</title><link rel="stylesheet" href="/static/light.css">
+<style>
+ body{background:#f9fafb}
+ .top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+ .pills{display:flex;gap:6px}.pill{border:0;background:#e0e7ff;color:#312e81;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13.5px;cursor:pointer}.pill.on{background:#1e1b4b;color:#fff}.pill:disabled{opacity:.45;cursor:not-allowed}
+ .timer{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto}.timer.low{color:#dc2626}.who{color:var(--mut);font-size:13px}
+ .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 58px)}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+ .left{background:#fff;padding:22px 24px;border-right:1px solid var(--line);overflow:auto}.right{padding:16px 20px}
+ .left h2{font-size:19px;margin:0 0 10px}.left h3{font-size:15px;margin:18px 0 6px}.statement{white-space:pre-wrap;line-height:1.65;font-size:14.5px}
+ .ex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ex pre{margin:0;background:#f3f4f6;border-radius:8px;padding:8px 10px;font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap;min-height:38px}
+ .ex .lab{font-size:12px;color:var(--mut);margin-top:6px}
+ textarea.note{width:100%;min-height:78px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;color:var(--fg);font:13.5px/1.5 inherit;resize:vertical}
+ .cnt{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin-top:4px;gap:10px}
+ .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.bar select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+ .ed{display:flex;background:#0f172a;border-radius:12px;height:360px;overflow:hidden}
+ .gut{color:#64748b;text-align:right;padding:12px 10px 12px 14px;margin:0;overflow:hidden;user-select:none;font:13px/1.6 Consolas,Menlo,monospace}
+ .ed textarea{flex:1;background:transparent;color:#e2e8f0;border:0;outline:0;resize:none;padding:12px 12px 12px 4px;white-space:pre;overflow:auto;font:13px/1.6 Consolas,Menlo,monospace;tab-size:4}
+ .rcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:14px}.rcard .hd2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+ table.g{width:100%;border-collapse:collapse;font-size:13.5px}table.g th{background:#f9fafb;text-align:left;padding:8px 10px;color:#4b5563}table.g td{padding:8px 10px;border-top:1px solid #eef0f3}.warn{color:#b45309;font-weight:700}
+ .foot{display:flex;gap:12px;align-items:stretch;margin-top:14px;flex-wrap:wrap}.foot .n{flex:1;border:1.5px dashed #f97316;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:600;min-width:240px}
+ .msg{padding:10px 14px;border-radius:8px;font-size:13.5px;margin-top:10px}.msg.err{background:#fef2f2;color:#991b1b}.msg.wait{background:#eff6ff;color:#1e40af}.msg.ok{background:#f0fdf4;color:#166534}
+ .center{max-width:760px;margin:30px auto;padding:0 16px}.steps{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.st{flex:1;min-width:130px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--mut);font-weight:700;text-align:center}.st.on{border-color:#4338ca;color:#312e81;background:#eef2ff}.st.done{color:#166534;background:#f0fdf4;border-color:#86efac}
+ .rbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:14px}.big{font-size:38px;font-weight:800}.gcell{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.gcell .l{font-size:12px;color:var(--mut)}.gcell .v{font-weight:800;font-size:17px}.gcell i{display:block;height:5px;border-radius:3px;background:#16a34a;margin-top:6px}
+ .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}@media(max-width:700px){.grid5{grid-template-columns:1fr 1fr}}
+ .notebox{margin-top:12px}.notebox .cnt{margin:0 0 6px}
+ .btnrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.btnrow .sp{flex:1}
+ .sqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:3px;margin:10px 0 8px}.sqs b{display:block;aspect-ratio:1;border-radius:2px;background:#e5e7eb}
+ .sqs b.pop{animation:sqpop .32s ease-out}@keyframes sqpop{0%{transform:scale(.3);opacity:.4}60%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+ .sqs b.pass{background:#15803d}.sqs b.wrong{background:#dc2626}.sqs b.timeout{background:#b45309}.sqs b.error{background:#7c3aed}.sqs b.skipped{background:#cbd5e1}
+ .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+ .pbar{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:#4338ca;transition:width .3s}
+ .rbig{font-size:30px;font-weight:800}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}@media(max-width:700px){.g5{grid-template-columns:1fr 1fr}}
+ .g5 .gcell .v small{font-weight:600;color:#b45309;font-size:11.5px;margin-left:4px}
+ .nextbox{border:2px solid #4338ca;background:#eef0ff;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.nextbox .sp{flex:1}
+</style></head>
+<body>
+<div class="top"><a class="logo" href="/me/applications"><i></i>정돌테크</a><span class="sub" style="color:var(--mut);font-size:14px">2차 전형 · 코딩 테스트</span>
+  <div class="pills" id="pills"></div><span class="who" id="who"></span><span class="timer" id="timer">--:--</span></div>
+
+<div id="v_guide" class="center hidden">
+  <div class="rbox"><h1 class="t" style="font-size:22px;margin-top:0">코딩 테스트 안내</h1>
+    <ul class="list" id="introlist"></ul>
+    <div class="note" style="border-style:solid">시작하면 다시 시작할 수 없습니다. 3문항을 풀고 나면 장치 점검을 거쳐 AI 화상면접이 이어집니다. 3번 문제는 2번을 마친 뒤 준비되며, 준비하는 동안 시험 시계는 멈춥니다.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri big" id="b_go">코딩 테스트 시작</button></div><div id="e0" class="msg err hidden"></div></div>
+</div>
+
+<div id="v_slot" class="cols hidden">
+  <div class="left">
+    <h2 id="ptitle"></h2><div class="statement" id="pstate"></div><div id="pio"></div>
+    <h3>예제</h3><div id="samples"></div>
+    <div class="muted" style="margin-top:14px;font-size:12.5px" id="envnote"></div>
+  </div>
+  <div class="right">
+    <div class="bar"><select id="lang"></select><span class="muted" id="subinfo">제출 0번 · 횟수 제한 없음 · 마지막 제출로 채점</span><span class="sp"></span><span class="muted" id="saved"></span></div>
+    <div class="ed"><pre class="gut" id="gut">1</pre><textarea id="code" spellcheck="false" wrap="off"></textarea></div>
+    <div class="notebox">
+      <div class="cnt"><span>코드 설명(선택): 화상 면접 난이도 판정에 참고되며, 쓰지 않으면 코드만으로 판단합니다.</span><span><span id="ncount">0</span> / 1500자 · 점수에는 반영되지 않습니다</span></div>
+      <textarea class="note" id="note" maxlength="1500" placeholder="접근 방법·복잡도·경계값을 적어 주세요"></textarea>
+    </div>
+    <div class="btnrow"><button class="btn" id="b_run">예제 실행</button><button class="btn pri" id="b_sub">제출</button><span class="muted" id="subcnt" style="font-size:12.5px"></span><span class="sp"></span>
+      <button class="btn hidden" id="b_demo" title="시험 모드 전용: 검증된 정답 코드를 사람이 치듯 한 자씩 입력합니다. 다시 누르면 바로 끝까지 채웁니다">모범 답안 채우기</button>
+      <button class="btn" id="b_fin">다음 문제 →</button></div>
+    <div id="out"></div>
+    <div class="rcard" id="rcard"><div class="hd2"><b>제출 결과 <span class="muted" style="font-weight:400;font-size:12.5px">마지막 제출이 반영됩니다</span></b><span id="rsum" class="muted">아직 제출하지 않았습니다</span></div><div id="rtable"></div></div>
+    <div class="foot"><div class="n">① 채점은 서버가 합니다. 한 그룹에서 시간 초과가 나면 그 그룹의 남은 케이스는 실행하지 않고 "실행하지 않음"으로 보입니다. 케이스의 입력·기대 출력·등급은 보이지 않습니다.</div></div>
+  </div>
+</div>
+
+<div id="v_prep" class="center hidden"><div class="rbox" style="text-align:center"><h2 class="t" style="margin-top:0">3번 문제를 준비하고 있습니다</h2>
+  <div class="muted">준비하는 동안 시험 시계는 멈춰 있습니다. 화면이 스스로 바뀝니다.</div>
+  <div class="steps" id="steps"></div></div></div>
+
+<div id="v_result" class="center hidden" style="max-width:980px">
+  <div style="color:#4338ca;font-size:14px">응시 결과</div><h1 class="t" style="margin:4px 0 8px">코딩 테스트를 마쳤습니다</h1>
+  <p class="muted" id="rintro"></p>
+  <div class="rbox"><span class="big" id="rpass">-</span> <span class="muted">/ <span id="rtotal">-</span>개 테스트 케이스 통과</span></div>
+  <div class="rbox"><h3 style="margin-top:0">문항별 결과</h3><div style="overflow:auto"><table class="g" id="rrows"></table></div></div>
+  <div id="rgroups"></div>
+  <ul class="list muted" style="font-size:13px"><li>여기 보이는 것은 통과한 테스트 케이스 수입니다. 합격 여부나 평가 점수가 아닙니다.</li>
+    <li>한 그룹에서 시간 초과가 나면 그 그룹의 남은 케이스는 실행하지 않고 "실행하지 않음"으로 셉니다.</li><li>최종 결과는 발표일 다음 날 알림과 메일로 안내합니다.</li></ul>
+  <div class="nextbox"><div><b>다음 단계: 장치 점검 · 본인 확인 → AI 화상면접</b><div class="muted" style="font-size:13px">카메라와 마이크를 준비해 주세요. 이 화면을 닫아도 지원 현황에서 이어서 응시할 수 있습니다.</div></div><span class="sp"></span>
+    <button class="btn pri big" id="b_next" disabled>결과를 정리하고 있습니다…</button></div>
+</div>
+
+<script src="/static/common.js"></script>
+<script>
+let ST = null, SLOT = 1, VIEW = "slot", remain = 0, grading = false, saveT = null, lastSaved = "", lastLang = null, notes = {};
+const LANGNAME = { python: "Python 3", java: "Java 17" };
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+const msgOf = (r) => { const d = r.data && r.data.detail; return typeof d === "object" ? (d.message || d.code) : (d || "요청에 실패했습니다"); };
+const mmss = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+
+async function load(keep) {
+  const r = await api(`/api/coding/${AID}/state`);
+  if (r.status === 401) { location.href = "/"; return; }
+  ST = r.data;
+  if (ST.title) $("who").textContent = ST.title;
+  if (!ST.started) { VIEW = "guide"; renderGuide(); return; }
+  remain = ST.remaining_seconds;
+  const cur = ST.slots.find((s) => !s.finished);
+  const allDone = ST.slots.length === 3 && ST.slots[2].finished;
+  if (ST.locked || allDone) { VIEW = "result"; }
+  else if (ST.preparing_slot3) { VIEW = "prep"; }
+  else if (cur) { if (VIEW !== "guide" || !keep) VIEW = "slot"; SLOT = cur.slot; }
+  render(!!keep);
+}
+function renderPills() {
+  const items = [["guide", "안내"], ["1", "1번"], ["2", "2번"], ["3", "3번"], ["result", "결과"]];
+  $("pills").innerHTML = items.map(([k, t]) => {
+    let dis = false, on = false;
+    if (k === "guide") { on = VIEW === "guide"; }
+    else if (k === "result") { on = VIEW === "result"; dis = !(ST && ST.started && (ST.locked || ((ST.slots || []).length === 3 && ST.slots[2].finished))); }
+    else { const s = ST && (ST.slots || []).find((x) => x.slot === Number(k)); on = VIEW === "slot" && SLOT === Number(k); dis = !s || s.finished; }      // 시작 전에는 문항 목록이 없다
+    return `<button class="pill ${on ? "on" : ""}" data-k="${k}" ${dis && !on ? "disabled" : ""}>${t}</button>`; }).join("");
+  document.querySelectorAll(".pill").forEach((b) => (b.onclick = () => { if (b.disabled) return; flush(); const k = b.dataset.k; if (k === "guide") { VIEW = "guide"; render(true); } else if (k === "result") { VIEW = "result"; render(true); } else { VIEW = "slot"; SLOT = Number(k); render(false); } }));
+}
+function render(keep) {
+  renderPills();
+  show("v_guide", VIEW === "guide"); show("v_slot", VIEW === "slot"); show("v_prep", VIEW === "prep"); show("v_result", VIEW === "result");
+  if (VIEW === "guide") renderGuide(); else if (VIEW === "slot") renderSlot(keep); else if (VIEW === "prep") renderPrep(); else renderResult();
+}
+function renderGuide() {
+  renderPills(); show("v_guide", VIEW === "guide");
+  const mins = ST.minutes;
+  $("introlist").innerHTML = `<li>제한 시간 ${mins}분 · 3문항 · ${ST.languages.map((l) => LANGNAME[l] || l).join(" / ")}</li>` + ST.notes.map((n) => `<li>${esc(n)}</li>`).join("") +
+    `<li>제출은 몇 번이든 가능하고, 마지막으로 제출한 코드로 점수가 계산됩니다. '예제 실행'은 점수와 무관합니다.</li>`;
+  $("b_go").style.display = ST.started ? "none" : ""; $("b_go").disabled = !ST.can_start && !ST.started; if (!ST.started && !ST.can_start) { $("e0").textContent = "지금은 응시할 수 없습니다."; show("e0", true); }
+}
+function cur() { return (ST.slots || []).find((s) => s.slot === SLOT); }
+function renderSlot(keep) {
+  const s = cur(); if (!s) return; const p = s.problem;
+  $("ptitle").textContent = `${s.slot}번. ${p.title}`; $("pstate").textContent = p.statement;
+  let io = "";
+  if (p.mode === "stdin") io = `<h3>입력</h3><div class="statement">${esc(p.input)}</div><h3>출력</h3><div class="statement">${esc(p.output)}</div>`;
+  else io = `<h3>함수</h3><pre class="ex" style="display:block"><pre>solution(${(p.params || []).join(", ")})</pre></pre><h3>제약</h3><div class="statement">${(p.constraints || []).map(esc).join("\n")}</div><h3>반환</h3><div class="statement">${esc(p.output || "")}</div>`;
+  $("pio").innerHTML = io;
+  $("samples").innerHTML = (p.samples || []).map((x, i) => `<div class="lab muted">예제 ${i + 1}</div><div class="ex"><pre>${esc(p.mode === "stdin" ? x.input : JSON.stringify(x.args))}</pre><pre>${esc(x.output)}</pre></div>`).join("") + (p.explanation ? `<div class="muted statement" style="font-size:13px">${esc(p.explanation)}</div>` : "");
+  const sel = $("lang"), want = s.language || sel.value || ST.languages[0];
+  sel.innerHTML = ST.languages.map((l) => `<option value="${l}">${LANGNAME[l] || l}</option>`).join(""); sel.value = ST.languages.includes(want) ? want : ST.languages[0]; lastLang = sel.value;
+  if (!keep || $("code").dataset.slot !== String(SLOT)) { $("code").value = s.last_code || (p.templates || {})[sel.value] || ""; $("code").dataset.slot = String(SLOT); lastSaved = $("code").value; $("note").value = notes[SLOT] || ""; $("ncount").textContent = $("note").value.length; }
+  gutter();
+  $("envnote").textContent = `${ST.notes[0] || ""} · ${ST.notes[1] || ""}`;
+  const n = s.submissions.length; $("subinfo").textContent = `제출 ${n}번 · 횟수 제한 없음 · 마지막 제출로 채점`; $("subcnt").textContent = `제출 ${n}회 · Ctrl+Enter 예제 실행`; show("b_demo", !!ST.demo_fill);
+  renderSubs(s);
+  $("b_fin").textContent = SLOT === 3 ? "마치기" : "다음 문제 →";
+  setLocked();
+}
+function setLocked() { const lock = !ST || ST.locked || !!TYPING; if ($("b_demo")) $("b_demo").disabled = !ST || ST.locked || grading; ["code", "note", "b_run", "lang", "b_fin"].forEach((i) => ($(i).disabled = lock)); $("b_sub").disabled = lock || grading; $("b_sub").textContent = grading ? "채점 중…" : "제출"; }
+function renderSubs(s) {
+  const last = s.submissions.slice().reverse().find((x) => x.status === "done");
+  if (!last) { $("rsum").textContent = s.submissions.length ? "채점하고 있습니다…" : "아직 제출하지 않았습니다"; $("rtable").innerHTML = ""; return; }
+  const tot = (last.groups || []).reduce((a, g) => a + g.total, 0), pas = (last.groups || []).reduce((a, g) => a + g.passed, 0);
+  $("rsum").textContent = "";
+  $("rtable").innerHTML = `<div><span class="rbig">${pas} / ${tot}</span> <span class="muted">테스트 케이스 통과</span></div>` +
+    `<div class="g5">${(last.groups || []).map((g) => `<div class="gcell"><div class="l">그룹 ${g.group}${g.label ? " · " + esc(g.label) : ""}</div><div class="v">${g.passed}/${g.total}${g.not_run ? `<small>실행하지 않음 ${g.not_run}</small>` : ""}</div><i style="width:${g.total ? Math.round(g.passed / g.total * 100) : 0}%"></i></div>`).join("")}</div>` +
+    squares(last.cases || []);
+}
+const VNAME = { pass: "맞음", wrong: "틀림", timeout: "시간 초과", error: "오류", skipped: "실행하지 않음" };
+const VCOLOR = { pass: "#15803d", wrong: "#dc2626", timeout: "#b45309", error: "#7c3aed", skipped: "#cbd5e1" };
+function squares(cases, total) {           // 케이스마다 네모 한 칸(판정 색만, 입력·기대 출력 없음). total 이 더 크면 남은 칸은 회색
+  const n = Math.max(total || 0, cases.length); if (!n) return "";
+  let h = '<div class="sqs">'; for (let i = 0; i < n; i++) h += `<b class="${cases[i] || ""}"></b>`; h += "</div>";
+  const cnt = {}; cases.forEach((v) => (cnt[v] = (cnt[v] || 0) + 1));
+  return h + `<div class="legend">${Object.keys(VNAME).filter((k) => cnt[k]).map((k) => `<span><i style="background:${VCOLOR[k]}"></i>${VNAME[k]} ${cnt[k]}</span>`).join("")}</div>`;
+}
+// 채점 중 게이지(11-24): 칸을 한 번 만들어 두고, 서버가 알려 준 판정을 대기열에 쌓아 한 칸씩 차례로 채운다(다시 그리지 않음).
+// 밀린 칸이 많으면 빨리, 적으면 천천히 채워 실제 진행과 크게 벌어지지 않게 한다.
+let PG = null;
+function progStart() {
+  if (PG && PG.timer) clearTimeout(PG.timer);
+  PG = { total: 0, shown: 0, target: [], cnt: {}, timer: null, drained: null };
+  $("out").innerHTML = `<div class="rcard"><div class="hd2"><span><b>채점 중</b> <span class="muted" style="font-size:12.5px">서버에서 테스트 케이스를 실행합니다</span></span><span class="muted" id="pg_n">0 / -</span></div>` +
+    `<div class="pbar"><i id="pg_bar" style="width:0%"></i></div><div class="sqs" id="pg_sq"></div><div class="legend" id="pg_lg"></div></div>`;
+}
+function progTotal(total) {
+  if (!PG || !total || PG.total === total) return;
+  PG.total = total;
+  const sq = $("pg_sq"); if (!sq) return;
+  while (sq.children.length < total) sq.appendChild(document.createElement("b"));
+}
+function progPaint() {
+  const t = PG.total || PG.target.length;
+  $("pg_n").textContent = `${PG.shown} / ${t || "-"}`;
+  $("pg_bar").style.width = `${t ? Math.round(PG.shown / t * 100) : 0}%`;
+  $("pg_lg").innerHTML = Object.keys(VNAME).filter((k) => PG.cnt[k]).map((k) => `<span><i style="background:${VCOLOR[k]}"></i>${VNAME[k]} ${PG.cnt[k]}</span>`).join("");
+}
+function progTick() {
+  PG.timer = null;
+  const sq = $("pg_sq"); if (!sq) return;
+  if (PG.shown < PG.target.length) {
+    const v = PG.target[PG.shown];
+    if (sq.children.length <= PG.shown) sq.appendChild(document.createElement("b"));
+    sq.children[PG.shown].className = v + " pop";
+    PG.cnt[v] = (PG.cnt[v] || 0) + 1;
+    PG.shown++;
+    progPaint();
+  }
+  const left = PG.target.length - PG.shown;
+  if (left > 0) PG.timer = setTimeout(progTick, Math.max(8, Math.min(70, Math.round(600 / left))));
+  else if (PG.drained) { const d = PG.drained; PG.drained = null; d(); }
+}
+function progFeed(cases) {              // 서버 진행: 끝난 순서대로의 판정. 이미 보인 칸은 그대로 두고 뒤에 이어 붙인다
+  if (!PG) progStart();
+  if (cases.length > PG.target.length) PG.target = PG.target.concat(cases.slice(PG.target.length));
+  if (!PG.timer) progTick();
+}
+function progFinish(finalCases) {       // 채점 끝: 아직 안 보인 판정(최종 결과에서 이미 보인 수를 뺀 것)을 마저 채운 뒤 끝낸다
+  if (!PG) return Promise.resolve();
+  const seen = {}; PG.target.forEach((v) => (seen[v] = (seen[v] || 0) + 1));
+  const rest = [];
+  (finalCases || []).forEach((v) => { if (seen[v]) seen[v]--; else rest.push(v); });
+  PG.target = PG.target.concat(rest);
+  progTotal(PG.target.length);
+  return new Promise((res) => { PG.drained = res; if (!PG.timer) progTick(); });
+}
+function gutter() { const n = $("code").value.split("\n").length; let t = ""; for (let i = 1; i <= n; i++) t += i + "\n"; $("gut").textContent = t; $("gut").scrollTop = $("code").scrollTop; }
+$("code").addEventListener("input", () => { gutter(); clearTimeout(saveT); saveT = setTimeout(flush, 1500); });
+$("code").addEventListener("scroll", () => ($("gut").scrollTop = $("code").scrollTop));
+$("code").addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); const t = e.target, a = t.selectionStart; t.value = t.value.slice(0, a) + "    " + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = a + 4; gutter(); } });
+$("note").addEventListener("input", () => { notes[SLOT] = $("note").value; $("ncount").textContent = $("note").value.length; });
+$("lang").addEventListener("change", () => {            // 시작 코드 그대로면 새 언어의 시작 코드로 바꾼다
+  const s = cur(), t = (s.problem.templates || {}), c = $("code").value.trim();
+  if (!c || c === (t[lastLang] || "").trim()) { $("code").value = t[$("lang").value] || ""; gutter(); }
+  lastLang = $("lang").value; flush(true);
+});
+async function flush(force) {
+  if (!ST || ST.locked || VIEW !== "slot") return; const s = cur(); if (!s || s.finished) return; const code = $("code").value; if (code === lastSaved && !force) return;
+  const r = await api(`/api/coding/${AID}/slots/${SLOT}/code`, { method: "PUT", body: { language: $("lang").value, code } });
+  if (r.ok) { lastSaved = code; $("saved").textContent = "저장됨"; setTimeout(() => ($("saved").textContent = ""), 1500); }
+}
+$("b_go").onclick = async () => { if (!confirm(`시작하면 다시 시작할 수 없습니다. 코딩 테스트 ${ST.minutes}분 뒤 화상 면접이 이어집니다.`)) return; $("b_go").disabled = true;
+  const r = await api(`/api/coding/${AID}/start`, { method: "POST" }); if (!r.ok) { $("e0").textContent = msgOf(r); show("e0", true); $("b_go").disabled = false; return; } VIEW = "slot"; await load(false); };
+// 시험 모드 전용 '모범 답안 채우기'(11-24): 서버가 준 정답 코드를 편집기에 사람이 치듯 한 자씩 넣는다.
+// 줄바꿈 뒤 들여쓰기는 편집기가 해 주듯 한 번에 넣고, 글자 사이 간격은 조금씩 다르게 한다. 다시 누르면 바로 끝까지 채운다.
+let TYPING = null;
+async function demoFill() {
+  if (TYPING) { TYPING.skip = true; return; }
+  const lang = $("lang").value;
+  const r = await api(`/api/test/coding/${AID}/slots/${SLOT}/demo-fill?language=${encodeURIComponent(lang)}`);
+  if (!r.ok) { $("out").innerHTML = `<div class="msg err">${esc(msgOf(r))}</div>`; return; }
+  const text = r.data.code.replace(/\r\n/g, "\n"), ed = $("code");
+  TYPING = { skip: false }; setLocked(); $("b_demo").disabled = false; $("b_demo").textContent = "바로 끝까지";
+  const notePromise = api(`/api/test/coding/${AID}/slots/${SLOT}/demo-note?language=${encodeURIComponent(lang)}`);   // 코드를 치는 동안 설명을 미리 받아 둔다
+  ed.value = ""; gutter();
+  let i = 0;
+  while (i < text.length && !TYPING.skip) {
+    let n = 1;
+    if (text[i] === "\n") { const m = text.slice(i + 1).match(/^[ \t]*/); n += m ? m[0].length : 0; }   // 줄바꿈 + 들여쓰기는 한 번에
+    ed.value += text.slice(i, i + n); i += n;
+    ed.scrollTop = ed.scrollHeight; gutter();
+    const ch = text[i - 1];
+    const wait = ch === "\n" ? 120 + Math.random() * 160 : /[ (){}\[\],.:;]/.test(ch) ? 35 + Math.random() * 60 : 18 + Math.random() * 45;
+    await new Promise((res) => setTimeout(res, wait));
+  }
+  ed.value = text; ed.scrollTop = ed.scrollHeight; gutter();
+  const nt = $("note");
+  if (!TYPING.skip) nt.placeholder = "코드 설명을 만드는 중…";
+  let nr;
+  try { nr = await notePromise; } catch (e) { nr = { ok: false, data: { detail: String(e) } }; }   // 11-25: 실패해도 아래에서 입력 상태를 푼다
+  nt.placeholder = "접근 방법·복잡도·경계값을 적어 주세요";
+  if (nr.ok && nr.data.note) {                            // 코드 설명도 한 자씩(다시 누르면 바로 끝까지)
+    const words = nr.data.note; nt.value = "";
+    for (let k = 0; k < words.length && !TYPING.skip; k++) {
+      nt.value += words[k]; $("ncount").textContent = nt.value.length; nt.scrollTop = nt.scrollHeight;
+      await new Promise((res) => setTimeout(res, /[.,\s]/.test(words[k]) ? 40 + Math.random() * 70 : 22 + Math.random() * 40));
+    }
+    nt.value = words; $("ncount").textContent = words.length; notes[SLOT] = words;
+  } else if (!nr.ok) { $("out").innerHTML = `<div class="msg err">코드 설명을 만들지 못했습니다: ${esc(msgOf(nr))}</div>`; }
+  TYPING = null; $("b_demo").textContent = "모범 답안 채우기"; setLocked();
+  await flush(true);                                       // 다 친 코드를 평소처럼 저장(제출은 사람이 누른다)
+}
+$("b_demo").onclick = demoFill;
+$("b_run").onclick = async () => { await flush(); $("out").innerHTML = '<div class="msg wait">예제를 실행하고 있습니다…</div>';
+  const r = await api(`/api/coding/${AID}/slots/${SLOT}/run-sample`, { method: "POST", body: { language: $("lang").value, code: $("code").value } });
+  if (!r.ok) { $("out").innerHTML = `<div class="msg err">${esc(msgOf(r))}</div>`; return; }
+  if (r.data.compile_error) { $("out").innerHTML = `<div class="msg err">컴파일 오류<pre class="ex" style="display:block"><pre>${esc(r.data.compile_error)}</pre></pre></div>`; return; }
+  const V = { pass: "통과", wrong: "오답", timeout: "시간 초과", error: "오류" };
+  const p = (cur() || {}).problem || {}, smp = p.samples || [];       // 예제 입력은 지문의 예제(공개)에서 가져온다
+  $("out").innerHTML = r.data.results.map((x) => { const sm = smp[x.no - 1]; const inp = sm ? (p.mode === "stdin" ? sm.input : JSON.stringify(sm.args)) : "";
+    return `<div class="msg ${x.verdict === "pass" ? "ok" : "err"}">예제 ${x.no}: ${V[x.verdict] || x.verdict}${x.ms != null ? ` <span style="font-size:12px;opacity:.8">${x.ms}ms</span>` : ""}` +
+      `<div class="ex" style="grid-template-columns:1fr 1fr 1fr"><pre>입력\n${esc(inp)}</pre><pre>내 출력\n${esc(x.output)}</pre><pre>기대 출력\n${esc(x.expected)}</pre></div></div>`; }).join(""); };
+document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.key === "Enter" && VIEW === "slot" && !$("b_run").disabled) { e.preventDefault(); $("b_run").click(); } });
+$("b_sub").onclick = async () => { if (grading) return; grading = true; setLocked(); await flush(true);
+  const r = await api(`/api/coding/${AID}/slots/${SLOT}/submit`, { method: "POST", body: { language: $("lang").value, code: $("code").value, note: $("note").value || null } });
+  if (!r.ok) { grading = false; setLocked(); $("out").innerHTML = `<div class="msg err">${esc(msgOf(r))}</div>`; return; }
+  progStart(); await poll(r.data.submission_id); grading = false; await load(true); };
+async function poll(id) { for (let i = 0; i < 800; i++) { const r = await api(`/api/coding/${AID}/submissions/${id}`);
+    if (r.ok && r.data.status === "done") { progTotal(r.data.total); await progFinish(r.data.cases); await new Promise((res) => setTimeout(res, 500)); $("out").innerHTML = ""; PG = null; return; }
+    if (r.ok && r.data.progress) { progTotal(r.data.progress.total); progFeed(r.data.progress.cases || []); }
+    if (r.ok && (r.data.status === "failed" || r.data.status === "timeout")) { $("out").innerHTML = `<div class="msg err">채점하지 못했습니다. 다시 제출해 주세요.</div>`; return; }
+    await new Promise((res) => setTimeout(res, 500)); } }
+$("b_fin").onclick = async () => { if (!confirm("넘어가면 돌아올 수 없습니다.")) return; await flush(true);
+  const r = await api(`/api/coding/${AID}/slots/${SLOT}/finish`, { method: "POST" }); if (!r.ok) { $("out").innerHTML = `<div class="msg err">${esc(msgOf(r))}</div>`; return; }
+  VIEW = "slot"; await load(false); };
+function renderPrep() {
+  const names = ["결과 정리", "코드 리뷰", "출제", "검증"], st = ST.prep_stage ?? 0;
+  $("steps").innerHTML = names.map((n, i) => `<div class="st ${i < st ? "done" : i === st ? "on" : ""}">${i < st ? "✓ " : ""}${n}</div>`).join("");
+}
+async function renderResult() {
+  const r = await api(`/api/coding/${AID}/result`); if (!r.ok) { return; } const d = r.data;
+  $("rintro").textContent = `문항별로 테스트 케이스를 몇 개 맞혔는지 보여 드립니다. 등급과 정답 코드는 공개하지 않습니다. 풀이 시간 약 ${d.solve_minutes}분(3번 준비 시간 제외).`;
+  $("rpass").textContent = d.passed; $("rtotal").textContent = d.total;
+  $("rrows").innerHTML = `<tr><th>문항</th><th>문제</th><th>언어</th><th>제출</th><th>통과</th><th>그룹 1~5 통과 (각 20개)</th><th>실행하지 않음</th></tr>` +
+    d.rows.map((x) => `<tr><td>${x.slot}번</td><td><b>${esc(x.title)}</b></td><td>${esc(x.language ? LANGNAME[x.language] || x.language : "—")}</td><td>${x.submissions}</td><td>${x.passed} / ${x.total}</td><td>${x.groups.map((g) => g.passed).join(" · ") || "—"}</td><td class="${x.not_run ? "warn" : ""}">${x.not_run}</td></tr>`).join("");
+  $("rgroups").innerHTML = d.rows.map((x, i) => `<details class="rbox" ${i < 2 ? "open" : ""}><summary><b>${x.slot}번 그룹별 결과</b></summary><div class="grid5" style="margin-top:10px">${x.groups.map((g) => `<div class="gcell"><div class="l">그룹 ${g.group} · ${g.label}</div><div class="v">${g.passed}/${g.total}</div><i style="width:${g.total ? Math.round(g.passed / g.total * 100) : 0}%"></i></div>`).join("") || '<span class="muted">제출 없음</span>'}</div></details>`).join("");
+  const b = $("b_next"); b.disabled = !d.finalized; b.textContent = d.finalized ? "장치 점검으로 계속" : "결과를 정리하고 있습니다…"; b.onclick = () => (location.href = `/interview/${AID}/precheck`);
+  if (!d.finalized) setTimeout(() => { if (VIEW === "result") renderResult(); }, 4000);
+}
+setInterval(() => { if (!ST || !ST.started) return; remain = Math.max(0, remain - (VIEW === "prep" ? 0 : 1)); const t = $("timer"); t.textContent = VIEW === "prep" ? "⏸ " + mmss(remain) : mmss(remain); t.classList.toggle("low", remain < 300 && VIEW === "slot"); }, 1000);
+setInterval(() => { if (!ST || !ST.started) return; if (VIEW === "prep") load(true); else if (VIEW === "slot") api(`/api/coding/${AID}/state`).then((r) => { if (r.ok) { remain = r.data.remaining_seconds; if (r.data.locked) { ST = r.data; load(false); } } }); }, 4000);
+load(false);
+</script></body></html>

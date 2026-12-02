@@ -1,0 +1,125 @@
+
+
+# ------------------------------------------------------------------------------------------------------------------ 보관 삭제 · 마감 · 최종 결정 · 확정
+def purged(db, aid) -> bool:
+    return db.execute("SELECT purged_at IS NOT NULL FROM applications WHERE application_id=%s", (aid,)).fetchone()[0]
+
+
+def pii_rows(db, aid) -> int:
+    return db.execute("SELECT count(*) FROM candidate_pii p JOIN applications a USING(candidate_id) WHERE a.application_id=%s", (aid,)).fetchone()[0]
+
+
+def phase_purge_screen_fails(w: World) -> None:
+    db = w.db
+    aid = {k: v["aid"] for k, v in w.people.items()}
+    for who in ("eve", "fay", "gus"):
+        assert db.execute("SELECT retain_until IS NOT NULL FROM applications WHERE application_id=%s", (aid[who],)).fetchone()[0]    # 불합격 안내가 나가면 기한이 정해진다
+    w.at(16.8)
+    assert w.tick()["retention"]["purged"] == []                                                                      # 기한 전에는 지우지 않는다
+    w.at(17.2)                                                                                                         # T+17
+    r = w.tick()["retention"]["purged"]
+    assert sorted(x["application_id"] for x in r) == sorted(aid[x] for x in ("eve", "fay", "gus"))
+    for who in ("eve", "fay", "gus"):
+        assert purged(db, aid[who]) and pii_rows(db, aid[who]) == 0                                                    # 개인정보·이력서 삭제, 익명 행만 남는다
+        assert db.execute("SELECT count(*) FROM resumes WHERE application_id=%s", (aid[who],)).fetchone()[0] == 0
+        assert db.execute("SELECT end_status FROM deletion_log WHERE application_id=%s", (aid[who],)).fetchone()[0] == "screen_fail"
+    assert not any(purged(db, aid[x]) for x in ("alice", "bob", "cho", "dan"))                                          # 진행 중인 건은 남는다
+    assert w.tick()["retention"]["purged"] == []                                                                       # 같은 신호를 또 보내도 같다
+
+
+def phase_close(w: World) -> None:
+    db, code, adm = w.db, w.target, w.admin
+    aid = {k: v["aid"] for k, v in w.people.items()}
+    board = adm.get("/api/admin/final", params={"posting": code}).json()["board"]
+    assert board["status"]["open"] is False                                                                           # 전형 마감 전: 최종 결정 화면은 닫혀 있다
+    w.at(34.5)
+    r = w.tick()
+    assert r["no_show"] == 0 and r["final_announced"] == 0                                                            # 기한 전 자동 처리 0건
+    assert db.execute("SELECT status FROM applications WHERE application_id=%s", (aid["cho"],)).fetchone()[0] == "coding_waiting"
+    w.at(35.1)                                                                                                         # 8. T+35 전형 마감
+    r = w.tick()
+    assert r["no_show"] == 1                                                                                           # 응시하지 않은 cho 는 불참
+    assert db.execute("SELECT status, end_status FROM applications WHERE application_id=%s", (aid["cho"],)).fetchone() == ("no_show", "no_show")
+    assert w.tick()["no_show"] == 0
+    wait_for(lambda: db.execute("SELECT count(*) FROM final_report WHERE application_id = ANY(%s)", ([aid["alice"], aid["bob"]],)).fetchone()[0] >= 2, 120, what="보고서")
+    for _ in range(3):
+        w.tick()
+    ranked = {r[0] for r in db.execute("SELECT application_id FROM v_final_ranking WHERE posting_code=%s", (code,)).fetchall()}
+    assert aid["alice"] in ranked and aid["bob"] in ranked                                                              # 면접까지 마친 두 명
+    assert aid["cho"] not in ranked and aid["dan"] not in ranked                                                       # 불참자·철회자는 순위에 없다
+
+
+def phase_final_decision(w: World) -> None:
+    db, code, adm = w.db, w.target, w.admin
+    aid = {k: v["aid"] for k, v in w.people.items()}
+    board = adm.get("/api/admin/final", params={"posting": code}).json()["board"]
+    assert board["status"]["open"] is True, board["status"]
+    rep = {i["application_id"]: i for i in board["items"]}
+    assert set(rep) >= {aid["alice"], aid["bob"]}
+
+    def decide(who, d, reason=None):
+        item = rep[aid[who]]
+        r = adm.post("/api/admin/final/decide", json={"application_id": aid[who], "report_id": item["report_id"], "decision": d, **({"reason": reason} if reason else {})})
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    decide("alice", "pass")
+    decide("bob", "hold", "더 보고 싶다")                                                                                # 한 건은 보류로 둔다
+    assert db.execute("SELECT count(*) FROM final_decisions WHERE application_id=%s AND decided_by IS NOT NULL", (aid["bob"],)).fetchone()[0] == 1
+    w.at(41.5)                                                                                                         # 발표일 전에는 확정되지 않는다
+    assert w.tick()["final_announced"] == 0
+    assert {db.execute("SELECT status FROM applications WHERE application_id=%s", (aid[x],)).fetchone()[0] for x in ("alice", "bob")} == {"report_ready"}
+    for who in ("alice", "bob"):                                                                                       # 안내 전에는 결과가 보이지 않는다
+        txt = my_apps_text(w, who)
+        assert not any(x in txt for x in SCORE_WORDS), txt
+    w.at(42.1)                                                                                                         # 10. T+42 최종 확정
+    r = w.tick()
+    assert r["final_announced"] == 2
+    assert db.execute("SELECT status FROM applications WHERE application_id=%s", (aid["alice"],)).fetchone()[0] == "final_pass"
+    assert db.execute("SELECT status FROM applications WHERE application_id=%s", (aid["bob"],)).fetchone()[0] == "final_fail"        # 보류 → 최종 불합격
+    assert db.execute("SELECT count(*) FROM applicant_notice WHERE kind IN('final_pass','final_fail')").fetchone()[0] == 0              # 안내는 T+43
+    assert w.tick()["final_announced"] == 0                                                                            # 같은 신호는 한 번만
+    before = len(w.mails)
+    w.at(43.1)                                                                                                         # T+43 안내
+    w.tick()
+    kinds = dict(db.execute("SELECT kind, count(DISTINCT application_id) FROM applicant_notice WHERE kind LIKE 'final_%%' AND status='sent' GROUP BY kind").fetchall())
+    assert kinds == {"final_pass": 1, "final_fail": 1} and len(w.mails) == before + 2
+    w.tick()
+    assert len(w.mails) == before + 2                                                                                  # 같은 안내는 한 번만
+
+
+def phase_purge_rest(w: World) -> None:
+    db = w.db
+    aid = {k: v["aid"] for k, v in w.people.items()}
+    w.at(46.2)                                                                                                         # 11. 최종 불합격 안내 + 3일
+    w.tick()
+    for who in ("bob", "cho", "dan"):
+        assert purged(db, aid[who]) and pii_rows(db, aid[who]) == 0, who
+    assert not purged(db, aid["alice"])                                                                                # 최종 합격자는 365일 보관
+    assert db.execute("SELECT count(*) FROM deletion_log WHERE application_id = ANY(%s)", (list(aid.values()),)).fetchone()[0] == 6   # 알렉스 외 아님: eve·fay·gus·bob·cho·dan
+    assert "hong@example.com" not in str(db.execute("SELECT * FROM deletion_log").fetchall())                              # 삭제 기록에 이름·연락처 0건
+
+
+def phase_screens(w: World) -> None:
+    """지원자 화면 점검: 점수·판정·공고 코드·다른 회사명이 없고 정돌테크가 있다."""
+    for who in ("alice",):
+        assert not any(x in my_apps_text(w, who) for x in SCORE_WORDS)
+    for path in ("/", "/login", "/signup"):
+        r = w.people["alice"]["c"].get(path)
+        assert r.status_code == 200, (path, r.status_code)
+        assert "모아테크" not in r.text
+    assert "정돌테크" in w.people["alice"]["c"].get("/").text
+
+
+def test_E2E_full_journey_from_document_to_final_announcement_and_deletion(world):
+    w = world
+    w.codes = publish_postings(w)
+    w.target = next(c for c in w.codes if w.db.execute("SELECT career_levels FROM job_postings WHERE posting_code=%s AND job_family='BE'", (c,)).fetchone() == (["신입"],))
+    apply_all(w, w.target)
+    phase_screening(w)
+    phase_exams(w)
+    phase_purge_screen_fails(w)
+    phase_close(w)
+    phase_final_decision(w)
+    phase_purge_rest(w)
+    phase_screens(w)

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정돌테크 화상 면접 시험</title><link rel="stylesheet" href="/static/app.css"></head>
+<body class="font-normal">
+<header class="top"><span class="brand">정돌테크</span><span class="muted">2차 전형 · AI 화상면접 (시험 판)</span></header>
+<div class="center"><div class="card">
+  <h1>시험 지원자로 시작</h1>
+  <p class="muted" style="text-align:center">시험 모드에서만 보입니다. 지원 건을 고르면 가입 없이 바로 로그인됩니다.</p>
+  <div id="list" class="muted" style="margin:14px 0">불러오는 중…</div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h1 style="font-size:17px">이력서 PDF 올리기</h1>
+  <p class="muted" style="text-align:center">정돌테크 지원서 양식(PDF)을 올리면 읽어서 DB에 저장하고 바로 면접 준비로 이동합니다.</p>
+  <form id="up" class="row"><input type="file" id="pdf" accept="application/pdf"><button class="btn primary" type="submit">올리고 시작</button></form>
+  <div id="upmsg" class="muted" style="text-align:center;margin-top:8px"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h1 style="font-size:17px">관리자</h1>
+  <form id="adm" class="row"><input id="lid" placeholder="아이디" value="kim.hr" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:#222a40;color:inherit">
+    <input id="pw" type="password" placeholder="비밀번호" style="padding:9px;border-radius:8px;border:1px solid var(--line);background:#222a40;color:inherit">
+    <button class="btn" type="submit">관리자 로그인</button></form>
+  <div id="admmsg" class="muted" style="text-align:center;margin-top:8px"></div>
+</div></div>
+<script src="/static/common.js"></script>
+<script>
+(async () => {
+  const r = await api("/api/test/applications");
+  const el = $("list");
+  if (!r.ok) { el.textContent = "시험 모드가 꺼져 있습니다."; return; }
+  if (!r.data.length) { el.textContent = "시험 지원 건이 없습니다."; return; }
+  el.innerHTML = "";
+  r.data.forEach((a) => {
+    const b = document.createElement("button");
+    b.className = "btn"; b.style.margin = "4px";
+    b.textContent = `지원 ${a.application_id} · ${a.posting_code} · ${a.status}`;
+    b.onclick = async () => { const x = await api("/api/test/login", { method: "POST", body: { application_id: a.application_id } });
+      if (x.ok) location.href = `/me/applications`; };
+    el.appendChild(b);
+  });
+})();
+$("up").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = $("pdf").files[0]; if (!f) { $("upmsg").textContent = "PDF 파일을 고르세요"; return; }
+  $("upmsg").textContent = "읽는 중…";
+  const fd = new FormData(); fd.append("file", f);
+  const r = await fetch("/api/test/resume-pdf", { method: "POST", body: fd, credentials: "same-origin" });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $("upmsg").textContent = "실패: " + (d.detail || r.status); return; }
+  $("upmsg").textContent = `저장됨 (지원 ${d.application_id}, 경고 ${d.warnings.length}건)`;
+  setTimeout(() => (location.href = `/me/applications`), 600);
+};
+$("adm").onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await api("/api/admin/login", { method: "POST", body: { login_id: $("lid").value, password: $("pw").value } });
+  if (r.ok) location.href = "/admin/applicants"; else $("admmsg").textContent = "아이디 또는 비밀번호가 맞지 않습니다";
+};
+</script></body></html>

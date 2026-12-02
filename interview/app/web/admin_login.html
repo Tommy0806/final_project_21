@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>관리자 로그인 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+<header class="hd"><div class="in"><a class="logo" href="/"><i></i>정돌테크</a><span class="sub">채용 관리</span></div></header>
+<div class="wrap" style="max-width:420px"><div class="card" style="margin-top:60px">
+  <h1 class="t" style="font-size:20px">관리자 로그인</h1>
+  <form id="f" style="display:grid;gap:10px">
+    <input id="lid" placeholder="아이디" autocomplete="username" style="padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:15px">
+    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" style="padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:15px">
+    <button class="btn pri big" type="submit" style="width:100%">로그인</button>
+  </form>
+  <div id="msg" class="err" style="margin-top:8px"></div>
+  <div id="dev" class="hidden" style="margin-top:16px;border:1px dashed #cbd5e1;border-radius:8px;padding:10px">
+    <div class="muted" style="font-size:12px;margin-bottom:6px">개발용 · 시험 계정으로 바로 로그인 (시험 모드에서만 보입니다)</div>
+    <button class="btn" id="b_test" style="width:100%">채용 담당 김담당 (kim.hr)</button></div>
+</div></div>
+<script src="/static/common.js"></script>
+<script>
+// 아이디 또는 비밀번호가 틀리면 같은 문구로 알린다. 2단계 인증·가입 신청은 만들지 않는다(N62·N78)
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await api("/api/admin/login", { method: "POST", body: { login_id: $("lid").value, password: $("pw").value } });
+  if (r.ok) location.href = "/admin/applicants"; else $("msg").textContent = "아이디 또는 비밀번호가 맞지 않습니다";
+};
+$("b_test").onclick = async () => { const r = await api("/api/admin/test-login", { method: "POST" }); if (r.ok) location.href = "/admin/applicants"; else $("msg").textContent = (r.data && r.data.detail) || "로그인하지 못했습니다"; };
+(async () => { const r = await api("/api/admin/me"); if (r.ok) { location.href = "/admin/applicants"; return; } const c = await api("/api/public/config"); if (c.ok && c.data.test_mode) $("dev").classList.remove("hidden"); })();
+</script></body></html>

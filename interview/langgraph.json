@@ -1,0 +1,13 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "d_document": "./app/studio.py:d_document",
+    "s0_screening": "./app/studio.py:s0_screening",
+    "s1_coding": "./app/studio.py:s1_coding",
+    "s2_interview": "./app/studio.py:s2_interview",
+    "s3_report": "./app/studio.py:s3_report",
+    "s3_ranking": "./app/studio.py:s3_ranking"
+  },
+  "env": "../.env",
+  "python_version": "3.12"
+}

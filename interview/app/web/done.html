@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>응시 완료 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+<header class="hd"><div class="in"><a class="logo" href="/me/applications"><i></i>정돌테크</a><span class="sub">2차 전형 · AI 화상면접</span></div></header>
+<div class="wrap" style="max-width:620px"><div class="card" style="margin-top:70px;text-align:center">
+  <h1 class="t" style="font-size:22px">✓ 면접이 종료되었습니다</h1>
+  <p id="ann">모든 답변이 제출되었습니다.</p>
+  <div id="err" class="note hidden" style="margin:10px 0">일부 과정이 완료되지 않았습니다. 담당자가 확인합니다. (문의: 채용 담당자)</div>
+  <div class="row" style="justify-content:center"><button class="btn" id="b_inq">문의하기</button><a class="btn pri" href="/me/applications">지원 현황으로</a></div>
+  <div id="inqmsg" class="muted" style="margin-top:8px"></div>
+</div></div>
+<script src="/static/common.js"></script>
+<script>
+(async () => {
+  const s = await api(`/api/interview/${AID}/state`);
+  if (s.status === 401) { location.href = "/"; return; }
+  if (s.data && s.data.stage !== "done") { if (["live", "ready"].includes(s.data.stage)) location.href = `/interview/${AID}/live`; if (s.data.error) $("err").classList.remove("hidden"); }
+  const g = await api(`/api/interview/${AID}/guide`);
+  if (g.ok) {
+    const d = g.data.announce_at ? new Date(g.data.announce_at) : null;
+    $("ann").textContent = "모든 답변이 제출되었습니다. " + (d ? `최종 합격 여부는 ${d.getMonth() + 1}. ${d.getDate()}. (${"일월화수목금토"[d.getDay()]})에 발표하며, ` : "발표일은 추후 안내하며, ") + "채용 사이트의 지원 현황과 알림(메일)으로 알려 드립니다.";
+  }
+})();
+$("b_inq").onclick = () => { $("inqmsg").textContent = "문의가 담당자에게 전달되었습니다."; };
+</script></body></html>

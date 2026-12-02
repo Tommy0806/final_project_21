@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>준비 중 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt" id="ttl">준비 중</h1>
+  <div class="card"><p id="msg"></p>
+    <p class="muted">이 화면은 문서 편입·공고(D), 1차 서류(S0), 종합 평가(S3) 단계가 구현된 뒤 열립니다. 지금 만드는 시험 판은 화상 면접(S2)과 그 앞뒤의 입력만 다룹니다.</p>
+    <a class="btn pri" href="/admin/applicants">지원자 현황으로</a></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+adminShell("soon").then(() => { const n = decodeURIComponent(location.pathname.split("/")[3] || ""); $("ttl").textContent = n; $("msg").textContent = `「${n}」 화면은 아직 만들지 않았습니다.`; });
+</script></body></html>

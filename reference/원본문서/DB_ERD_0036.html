@@ -1,0 +1,1409 @@
+<!doctype html><html lang='ko'><head><meta charset='utf-8'><title>면접 시스템 DB — ERD와 스키마 (migration 0036)</title><style>
+@page { size: A4; margin: 13mm 11mm; }
+body { font-family: "Malgun Gothic", sans-serif; font-size: 9.5pt; line-height: 1.5; color: #1b232e; margin: 0; }
+h1 { font-size: 20pt; color: #1f3a5f; margin: 0 0 4px; } h2 { font-size: 14pt; color: #1f3a5f; border-bottom: 2px solid #1f3a5f; padding-bottom: 3px; margin: 22px 0 6px; page-break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 12px 0 2px; page-break-after: avoid; } .sub { color: #5b6572; font-size: 8.8pt; font-weight: normal; }
+table { border-collapse: collapse; width: 100%; margin: 3px 0 6px; font-size: 8.2pt; } th, td { border: 1px solid #cfd6e0; padding: 2px 5px; vertical-align: top; text-align: left; } th { background: #eaf0f8; } tr { page-break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 8pt; background: #f2f4f7; padding: 0 2px; } ul.cons { margin: 0 0 6px 16px; padding: 0; font-size: 8pt; } ul.cons li { margin: 1px 0; word-break: break-all; }
+figure { margin: 8px 0 12px; text-align: center; } figure svg { max-width: 100%; height: auto; max-height: 230mm; } .pg { page-break-before: always; }
+.toc span { display: inline-block; border: 1px solid #cfd6e0; border-radius: 999px; padding: 1px 10px; margin: 2px; font-size: 8.8pt; }
+</style></head><body>
+<h1>면접 시스템 DB — ERD와 스키마 (migration 0036)</h1>
+<div class='sub'>정돌 테크 채용 시스템 · 2026-11-13 · 실제 DB의 <code>pg_catalog</code>에서 뽑음(alembic_version = 0036) · 표 90개 · 뷰 28개 · 함수 167개. 그림은 mermaid <code>erDiagram</code>(원문 <code>erd/*.mmd</code>): 도메인별로 그 도메인의 표와 외래키로 이어진 다른 도메인 표(키 칸만)를 보인다. 아래 칸 표가 전체 스키마다.</div>
+<div class='toc'><span>공고·기준 (15)</span><span>지원자·이력서 (15)</span><span>회사 문서·검색 (6)</span><span>1차 서류 평가 (7)</span><span>결정·상태·안내 (7)</span><span>코딩 테스트 (8)</span><span>화상 면접 (7)</span><span>종합 보고서·순위·감정 참고 (16)</span><span>지원자 계정·문의·동의 (4)</span><span>시스템 (5)</span><span>뷰·함수</span></div>
+<h2 class='pg'>공고·기준 <span class='sub'>표 15개</span></h2><p class='sub'>공고와 직군, JD, 기술 사전, 루브릭, 채용 정책, 코딩 등급 기준</p>
+<figure><div class='diagram' data-src='pos'></div><figcaption class='sub'>공고·기준 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>algo_type</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>key</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>aliases</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>algo_type_name_key</code>: UNIQUE (name)</li><li>CHECK <code>algo_type_key_check</code>: CHECK ((key ~ &#x27;^[a-z]+$&#x27;::text))</li></ul>
+<h4><code>exam_window_log</code> <span class='sub'>8칸</span></h4><p class='sub'>응시 기간 끝(close_at) 연장 기록 (0035, append-only). 단축·삭제는 없다</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>log_id</code></td><td>bigint</td><td>NOT NULL</td><td>nextval(&#x27;exam_window_log_log_id_seq&#x27;::regclass)</td><td>PK</td><td></td></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→job_postings.posting_code</td><td></td></tr><tr><td><code>old_close_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>new_close_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>changed_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>reason</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>txid</code></td><td>bigint</td><td>NOT NULL</td><td>txid_current()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>exam_window_log_changed_by_check</code>: CHECK ((btrim(changed_by) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>exam_window_log_check</code>: CHECK ((new_close_at &gt; old_close_at))</li><li>CHECK <code>exam_window_log_reason_check</code>: CHECK ((btrim(reason) &lt;&gt; &#x27;&#x27;::text))</li><li>TRIGGER <code>exam_window_log_append_only</code> → <code>guard_exam_window_log()</code></li></ul>
+<h4><code>gate_coding_by_grade</code> <span class='sub'>3칸</span></h4><p class='sub'>코딩 3번 추천 기준(D17, 11-11 14:1x 등급별). hiring_policy와 같은 정책 값, 등급마다 1행</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>grade</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>min_q3</code></td><td>numeric(5,2)</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>gate_coding_by_grade_grade_check</code>: CHECK ((grade = ANY (ARRAY[&#x27;L1&#x27;::text, &#x27;L2&#x27;::text, &#x27;L3&#x27;::text, &#x27;L4&#x27;::text, &#x27;L5&#x27;::text])))</li><li>CHECK <code>gate_coding_by_grade_min_q3_check</code>: CHECK (((min_q3 &gt;= (0)::numeric) AND (min_q3 &lt;= (100)::numeric)))</li></ul>
+<h4><code>grade_allowed_type</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>grade</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>algo_key</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→algo_type.key</td><td></td></tr></table><ul class='cons'><li>CHECK <code>grade_allowed_type_grade_check</code>: CHECK ((grade = ANY (ARRAY[&#x27;L1&#x27;::text, &#x27;L2&#x27;::text, &#x27;L3&#x27;::text, &#x27;L4&#x27;::text, &#x27;L5&#x27;::text])))</li></ul>
+<h4><code>hiring_policy</code> <span class='sub'>13칸</span></h4><p class='sub'>기간·기준 값 한 곳 (단일 회사 1행). 보관 3일은 채용절차법 확인 전 값</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>id</code></td><td>smallint</td><td>NOT NULL</td><td>1</td><td>PK</td><td></td></tr><tr><td><code>invite_days</code></td><td>smallint</td><td>NOT NULL</td><td>7</td><td></td><td></td></tr><tr><td><code>device_tries</code></td><td>smallint</td><td>NOT NULL</td><td>3</td><td></td><td></td></tr><tr><td><code>notice_days</code></td><td>smallint</td><td>NOT NULL</td><td>3</td><td></td><td></td></tr><tr><td><code>hold_days</code></td><td>smallint</td><td>NOT NULL</td><td>3</td><td></td><td></td></tr><tr><td><code>retain_days</code></td><td>smallint</td><td>NOT NULL</td><td>3</td><td></td><td>불합격·불참 보관 일수. 3일 확정 (계정주 11-11 B1)</td></tr><tr><td><code>gate_tech</code></td><td>numeric(5,2)</td><td>NOT NULL</td><td>70</td><td></td><td></td></tr><tr><td><code>preliminary_top</code></td><td>smallint</td><td>NOT NULL</td><td>5</td><td></td><td></td></tr><tr><td><code>updated_by</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>fill_score_min</code></td><td>numeric(5,2)</td><td>NOT NULL</td><td>75</td><td></td><td></td></tr><tr><td><code>expected_minutes</code></td><td>smallint</td><td>NOT NULL</td><td>150</td><td></td><td>마지막 시작 시각 계산용 예상 소요(코딩 + 화상, 분). 잠정 150 (0035). 확정되면 값과 expected_minutes_note 를 바꾼다</td></tr><tr><td><code>expected_minutes_note</code></td><td>text</td><td>NOT NULL</td><td>&#x27;잠정값: 코딩 시험 시간 확인 필요&#x27;::text</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>hiring_policy_device_tries_check</code>: CHECK ((device_tries &gt;= 1))</li><li>CHECK <code>hiring_policy_expected_minutes_check</code>: CHECK ((expected_minutes &gt; 0))</li><li>CHECK <code>hiring_policy_fill_score_min_check</code>: CHECK (((fill_score_min &gt;= (0)::numeric) AND (fill_score_min &lt;= (100)::numeric)))</li><li>CHECK <code>hiring_policy_gate_tech_check</code>: CHECK (((gate_tech &gt;= (0)::numeric) AND (gate_tech &lt;= (100)::numeric)))</li><li>CHECK <code>hiring_policy_hold_days_check</code>: CHECK ((hold_days &gt;= 0))</li><li>CHECK <code>hiring_policy_id_check</code>: CHECK ((id = 1))</li><li>CHECK <code>hiring_policy_invite_days_check</code>: CHECK ((invite_days &gt;= 1))</li><li>CHECK <code>hiring_policy_notice_days_check</code>: CHECK ((notice_days &gt;= 0))</li><li>CHECK <code>hiring_policy_preliminary_top_check</code>: CHECK ((preliminary_top &gt;= 1))</li><li>CHECK <code>hiring_policy_retain_days_check</code>: CHECK ((retain_days &gt;= 0))</li></ul>
+<h4><code>job_descriptions</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→job_postings.posting_code</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>body</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>NOT NULL</td><td>true</td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table>
+<h4><code>job_families</code> <span class='sub'>2칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>job_families_code_check</code>: CHECK ((code = ANY (ARRAY[&#x27;BE&#x27;::text, &#x27;AI&#x27;::text, &#x27;FE&#x27;::text, &#x27;EMB&#x27;::text, &#x27;DATA&#x27;::text])))</li></ul>
+<h4><code>job_postings</code> <span class='sub'>21칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>job_family</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→job_families.code</td><td></td></tr><tr><td><code>title</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>career_level</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>min_relevant_months</code></td><td>integer</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>max_relevant_months</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>required_langs</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;open&#x27;::text</td><td></td><td></td></tr><tr><td><code>opens_at</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>closes_at</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>topic</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>hrq_doc</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>headcount</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>headcount_note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>apply_until</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>close_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>선택: 미리 정한 전형 마감 (없으면 담당관이 closed_at으로 닫음)</td></tr><tr><td><code>closed_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>공고 종료 = 담당관이 직접 닫음 (계정주 11-11 A5). 넣은 뒤 고치지 않음. 마감 = least(close_at, closed_at)</td></tr><tr><td><code>closed_by</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>close_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>exam_from</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>응시 기간 시작 (0035). 있으면 지원 건 기한 = min(close_at, 재량 마감)이고 발송 + invite_days 는 쓰지 않는다. 링크는 now ≥ exam_from 일 때만 시작할 수 있다</td></tr><tr><td><code>source</code></td><td>text</td><td>NOT NULL</td><td>&#x27;manual&#x27;::text</td><td></td><td>공고를 만든 경로 (0035). create_posting() 한 함수만 쓴다: manual = 관리자 화면, doc_agent = 문서 편입 에이전트</td></tr></table><ul class='cons'><li>CHECK <code>job_postings_band_range</code>: CHECK (
+CASE career_level
+    WHEN &#x27;신입&#x27;::text THEN (((min_relevant_months &gt;= 0) AND (min_relevant_months &lt;= 23)) AND (max_relevant_months IS NOT NULL) AND (max_relevant_months &lt;= 23))
+    WHEN &#x27;주니어&#x27;::text THEN (((min_relevant_months &gt;= 24) AND (min_relevant_months &lt;= 59)) AND (max_relevant_months IS NOT NULL) AND (max_relevant_months &lt;= 59))
+    WHEN &#x27;시니어&#x27;::text THEN (min_relevant_months &gt;= 60)
+    ELSE NULL::boolean
+END)</li><li>CHECK <code>job_postings_career_level_check</code>: CHECK ((career_level = ANY (ARRAY[&#x27;신입&#x27;::text, &#x27;주니어&#x27;::text, &#x27;시니어&#x27;::text])))</li><li>CHECK <code>job_postings_check</code>: CHECK (((max_relevant_months IS NULL) OR (max_relevant_months &gt;= min_relevant_months)))</li><li>CHECK <code>job_postings_check1</code>: CHECK (((closes_at IS NULL) OR (opens_at IS NULL) OR (closes_at &gt;= opens_at)))</li><li>CHECK <code>job_postings_closed_by</code>: CHECK (((closed_at IS NULL) OR (btrim(COALESCE(closed_by, &#x27;&#x27;::text)) &lt;&gt; &#x27;&#x27;::text)))</li><li>CHECK <code>job_postings_dates</code>: CHECK (((apply_until IS NULL) OR (close_at IS NULL) OR (apply_until &lt; close_at)))</li><li>CHECK <code>job_postings_exam_from</code>: CHECK (((exam_from IS NULL) OR ((close_at IS NOT NULL) AND (exam_from &lt; close_at))))</li><li>CHECK <code>job_postings_headcount_check</code>: CHECK ((headcount &gt;= 1))</li><li>CHECK <code>job_postings_min_relevant_months_check</code>: CHECK ((min_relevant_months &gt;= 0))</li><li>CHECK <code>job_postings_required_langs_check</code>: CHECK (((cardinality(required_langs) &gt;= 1) AND (required_langs &lt;@ ARRAY[&#x27;python&#x27;::text, &#x27;java&#x27;::text])))</li><li>CHECK <code>job_postings_source_check</code>: CHECK ((source = ANY (ARRAY[&#x27;manual&#x27;::text, &#x27;doc_agent&#x27;::text])))</li><li>CHECK <code>job_postings_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;draft&#x27;::text, &#x27;open&#x27;::text, &#x27;closed&#x27;::text])))</li><li>CHECK <code>job_postings_topic_check</code>: CHECK ((topic = ANY (ARRAY[&#x27;MED&#x27;::text, &#x27;DRN&#x27;::text, &#x27;TKT&#x27;::text, &#x27;PAY&#x27;::text, &#x27;FAC&#x27;::text, &#x27;CSB&#x27;::text, &#x27;COMMON&#x27;::text])))</li><li>TRIGGER <code>job_postings_close_guard</code> → <code>guard_posting_close()</code></li><li>TRIGGER <code>job_postings_exam_window_guard</code> → <code>guard_exam_window()</code></li></ul>
+<h4><code>posting_skills</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→job_postings.posting_code</td><td></td></tr><tr><td><code>skill_id</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK · FK→skills.skill_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>posting_skills_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;required&#x27;::text, &#x27;preferred&#x27;::text])))</li></ul>
+<h4><code>rubrics</code> <span class='sub'>4칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>rubric_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>stage</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>body</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>rubrics_stage_check</code>: CHECK ((stage = ANY (ARRAY[&#x27;screening&#x27;::text, &#x27;coding&#x27;::text, &#x27;interview&#x27;::text, &#x27;final&#x27;::text])))</li></ul>
+<h4><code>schedule_changes</code> <span class='sub'>8칸</span></h4><p class='sub'>사용 안 함 (11-11). schedules 변경 이력</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>change_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>action</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>old_starts_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>new_starts_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>changed_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>changed_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>schedule_changes_action_check</code>: CHECK ((action = ANY (ARRAY[&#x27;set&#x27;::text, &#x27;change&#x27;::text, &#x27;cancel&#x27;::text])))</li></ul>
+<h4><code>schedules</code> <span class='sub'>5칸</span></h4><p class='sub'>사용 안 함 (11-11 계정주: 코딩 → 화상 한 접속, 날짜 지정 없음). 0017·0018 기록 보관용으로만 남김</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>starts_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>entered_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>schedules_entered_by_check</code>: CHECK ((btrim(entered_by) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>schedules_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;coding&#x27;::text, &#x27;video&#x27;::text])))</li><li>TRIGGER <code>schedules_guard</code> → <code>guard_schedule()</code></li></ul>
+<h4><code>skill_aliases</code> <span class='sub'>2칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>alias</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>skill_id</code></td><td>integer</td><td>NOT NULL</td><td></td><td>FK→skills.skill_id</td><td></td></tr></table><ul class='cons'><li>CHECK <code>skill_aliases_alias_check</code>: CHECK ((alias = lower(alias)))</li></ul>
+<h4><code>skill_field_map</code> <span class='sub'>2칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>field_raw</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>field_std</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>skill_field_map_field_std_check</code>: CHECK ((field_std = ANY (ARRAY[&#x27;백엔드 개발&#x27;::text, &#x27;프론트엔드 개발&#x27;::text, &#x27;데이터베이스&#x27;::text, &#x27;설계 및 구현&#x27;::text, &#x27;트래픽 처리&#x27;::text, &#x27;예외 처리&#x27;::text, &#x27;테스트&#x27;::text, &#x27;개발환경&#x27;::text, &#x27;API 활용&#x27;::text, &#x27;협업&#x27;::text, &#x27;기타&#x27;::text])))</li></ul>
+<h4><code>skills</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>skill_id</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>category</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>subcategory</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>is_coding_lang</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>skills_name_key</code>: UNIQUE (name)</li><li>CHECK <code>skills_category_check</code>: CHECK ((category = ANY (ARRAY[&#x27;language&#x27;::text, &#x27;data_messaging&#x27;::text, &#x27;framework&#x27;::text, &#x27;database&#x27;::text, &#x27;devops&#x27;::text, &#x27;design_pm&#x27;::text])))</li><li>CHECK <code>skills_check</code>: CHECK (((NOT is_coding_lang) OR (name = ANY (ARRAY[&#x27;Python&#x27;::text, &#x27;Java&#x27;::text]))))</li></ul>
+<h2 class='pg'>지원자·이력서 <span class='sub'>표 15개</span></h2><p class='sub'>후보·개인정보(분리 표)·지원 건·이력서 원본과 항목 표, 1차 합격자 핸드오프</p>
+<figure><div class='diagram' data-src='app'></div><figcaption class='sub'>지원자·이력서 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>applications</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>candidate_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→candidates.candidate_id</td><td></td></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→job_postings.posting_code</td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;submitted&#x27;::text</td><td></td><td></td></tr><tr><td><code>as_of</code></td><td>date</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>submitted_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>retain_until</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>applications_candidate_id_posting_code_key</code>: UNIQUE (candidate_id, posting_code)</li><li>CHECK <code>applications_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;submitted&#x27;::text, &#x27;screen_failed&#x27;::text, &#x27;screen_rejected&#x27;::text, &#x27;screen_passed&#x27;::text, &#x27;coding_waiting&#x27;::text, &#x27;scheduled&#x27;::text, &#x27;invite_sent&#x27;::text, &#x27;coding&#x27;::text, &#x27;interview&#x27;::text, &#x27;report_ready&#x27;::text, &#x27;final_pass&#x27;::text, &#x27;final_fail&#x27;::text, &#x27;no_show&#x27;::text, &#x27;withdrawn&#x27;::text])))</li><li>TRIGGER <code>applications_insert_status</code> → <code>guard_application_insert()</code></li><li>TRIGGER <code>applications_status_transition</code> → <code>guard_status_transition()</code></li></ul>
+<h4><code>candidate_pii</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>candidate_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→candidates.candidate_id</td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>gender</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>birth_date</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>phone</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>email</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>address</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>github_url</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>purge_after</code></td><td>date</td><td></td><td></td><td></td><td></td></tr></table>
+<h4><code>candidates</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>candidate_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>candidate_code</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>candidates_candidate_code_key</code>: UNIQUE (candidate_code)</li></ul>
+<h4><code>handoff</code> <span class='sub'>12칸</span></h4><p class='sub'>1차 합격자의 화상 1·2번 입력 (0032). 합격 전 지원 건은 넣을 수 없다(HANDOFF_BEFORE_PASS)</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>check_in_list</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;[]&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>weak_value</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>weak_basis</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>coverage</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>hyde_doc</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>is_synthetic</code></td><td>boolean</td><td>NOT NULL</td><td>true</td><td></td><td></td></tr><tr><td><code>llm_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>flags</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>handoff_check</code>: CHECK (((weak_value IS NULL) = (weak_basis IS NULL)))</li><li>CHECK <code>handoff_check_in_list_check</code>: CHECK ((jsonb_typeof(check_in_list) = &#x27;array&#x27;::text))</li><li>CHECK <code>handoff_is_synthetic_check</code>: CHECK (is_synthetic)</li><li>CHECK <code>handoff_weak_basis_check</code>: CHECK ((weak_basis = ANY (ARRAY[&#x27;no_citation&#x27;::text, &#x27;lowest_coverage&#x27;::text])))</li><li>CHECK <code>handoff_weak_value_check</code>: CHECK ((weak_value = ANY (ARRAY[&#x27;OWN&#x27;::text, &#x27;COL&#x27;::text, &#x27;INT&#x27;::text, &#x27;CUS&#x27;::text, &#x27;GRW&#x27;::text])))</li><li>TRIGGER <code>handoff_guard</code> → <code>guard_handoff()</code></li></ul>
+<h4><code>resume_awards</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>award_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>issuer</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>description</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>TRIGGER <code>resume_awards_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_careers</code> <span class='sub'>10칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>company</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>role</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>start_ym</code></td><td>date</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>end_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>months</code></td><td>integer</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>summary_line</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>duty_detail</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>is_relevant</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_careers_check</code>: CHECK (((end_ym IS NULL) OR (end_ym &gt;= start_ym)))</li><li>CHECK <code>resume_careers_months_check</code>: CHECK ((months &gt;= 0))</li><li>TRIGGER <code>resume_careers_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_certs</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>acquired_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>issuer</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>TRIGGER <code>resume_certs_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_educations</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>start_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>end_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>school</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>major</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>gpa</code></td><td>numeric(3,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>gpa_scale</code></td><td>numeric(3,1)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_educations_check</code>: CHECK (((gpa IS NULL) OR ((gpa_scale IS NOT NULL) AND (gpa &lt;= gpa_scale))))</li><li>TRIGGER <code>resume_educations_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_essays</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>item</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>body</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_essays_item_check</code>: CHECK ((item = ANY (ARRAY[&#x27;지원동기&#x27;::text, &#x27;기술수행경험&#x27;::text, &#x27;입사후포부&#x27;::text, &#x27;성격장단점&#x27;::text])))</li><li>TRIGGER <code>resume_essays_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_projects</code> <span class='sub'>12칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>title</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>url</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>start_date</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>end_date</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>team_size</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>motivation</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>env_raw</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>role</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>process_result</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>reflection</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_projects_team_size_check</code>: CHECK (((team_size IS NULL) OR (team_size &gt;= 1)))</li><li>TRIGGER <code>resume_projects_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_skill_items</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_skill_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resume_skills.resume_skill_id</td><td></td></tr><tr><td><code>token_raw</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>skill_id</code></td><td>integer</td><td></td><td></td><td>FK→skills.skill_id</td><td></td></tr></table><ul class='cons'><li>TRIGGER <code>resume_skill_items_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_skills</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_skill_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>field_raw</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>skill_text_raw</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>description</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>is_empty</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>resume_skills_resume_id_ord_key</code>: UNIQUE (resume_id, ord)</li><li>TRIGGER <code>resume_skills_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resume_text_units</code> <span class='sub'>13칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>unit_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>source_field</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>source_ord</code></td><td>smallint</td><td>NOT NULL</td><td>1</td><td></td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>original</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>char_len</code></td><td>integer</td><td></td><td>char_length(original)</td><td></td><td></td></tr><tr><td><code>summary</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>summary_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>summary_prompt_ver</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>embedding</code></td><td>vector(1024)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>embed_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>resume_text_units_application_id_source_field_source_ord_key</code>: UNIQUE (application_id, source_field, source_ord)</li><li>CHECK <code>resume_text_units_check</code>: CHECK (((source_field = ANY (ARRAY[&#x27;aspiration&#x27;::text, &#x27;personality&#x27;::text])) = (phase = &#x27;post_pass&#x27;::text)))</li><li>CHECK <code>resume_text_units_check1</code>: CHECK (((embedding IS NULL) OR ((char_len &gt;= 100) AND (summary IS NOT NULL) AND (embed_model IS NOT NULL))))</li><li>CHECK <code>resume_text_units_check2</code>: CHECK (((summary IS NULL) OR ((char_len &gt;= 100) AND (summary_model IS NOT NULL) AND (summary_prompt_ver IS NOT NULL))))</li><li>CHECK <code>resume_text_units_phase_check</code>: CHECK ((phase = ANY (ARRAY[&#x27;screening&#x27;::text, &#x27;post_pass&#x27;::text])))</li><li>CHECK <code>resume_text_units_source_field_check</code>: CHECK ((source_field = ANY (ARRAY[&#x27;career_duty&#x27;::text, &#x27;project&#x27;::text, &#x27;skills&#x27;::text, &#x27;motivation&#x27;::text, &#x27;tech_experience&#x27;::text, &#x27;aspiration&#x27;::text, &#x27;personality&#x27;::text])))</li><li>TRIGGER <code>resume_text_units_actor_guard</code> → <code>guard_resume_actor()</code></li><li>TRIGGER <code>resume_text_units_post_pass</code> → <code>guard_post_pass_unit()</code></li></ul>
+<h4><code>resume_trainings</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resumes.resume_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>start_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>end_ym</code></td><td>date</td><td></td><td></td><td></td><td></td></tr><tr><td><code>institution</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>course</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>detail</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>TRIGGER <code>resume_trainings_actor_guard</code> → <code>guard_resume_actor()</code></li></ul>
+<h4><code>resumes</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>resume_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>form_version</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>file_name</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>file_sha256</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>headline</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>extracted</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>loaded_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>지원자가 지원서를 고친 시각 (0034). 이 칸을 바꾸는 갱신만 마감 검사(RESUME_EDIT_CLOSED)를 받는다 — 시스템의 적재·요약 갱신은 이 칸을 건드리지 않는다</td></tr></table><ul class='cons'><li>UNIQUE <code>resumes_application_id_key</code>: UNIQUE (application_id)</li><li>TRIGGER <code>resumes_actor_guard</code> → <code>guard_resume_actor()</code></li><li>TRIGGER <code>resumes_edit_guard</code> → <code>guard_resume_edit()</code></li></ul>
+<h2 class='pg'>회사 문서·검색 <span class='sub'>표 6개</span></h2><p class='sub'>회사 문서·청크·코퍼스 판·검색 짝·프롬프트 맥락</p>
+<figure><div class='diagram' data-src='doc'></div><figcaption class='sub'>회사 문서·검색 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>chunk_versions</code> <span class='sub'>10칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>corpus_version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→corpus_versions.corpus_version</td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>doc_id</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>doc_type</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>tier</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>stages</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>disclosure</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>sec</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>heading</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>chunk_text</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>TRIGGER <code>chunk_versions_immutable</code> → <code>guard_chunk_versions()</code></li></ul>
+<h4><code>company_docs</code> <span class='sub'>15칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>doc_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>doc_type</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>title</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>tier</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>topic</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>disclosure</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>stages</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>source_file</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>raw_text</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>meta</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td>1</td><td></td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>NOT NULL</td><td>true</td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>paired_doc</code></td><td>text</td><td></td><td></td><td>FK→company_docs.doc_id</td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>company_docs_paired_doc_key</code>: UNIQUE (paired_doc)</li><li>CHECK <code>company_docs_check</code>: CHECK (((tier = 0) = (doc_type = ANY (ARRAY[&#x27;criteria&#x27;::text, &#x27;talent&#x27;::text, &#x27;unit_code&#x27;::text, &#x27;notice&#x27;::text]))))</li><li>CHECK <code>company_docs_check1</code>: CHECK (((tier = ANY (ARRAY[0, 3])) = (disclosure = &#x27;public&#x27;::text)))</li><li>CHECK <code>company_docs_check3</code>: CHECK (((tier = 0) = (status IS NULL)))</li><li>CHECK <code>company_docs_check4</code>: CHECK (((doc_type &lt;&gt; &#x27;incident&#x27;::text) OR (status = &#x27;resolved&#x27;::text)))</li><li>CHECK <code>company_docs_check5</code>: CHECK (((doc_type &lt;&gt; &#x27;open_issue&#x27;::text) OR (status = &#x27;unresolved&#x27;::text)))</li><li>CHECK <code>company_docs_check7</code>: CHECK ((NOT ((tier = ANY (ARRAY[1, 2])) AND (&#x27;1차&#x27;::text = ANY (stages)))))</li><li>CHECK <code>company_docs_disclosure_check</code>: CHECK ((disclosure = ANY (ARRAY[&#x27;public&#x27;::text, &#x27;abstract&#x27;::text, &#x27;internal&#x27;::text])))</li><li>CHECK <code>company_docs_doc_type_check</code>: CHECK ((doc_type = ANY (ARRAY[&#x27;project&#x27;::text, &#x27;incident&#x27;::text, &#x27;open_issue&#x27;::text, &#x27;test_result&#x27;::text, &#x27;research&#x27;::text, &#x27;unit_code&#x27;::text, &#x27;criteria&#x27;::text, &#x27;notice&#x27;::text, &#x27;talent&#x27;::text])))</li><li>CHECK <code>company_docs_incident_tier</code>: CHECK (((doc_type &lt;&gt; &#x27;incident&#x27;::text) OR (tier = ANY (ARRAY[2, 3]))))</li><li>CHECK <code>company_docs_open_issue_confidential</code>: CHECK (((doc_type &lt;&gt; &#x27;open_issue&#x27;::text) OR (tier = ANY (ARRAY[1, 2]))))</li><li>CHECK <code>company_docs_paired_not_self</code>: CHECK ((paired_doc IS DISTINCT FROM doc_id))</li><li>CHECK <code>company_docs_paired_only_public_incident</code>: CHECK (((paired_doc IS NULL) OR ((doc_type = &#x27;incident&#x27;::text) AND (tier = 3))))</li><li>CHECK <code>company_docs_public_incident_has_pair</code>: CHECK (((NOT ((doc_type = &#x27;incident&#x27;::text) AND (tier = 3))) OR (paired_doc IS NOT NULL)))</li><li>CHECK <code>company_docs_stages_check</code>: CHECK (((cardinality(stages) &gt;= 1) AND (stages &lt;@ ARRAY[&#x27;1차&#x27;::text, &#x27;2차&#x27;::text])))</li><li>CHECK <code>company_docs_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;done&#x27;::text, &#x27;ongoing&#x27;::text, &#x27;resolved&#x27;::text, &#x27;unresolved&#x27;::text])))</li><li>CHECK <code>company_docs_tier3_types</code>: CHECK (((tier &lt;&gt; 3) OR (doc_type = ANY (ARRAY[&#x27;project&#x27;::text, &#x27;incident&#x27;::text]))))</li><li>CHECK <code>company_docs_tier_check</code>: CHECK ((tier = ANY (ARRAY[0, 1, 2, 3])))</li><li>CHECK <code>company_docs_topic_check</code>: CHECK ((topic = ANY (ARRAY[&#x27;MED&#x27;::text, &#x27;DRN&#x27;::text, &#x27;TKT&#x27;::text, &#x27;PAY&#x27;::text, &#x27;FAC&#x27;::text, &#x27;CSB&#x27;::text, &#x27;COMMON&#x27;::text])))</li><li>TRIGGER <code>company_docs_paired_check</code> → <code>guard_paired_doc()</code></li></ul>
+<h4><code>corpus_versions</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>corpus_version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>loaded_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>chunk_count</code></td><td>integer</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>corpus_versions_corpus_version_check</code>: CHECK ((corpus_version ~ &#x27;^[0-9A-Za-z._-]+$&#x27;::text))</li></ul>
+<h4><code>doc_chunks</code> <span class='sub'>16칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>chunk_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>doc_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→company_docs.doc_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>sec</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>heading</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>topic</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>dept</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>level</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>ct_band</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>related</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>forbid</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>chunk_text</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>embed_text</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>embedding</code></td><td>vector(1024)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>embed_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>algo</code></td><td>text</td><td></td><td></td><td>FK→algo_type.key</td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>doc_chunks_doc_id_ord_key</code>: UNIQUE (doc_id, ord)</li><li>UNIQUE <code>doc_chunks_doc_id_sec_key</code>: UNIQUE (doc_id, sec)</li><li>CHECK <code>doc_chunks_check</code>: CHECK (((embedding IS NULL) OR (embed_model IS NOT NULL)))</li><li>CHECK <code>doc_chunks_ct_band_check</code>: CHECK ((ct_band = ANY (ARRAY[&#x27;하&#x27;::text, &#x27;중&#x27;::text, &#x27;상&#x27;::text])))</li><li>CHECK <code>doc_chunks_dept_check</code>: CHECK (((cardinality(dept) &gt;= 1) AND (dept &lt;@ ARRAY[&#x27;AI&#x27;::text, &#x27;BE&#x27;::text, &#x27;FE&#x27;::text, &#x27;EMB&#x27;::text, &#x27;DATA&#x27;::text])))</li><li>CHECK <code>doc_chunks_level_check</code>: CHECK (((cardinality(level) &gt;= 1) AND (level &lt;@ ARRAY[&#x27;신입&#x27;::text, &#x27;주니어&#x27;::text, &#x27;시니어&#x27;::text])))</li><li>CHECK <code>doc_chunks_topic_check</code>: CHECK ((topic = ANY (ARRAY[&#x27;MED&#x27;::text, &#x27;DRN&#x27;::text, &#x27;TKT&#x27;::text, &#x27;PAY&#x27;::text, &#x27;FAC&#x27;::text, &#x27;CSB&#x27;::text, &#x27;COMMON&#x27;::text])))</li><li>TRIGGER <code>doc_chunks_forbid</code> → <code>guard_chunk_forbid()</code></li></ul>
+<h4><code>prompt_contexts</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>key</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>body</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>is_active</code></td><td>boolean</td><td>NOT NULL</td><td>true</td><td></td><td></td></tr><tr><td><code>updated_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table>
+<h4><code>retrieval_pairs</code> <span class='sub'>13칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>query_kind</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>source_fields</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>target_doc_types</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>target_tiers</code></td><td>smallint[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>target_stage</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>target_secs</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr><tr><td><code>filter_by</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>method</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>top_k</code></td><td>smallint</td><td>NOT NULL</td><td>3</td><td></td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;confirmed&#x27;::text</td><td></td><td></td></tr><tr><td><code>target_doc_ids</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr><tr><td><code>exclude_secs</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>retrieval_pairs_check</code>: CHECK (((phase &lt;&gt; &#x27;screening&#x27;::text) OR (target_tiers &lt;@ ARRAY[(0)::smallint, (3)::smallint])))</li><li>CHECK <code>retrieval_pairs_designated_target</code>: CHECK (((method &lt;&gt; &#x27;designated&#x27;::text) OR (target_secs IS NOT NULL) OR (target_doc_ids IS NOT NULL)))</li><li>CHECK <code>retrieval_pairs_filter_by_check</code>: CHECK ((filter_by &lt;@ ARRAY[&#x27;dept&#x27;::text, &#x27;level&#x27;::text, &#x27;topic&#x27;::text, &#x27;ct_band&#x27;::text]))</li><li>CHECK <code>retrieval_pairs_method_check</code>: CHECK ((method = ANY (ARRAY[&#x27;hybrid&#x27;::text, &#x27;hyde&#x27;::text, &#x27;designated&#x27;::text])))</li><li>CHECK <code>retrieval_pairs_phase_check</code>: CHECK ((phase = ANY (ARRAY[&#x27;screening&#x27;::text, &#x27;post_pass&#x27;::text, &#x27;interview&#x27;::text])))</li><li>CHECK <code>retrieval_pairs_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;confirmed&#x27;::text, &#x27;proposed&#x27;::text, &#x27;inactive&#x27;::text])))</li><li>CHECK <code>retrieval_pairs_target_stage_check</code>: CHECK ((target_stage = ANY (ARRAY[&#x27;1차&#x27;::text, &#x27;2차&#x27;::text])))</li></ul>
+<h2 class='pg'>1차 서류 평가 <span class='sub'>표 7개</span></h2><p class='sub'>필터·평가·라벨·유사도·근거·부서 매칭 (점수 칸 없음)</p>
+<figure><div class='diagram' data-src='scr'></div><figcaption class='sub'>1차 서류 평가 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>resume_evidence</code> <span class='sub'>14칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>evidence_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>query_kind</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→retrieval_pairs.query_kind</td><td></td></tr><tr><td><code>unit_ids</code></td><td>bigint[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>hyde_text</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.chunk_id</td><td></td></tr><tr><td><code>rank</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>rrf_score</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>bm25_rank</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>vec_rank</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>rerank_score</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>notes</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.corpus_version</td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_evidence_check</code>: CHECK (((chunk_id IS NULL) = (rank IS NULL)))</li><li>CHECK <code>resume_evidence_version_with_chunk</code>: CHECK (((chunk_id IS NULL) = (corpus_version IS NULL)))</li><li>TRIGGER <code>a_resume_evidence_corpus_version</code> → <code>fill_corpus_version()</code></li><li>TRIGGER <code>resume_evidence_scope</code> → <code>guard_evidence_scope()</code></li></ul>
+<h4><code>resume_similarity</code> <span class='sub'>13칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>query_kind</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→retrieval_pairs.query_kind</td><td></td></tr><tr><td><code>unit_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→resume_text_units.unit_id</td><td></td></tr><tr><td><code>source_field</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>source_ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→chunk_versions.chunk_id</td><td></td></tr><tr><td><code>bm25_rank</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>vec_rank</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>dense_mode</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>rerank_score</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>rrf_score</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.corpus_version</td><td></td></tr></table><ul class='cons'><li>CHECK <code>resume_similarity_dense_mode_check</code>: CHECK ((dense_mode = ANY (ARRAY[&#x27;pgvector&#x27;::text, &#x27;standin&#x27;::text])))</li><li>CHECK <code>resume_similarity_version_with_chunk</code>: CHECK (((chunk_id IS NULL) = (corpus_version IS NULL)))</li><li>TRIGGER <code>a_resume_similarity_corpus_version</code> → <code>fill_corpus_version()</code></li><li>TRIGGER <code>resume_similarity_scope</code> → <code>guard_evidence_scope()</code></li></ul>
+<h4><code>screening_dept_matches</code> <span class='sub'>8칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>evaluation_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→screening_evaluations.evaluation_id</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>dept</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>hits</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>best_rank</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>best_rerank</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>docs</code></td><td>text[]</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>source</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr></table><ul class='cons'><li>CHECK <code>screening_dept_matches_dept_check</code>: CHECK ((dept = ANY (ARRAY[&#x27;AI&#x27;::text, &#x27;BE&#x27;::text, &#x27;FE&#x27;::text, &#x27;EMB&#x27;::text, &#x27;DATA&#x27;::text])))</li><li>CHECK <code>screening_dept_matches_source_check</code>: CHECK ((source = ANY (ARRAY[&#x27;project&#x27;::text, &#x27;incident&#x27;::text])))</li></ul>
+<h4><code>screening_evaluations</code> <span class='sub'>15칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>evaluation_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>rubric_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→rubrics.rubric_id</td><td></td></tr><tr><td><code>rubric_version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>FK→rubrics.version</td><td></td></tr><tr><td><code>rationale</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>evidence_ids</code></td><td>bigint[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::bigint[]</td><td></td><td></td></tr><tr><td><code>llm_model</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>verify_status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;pending&#x27;::text</td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>opinion</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>issues</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>dept_opinion</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>conclusion</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>conclusion_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>screening_evaluations_conclusion_check</code>: CHECK ((conclusion = ANY (ARRAY[&#x27;recommend&#x27;::text, &#x27;not_recommend&#x27;::text, &#x27;hold&#x27;::text])))</li><li>CHECK <code>screening_evaluations_hold_reason</code>: CHECK (((conclusion IS DISTINCT FROM &#x27;hold&#x27;::text) OR (NULLIF(btrim(conclusion_reason), &#x27;&#x27;::text) IS NOT NULL)))</li><li>CHECK <code>screening_evaluations_verify_status_check</code>: CHECK ((verify_status = ANY (ARRAY[&#x27;pending&#x27;::text, &#x27;passed&#x27;::text, &#x27;failed&#x27;::text])))</li></ul>
+<h4><code>screening_filters</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>rule</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>passed</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr><tr><td><code>detail</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>checked_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>note</code></td><td>text</td><td></td><td></td><td></td><td>면접 담당자용 비고 (11-09): 필수 요건 없음(언어) / 공고 경력 범위와 다름 / 면접관 확인(미판정 경력). 통과면 NULL</td></tr></table><ul class='cons'><li>CHECK <code>screening_filters_rule_check</code>: CHECK ((rule = ANY (ARRAY[&#x27;coding_lang&#x27;::text, &#x27;career_months&#x27;::text])))</li></ul>
+<h4><code>screening_labels</code> <span class='sub'>10칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>evaluation_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→screening_evaluations.evaluation_id</td><td></td></tr><tr><td><code>requirement_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>requirement</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>label</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>candidate_quote</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>source_field</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.chunk_id</td><td></td></tr><tr><td><code>reason</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.corpus_version</td><td></td></tr></table><ul class='cons'><li>CHECK <code>screening_labels_check</code>: CHECK (((label &lt;&gt; ALL (ARRAY[&#x27;충족&#x27;::text, &#x27;부분&#x27;::text])) OR (candidate_quote IS NOT NULL)))</li><li>CHECK <code>screening_labels_check1</code>: CHECK (((label &lt;&gt; &#x27;근거 없음&#x27;::text) OR (candidate_quote IS NULL)))</li><li>CHECK <code>screening_labels_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;required&#x27;::text, &#x27;preferred&#x27;::text])))</li><li>CHECK <code>screening_labels_label_check</code>: CHECK ((label = ANY (ARRAY[&#x27;충족&#x27;::text, &#x27;부분&#x27;::text, &#x27;부족&#x27;::text, &#x27;근거 없음&#x27;::text])))</li><li>CHECK <code>screening_labels_version_with_chunk</code>: CHECK (((chunk_id IS NULL) = (corpus_version IS NULL)))</li><li>TRIGGER <code>a_screening_labels_corpus_version</code> → <code>fill_corpus_version()</code></li></ul>
+<h4><code>screening_similarity_opinions</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>evaluation_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→screening_evaluations.evaluation_id</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→chunk_versions.chunk_id</td><td></td></tr><tr><td><code>item</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>opinion</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td></td><td></td><td>FK→chunk_versions.corpus_version</td><td></td></tr></table><ul class='cons'><li>CHECK <code>screening_similarity_opinions_version_with_chunk</code>: CHECK (((chunk_id IS NULL) = (corpus_version IS NULL)))</li><li>TRIGGER <code>a_screening_similarity_opinions_corpus_version</code> → <code>fill_corpus_version()</code></li></ul>
+<h2 class='pg'>결정·상태·안내 <span class='sub'>표 7개</span></h2><p class='sub'>1차·최종 결정(사람), 상태 전이 규칙, 응시 링크·장치 점검, 안내 기록</p>
+<figure><div class='diagram' data-src='dec'></div><figcaption class='sub'>결정·상태·안내 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>applicant_notice</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>notice_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>stage</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>sent_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>sent_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>applicant_notice_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;reject&#x27;::text, &#x27;hold&#x27;::text, &#x27;pass&#x27;::text, &#x27;no_show&#x27;::text])))</li><li>CHECK <code>applicant_notice_sent_by_check</code>: CHECK ((btrim(sent_by) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>applicant_notice_stage_check</code>: CHECK ((stage = ANY (ARRAY[&#x27;screening&#x27;::text, &#x27;final&#x27;::text, &#x27;coding&#x27;::text])))</li><li>TRIGGER <code>applicant_notice_guard</code> → <code>guard_applicant_notice()</code></li></ul>
+<h4><code>coding_invite</code> <span class='sub'>8칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>invite_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>sent_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>sent_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>expires_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>token_hash</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>used_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>revoked_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>사용 안 함 (0031: 재발송 없음, 지원 건당 1회). 현장 응시는 같은 링크로</td></tr></table><ul class='cons'><li>UNIQUE <code>coding_invite_once</code>: UNIQUE (application_id)</li><li>UNIQUE <code>coding_invite_token_hash_key</code>: UNIQUE (token_hash)</li><li>CHECK <code>coding_invite_check</code>: CHECK ((expires_at &gt; sent_at))</li><li>CHECK <code>coding_invite_check1</code>: CHECK (((used_at IS NULL) OR (used_at &lt;= expires_at)))</li><li>CHECK <code>coding_invite_sent_by_check</code>: CHECK ((btrim(sent_by) &lt;&gt; &#x27;&#x27;::text))</li><li>TRIGGER <code>coding_invite_guard</code> → <code>guard_coding_invite()</code></li></ul>
+<h4><code>device_check</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>invite_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→coding_invite.invite_id</td><td></td></tr><tr><td><code>try_no</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>ok</code></td><td>boolean</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>detail</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>checked_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td>&#x27;interview&#x27;::text</td><td></td><td>점검한 곳 (코딩 시작 전·화상 S2 직전). 회차는 링크 단위로 합산(최대 device_tries)</td></tr></table><ul class='cons'><li>CHECK <code>device_check_phase_check</code>: CHECK ((phase = &#x27;interview&#x27;::text))</li><li>CHECK <code>device_check_try_no_check</code>: CHECK ((try_no &gt;= 1))</li><li>TRIGGER <code>device_check_guard</code> → <code>guard_device_check()</code></li></ul>
+<h4><code>exam_heartbeat</code> <span class='sub'>3칸</span></h4><p class='sub'>응시 중 접속 신호의 마지막 시각 (0036). 화면이 exam.heartbeat_seconds 마다 보낸다(같은 키 upsert). 끊김·기간 뒤 추가 시간 판정에만 쓴다 — 점수·순위·상태 전이와 무관</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>last_seen_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>exam_heartbeat_phase_check</code>: CHECK ((phase = ANY (ARRAY[&#x27;coding&#x27;::text, &#x27;interview&#x27;::text])))</li></ul>
+<h4><code>final_decisions</code> <span class='sub'>12칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>decision_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>decision</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>decided_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>decided_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>interview_session_id</code></td><td>bigint</td><td></td><td></td><td>FK→interview_session.session_id</td><td></td></tr><tr><td><code>coding_session_id</code></td><td>bigint</td><td></td><td></td><td>FK→coding_session.session_id</td><td></td></tr><tr><td><code>reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>report_id</code></td><td>bigint</td><td></td><td></td><td>FK→final_report.report_id</td><td></td></tr><tr><td><code>rank_at_decision</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>preliminary_at_decision</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr><tr><td><code>preliminary_reason_at_decision</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>final_decisions_decided_by_check</code>: CHECK ((btrim(decided_by) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>final_decisions_decision_check</code>: CHECK ((decision = ANY (ARRAY[&#x27;pass&#x27;::text, &#x27;reject&#x27;::text, &#x27;hold&#x27;::text])))</li><li>TRIGGER <code>final_decisions_guard</code> → <code>guard_final_decision()</code></li><li>TRIGGER <code>final_decisions_system</code> → <code>guard_system_decision()</code></li></ul>
+<h4><code>screening_decisions</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>decision_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>decision</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>decided_by</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>decided_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>evaluation_id</code></td><td>bigint</td><td></td><td></td><td>FK→screening_evaluations.evaluation_id</td><td></td></tr><tr><td><code>reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>screening_decisions_decided_by_check</code>: CHECK ((btrim(decided_by) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>screening_decisions_decision_check</code>: CHECK ((decision = ANY (ARRAY[&#x27;pass&#x27;::text, &#x27;reject&#x27;::text, &#x27;hold&#x27;::text])))</li><li>TRIGGER <code>screening_decisions_guard</code> → <code>guard_screening_decision()</code></li><li>TRIGGER <code>screening_decisions_system</code> → <code>guard_system_decision()</code></li></ul>
+<h4><code>status_transitions</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>from_status</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>to_status</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>note</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table>
+<h2 class='pg'>코딩 테스트 <span class='sub'>표 8개</span></h2><p class='sub'>문제·시험 세션·제출·리뷰·결과</p>
+<figure><div class='diagram' data-src='cod'></div><figcaption class='sub'>코딩 테스트 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>coding_attempt</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>attempt_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→coding_session.session_id</td><td></td></tr><tr><td><code>slot</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>problem_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→coding_problem.problem_id</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>FK→coding_problem.version</td><td></td></tr><tr><td><code>language</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>assigned_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>started_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>ended_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>coding_attempt_session_id_slot_key</code>: UNIQUE (session_id, slot)</li><li>CHECK <code>coding_attempt_language_check</code>: CHECK ((language = ANY (ARRAY[&#x27;java&#x27;::text, &#x27;python&#x27;::text])))</li><li>CHECK <code>coding_attempt_slot_check</code>: CHECK ((slot = ANY (ARRAY[1, 2, 3])))</li><li>TRIGGER <code>coding_attempt_guard</code> → <code>guard_coding_attempt()</code></li><li>TRIGGER <code>coding_attempt_q3_grade</code> → <code>guard_q3_grade()</code></li></ul>
+<h4><code>coding_case</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>problem_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→coding_problem.problem_id</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK · FK→coding_problem.version</td><td></td></tr><tr><td><code>case_no</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>size_group</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>input</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>expected</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>is_sample</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>in_grading_set</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>kills</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>coding_case_size_group_check</code>: CHECK (((size_group &gt;= 1) AND (size_group &lt;= 5)))</li><li>TRIGGER <code>coding_case_guard</code> → <code>guard_coding_problem_parts()</code></li></ul>
+<h4><code>coding_problem</code> <span class='sub'>25칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>problem_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td>1</td><td>PK</td><td></td></tr><tr><td><code>slot</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>grade</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>type</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→algo_type.key</td><td></td></tr><tr><td><code>mode</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>origin</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;draft&#x27;::text</td><td></td><td></td></tr><tr><td><code>statement</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>answer_java</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>answer_python</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>brute_force</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>generator</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>checker</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>seed</code></td><td>bigint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>java_call</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>java_sig</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>time_limit_ms</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>source_doc_ids</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>rewrite_count</code></td><td>smallint</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>validated_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>approved_by</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>approved_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>coding_problem_check</code>: CHECK (((status &lt;&gt; &#x27;validated&#x27;::text) OR (validated_at IS NOT NULL)))</li><li>CHECK <code>coding_problem_check1</code>: CHECK (((status &lt;&gt; &#x27;approved&#x27;::text) OR ((validated_at IS NOT NULL) AND (approved_by IS NOT NULL))))</li><li>CHECK <code>coding_problem_grade_check</code>: CHECK ((grade = ANY (ARRAY[&#x27;L1&#x27;::text, &#x27;L2&#x27;::text, &#x27;L3&#x27;::text, &#x27;L4&#x27;::text, &#x27;L5&#x27;::text])))</li><li>CHECK <code>coding_problem_mode_check</code>: CHECK ((mode = ANY (ARRAY[&#x27;stdin&#x27;::text, &#x27;func&#x27;::text])))</li><li>CHECK <code>coding_problem_origin_check</code>: CHECK ((origin = ANY (ARRAY[&#x27;collected&#x27;::text, &#x27;ai_written&#x27;::text, &#x27;ai_revised&#x27;::text, &#x27;ai_live&#x27;::text])))</li><li>CHECK <code>coding_problem_rewrite_count_check</code>: CHECK (((rewrite_count &gt;= 0) AND (rewrite_count &lt;= 2)))</li><li>CHECK <code>coding_problem_slot_check</code>: CHECK ((slot = ANY (ARRAY[1, 2, 3])))</li><li>CHECK <code>coding_problem_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;draft&#x27;::text, &#x27;validated&#x27;::text, &#x27;approved&#x27;::text, &#x27;retired&#x27;::text])))</li><li>TRIGGER <code>coding_problem_guard</code> → <code>guard_coding_problem()</code></li></ul>
+<h4><code>coding_result</code> <span class='sub'>32칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→coding_session.session_id</td><td></td></tr><tr><td><code>q1_partial</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q2_partial</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q3_base_grade</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q3_grade</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>upgrade_reason</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q3_partial</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q3_scaled</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>score_table_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>fallback_flags</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>related_doc_ids</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>s1_llm_calls</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>hyde_variant</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>critic_ran</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr><tr><td><code>critic_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>critic_overlap_types</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr><tr><td><code>critic_wrong_types</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr><tr><td><code>unit_code_gap_types</code></td><td>text[]</td><td></td><td></td><td></td><td></td></tr><tr><td><code>critic_compare</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>no_doc_evidence</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>weakness_summary</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>interview_band</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>s1_trace</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>band_source</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_score</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_items</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>rule_band</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>nli_check</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>coding_result_band_score_check</code>: CHECK (((band_score &gt;= (0)::numeric) AND (band_score &lt;= (100)::numeric)))</li><li>CHECK <code>coding_result_band_source_check</code>: CHECK ((band_source = ANY (ARRAY[&#x27;llm&#x27;::text, &#x27;rule&#x27;::text])))</li><li>CHECK <code>coding_result_q3_base_grade_check</code>: CHECK ((q3_base_grade = ANY (ARRAY[&#x27;L1&#x27;::text, &#x27;L2&#x27;::text, &#x27;L3&#x27;::text, &#x27;L4&#x27;::text, &#x27;L5&#x27;::text])))</li><li>CHECK <code>coding_result_q3_grade_check</code>: CHECK ((q3_grade = ANY (ARRAY[&#x27;L1&#x27;::text, &#x27;L2&#x27;::text, &#x27;L3&#x27;::text, &#x27;L4&#x27;::text, &#x27;L5&#x27;::text])))</li><li>CHECK <code>coding_result_rule_band_check</code>: CHECK ((rule_band = ANY (ARRAY[&#x27;상&#x27;::text, &#x27;중&#x27;::text, &#x27;하&#x27;::text])))</li><li>CHECK <code>coding_result_s1_llm_calls_check</code>: CHECK (((s1_llm_calls &gt;= 0) AND (s1_llm_calls &lt;= 6)))</li><li>TRIGGER <code>coding_result_guard</code> → <code>guard_coding_result()</code></li><li>TRIGGER <code>coding_result_q3_grade</code> → <code>guard_q3_grade()</code></li></ul>
+<h4><code>coding_review</code> <span class='sub'>10칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>review_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>attempt_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→coding_attempt.attempt_id</td><td></td></tr><tr><td><code>rubric_opinions</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>summary</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>quality_eval</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>explain_opinion</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>q3_status</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>llm_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>coding_review_attempt_id_key</code>: UNIQUE (attempt_id)</li><li>CHECK <code>coding_review_q3_status_check</code>: CHECK ((q3_status = ANY (ARRAY[&#x27;done&#x27;::text, &#x27;q3_pending&#x27;::text, &#x27;q3_error&#x27;::text])))</li></ul>
+<h4><code>coding_session</code> <span class='sub'>8칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>graph_thread_id</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>graph_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>started_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>ended_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>error_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td>코딩 중 서버 오류로 끊긴 시각 (0035). 담당관 화면 표시용, 상태 전이·점수와 무관</td></tr><tr><td><code>error_note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>coding_session_application_id_key</code>: UNIQUE (application_id)</li><li>UNIQUE <code>coding_session_graph_thread_id_key</code>: UNIQUE (graph_thread_id)</li><li>CHECK <code>coding_session_check</code>: CHECK (((ended_at IS NULL) OR ((started_at IS NOT NULL) AND (ended_at &gt;= started_at))))</li><li>CHECK <code>coding_session_error_pair</code>: CHECK (((error_at IS NULL) = (error_note IS NULL)))</li><li>TRIGGER <code>coding_session_guard</code> → <code>guard_coding_session()</code></li></ul>
+<h4><code>coding_submission</code> <span class='sub'>10칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>submission_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>attempt_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→coding_attempt.attempt_id</td><td></td></tr><tr><td><code>submitted_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>language</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>code</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>note_suspect</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>case_verdicts</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>group_scores</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>partial_score</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>coding_submission_language_check</code>: CHECK ((language = ANY (ARRAY[&#x27;java&#x27;::text, &#x27;python&#x27;::text])))</li><li>CHECK <code>coding_submission_note_check</code>: CHECK ((char_length(note) &lt;= 1500))</li><li>CHECK <code>coding_submission_partial_score_check</code>: CHECK (((partial_score &gt;= (0)::numeric) AND (partial_score &lt;= (100)::numeric)))</li></ul>
+<h4><code>coding_wrong_code</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>problem_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→coding_problem.problem_id</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK · FK→coding_problem.version</td><td></td></tr><tr><td><code>wrong_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>language</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>code</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>coding_wrong_code_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;minor&#x27;::text, &#x27;major&#x27;::text])))</li><li>CHECK <code>coding_wrong_code_language_check</code>: CHECK ((language = ANY (ARRAY[&#x27;java&#x27;::text, &#x27;python&#x27;::text])))</li><li>TRIGGER <code>coding_wrong_code_guard</code> → <code>guard_coding_problem_parts()</code></li></ul>
+<h2 class='pg'>화상 면접 <span class='sub'>표 7개</span></h2><p class='sub'>세션·문항·평가·근거·결과·LLM 호출</p>
+<figure><div class='diagram' data-src='int'></div><figcaption class='sub'>화상 면접 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>interview_context_eval</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.item</td><td></td></tr><tr><td><code>model</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>score</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>weak_claims</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table>
+<h4><code>interview_eval</code> <span class='sub'>20칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.item</td><td></td></tr><tr><td><code>scores</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>total</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>parse_error</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>strength</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>weakness</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>comment</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>good_quote</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>good_quote_valid</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr><tr><td><code>card_signal_met</code></td><td>boolean</td><td></td><td></td><td></td><td></td></tr><tr><td><code>card_signal_quote</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>card_signal_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>ce_answer_relevance</code></td><td>real</td><td></td><td></td><td></td><td></td></tr><tr><td><code>opinion</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>consistency</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>follow_check</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>evidence_quotes</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>eval_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>eval_prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_eval_check</code>: CHECK (((card_signal_met IS NOT TRUE) OR (card_signal_quote IS NOT NULL)))</li><li>CHECK <code>interview_eval_total_check</code>: CHECK (((total &gt;= (0)::numeric) AND (total &lt;= (100)::numeric)))</li></ul>
+<h4><code>interview_evidence</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.item</td><td></td></tr><tr><td><code>role</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→chunk_versions.corpus_version</td><td></td></tr><tr><td><code>chunk_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→chunk_versions.chunk_id</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td>1</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_evidence_role_check</code>: CHECK ((role = ANY (ARRAY[&#x27;question&#x27;::text, &#x27;gen&#x27;::text, &#x27;eval&#x27;::text, &#x27;card&#x27;::text, &#x27;talent&#x27;::text])))</li><li>TRIGGER <code>interview_evidence_guard</code> → <code>guard_interview_evidence()</code></li></ul>
+<h4><code>interview_llm_call</code> <span class='sub'>13칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>call_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→interview_session.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>provider</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>model</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>min_tier</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>purpose</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>input_tokens</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>output_tokens</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>latency_ms</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>retries</code></td><td>smallint</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>fail_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_llm_call_min_tier_check</code>: CHECK (((min_tier &gt;= 0) AND (min_tier &lt;= 3)))</li><li>CHECK <code>interview_llm_call_provider_check</code>: CHECK ((provider = ANY (ARRAY[&#x27;anthropic&#x27;::text, &#x27;openai&#x27;::text, &#x27;ollama&#x27;::text])))</li></ul>
+<h4><code>interview_result</code> <span class='sub'>15칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_session.session_id</td><td></td></tr><tr><td><code>tech_score</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>tech_base</code></td><td>numeric(6,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>card_bonus</code></td><td>numeric(6,2)</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>ref_sum</code></td><td>numeric(8,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>score_rows</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>tech_score_v1</code></td><td>numeric(5,2)</td><td></td><td></td><td></td><td></td></tr><tr><td><code>report</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>recommendation</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>final_route</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>report_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>report_prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>provisional</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td>미평가 문항이 있어 기술 점수가 확정이 아님 → S3가 보류 (0033)</td></tr><tr><td><code>provisional_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_result_final_route_check</code>: CHECK ((final_route = ANY (ARRAY[&#x27;safe&#x27;::text, &#x27;min_tier&#x27;::text])))</li><li>CHECK <code>interview_result_provisional_check</code>: CHECK ((provisional OR (provisional_reason IS NULL)))</li><li>CHECK <code>interview_result_recommendation_check</code>: CHECK ((recommendation = ANY (ARRAY[&#x27;recommend&#x27;::text, &#x27;extra_interview&#x27;::text, &#x27;not_recommend&#x27;::text])))</li><li>CHECK <code>interview_result_tech_score_check</code>: CHECK (((tech_score &gt;= (0)::numeric) AND (tech_score &lt;= (100)::numeric)))</li></ul>
+<h4><code>interview_session</code> <span class='sub'>15칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>thread_id</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>graph_version</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→corpus_versions.corpus_version</td><td></td></tr><tr><td><code>start_band</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>band_source</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>topic_order</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>consent_api</code></td><td>boolean</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>q1_source</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td>&#x27;running&#x27;::text</td><td></td><td></td></tr><tr><td><code>settings</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>started_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>ended_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>retain_until</code></td><td>date</td><td></td><td></td><td></td><td>사용 안 함 (0026): 보관 기한은 applications.retain_until</td></tr></table><ul class='cons'><li>UNIQUE <code>interview_session_application_id_key</code>: UNIQUE (application_id)</li><li>UNIQUE <code>interview_session_thread_id_key</code>: UNIQUE (thread_id)</li><li>CHECK <code>interview_session_band_source_check</code>: CHECK ((band_source = ANY (ARRAY[&#x27;coding_result&#x27;::text, &#x27;default&#x27;::text, &#x27;override&#x27;::text])))</li><li>CHECK <code>interview_session_check</code>: CHECK (((ended_at IS NULL) OR (ended_at &gt;= started_at)))</li><li>CHECK <code>interview_session_q1_source_check</code>: CHECK ((q1_source = ANY (ARRAY[&#x27;handoff&#x27;::text, &#x27;resume&#x27;::text])))</li><li>CHECK <code>interview_session_start_band_check</code>: CHECK ((start_band = ANY (ARRAY[&#x27;상&#x27;::text, &#x27;중&#x27;::text, &#x27;하&#x27;::text])))</li><li>CHECK <code>interview_session_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;running&#x27;::text, &#x27;done&#x27;::text, &#x27;quit&#x27;::text, &#x27;error&#x27;::text])))</li><li>TRIGGER <code>interview_session_guard</code> → <code>guard_interview_session()</code></li></ul>
+<h4><code>interview_turn</code> <span class='sub'>22칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>track</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>topic</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>band_wanted</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>depth</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>retry_of</code></td><td>smallint</td><td></td><td></td><td>FK→interview_turn.item</td><td></td></tr><tr><td><code>retry_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>retry_mode</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>question</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>answer</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>answer_status</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>min_tier</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>jdc_id</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>card_ids</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td></td></tr><tr><td><code>fallback</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>checks</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>meta</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>supp_of</code></td><td>smallint</td><td></td><td></td><td>FK→interview_turn.item</td><td>보충 질문이 원래 문항으로 삼는 item (10문항에 세지 않음, 0033)</td></tr></table><ul class='cons'><li>CHECK <code>interview_turn_answer_status_check</code>: CHECK ((answer_status = ANY (ARRAY[&#x27;ok&#x27;::text, &#x27;silent&#x27;::text, &#x27;nostt&#x27;::text, &#x27;timeout&#x27;::text, &#x27;quit&#x27;::text])))</li><li>CHECK <code>interview_turn_band_check</code>: CHECK ((band = ANY (ARRAY[&#x27;상&#x27;::text, &#x27;중&#x27;::text, &#x27;하&#x27;::text])))</li><li>CHECK <code>interview_turn_band_wanted_check</code>: CHECK ((band_wanted = ANY (ARRAY[&#x27;상&#x27;::text, &#x27;중&#x27;::text, &#x27;하&#x27;::text])))</li><li>CHECK <code>interview_turn_check</code>: CHECK (((track = &#x27;tech&#x27;::text) OR ((band IS NULL) AND (band_wanted IS NULL) AND (depth IS NULL))))</li><li>CHECK <code>interview_turn_check1</code>: CHECK (((track = &#x27;nontech&#x27;::text) OR ((kind = &#x27;main&#x27;::text) AND (depth = 0)) OR ((kind = &#x27;retry&#x27;::text) AND (depth = ANY (ARRAY[0, 1]))) OR ((kind = &#x27;f1&#x27;::text) AND (depth = 1)) OR ((kind = &#x27;f2&#x27;::text) AND (depth = 2)) OR ((kind = &#x27;supp&#x27;::text) AND (depth = ANY (ARRAY[0, 1, 2])))))</li><li>CHECK <code>interview_turn_check2</code>: CHECK (((kind = &#x27;retry&#x27;::text) = ((retry_of IS NOT NULL) AND (retry_reason IS NOT NULL))))</li><li>CHECK <code>interview_turn_check3</code>: CHECK (((kind = ANY (ARRAY[&#x27;q1&#x27;::text, &#x27;q2&#x27;::text])) = (track = &#x27;nontech&#x27;::text)))</li><li>CHECK <code>interview_turn_item_check</code>: CHECK ((item &gt;= 1))</li><li>CHECK <code>interview_turn_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;q1&#x27;::text, &#x27;q2&#x27;::text, &#x27;main&#x27;::text, &#x27;retry&#x27;::text, &#x27;f1&#x27;::text, &#x27;f2&#x27;::text, &#x27;supp&#x27;::text])))</li><li>CHECK <code>interview_turn_min_tier_check</code>: CHECK (((min_tier &gt;= 0) AND (min_tier &lt;= 3)))</li><li>CHECK <code>interview_turn_retry_mode_check</code>: CHECK ((retry_mode = &#x27;lower_band&#x27;::text))</li><li>CHECK <code>interview_turn_retry_reason_check</code>: CHECK ((retry_reason = ANY (ARRAY[&#x27;low&#x27;::text, &#x27;off_target&#x27;::text])))</li><li>CHECK <code>interview_turn_supp_check</code>: CHECK (((kind = &#x27;supp&#x27;::text) = (supp_of IS NOT NULL)))</li><li>CHECK <code>interview_turn_track_check</code>: CHECK ((track = ANY (ARRAY[&#x27;tech&#x27;::text, &#x27;nontech&#x27;::text])))</li><li>TRIGGER <code>interview_turn_route</code> → <code>guard_interview_turn_route()</code></li></ul>
+<h2 class='pg'>종합 보고서·순위·감정 참고 <span class='sub'>표 16개</span></h2><p class='sub'>S3 보고서·LLM 순위·감정 참고 수치(점수·순위에 미반영)</p>
+<figure><div class='diagram' data-src='fin'></div><figcaption class='sub'>종합 보고서·순위·감정 참고 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>affect_axis</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>key</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>active</code></td><td>boolean</td><td>NOT NULL</td><td>true</td><td></td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td>emotion = DeepFace 7감정 원값 축, trait = 방사형 지표 5개(표정 기반 관찰값, 0031)</td></tr></table><ul class='cons'><li>UNIQUE <code>affect_axis_ord_key</code>: UNIQUE (ord)</li><li>CHECK <code>affect_axis_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;emotion&#x27;::text, &#x27;trait&#x27;::text])))</li></ul>
+<h4><code>affect_note</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>note_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→interview_affect.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td></td><td></td><td>FK→interview_affect.item</td><td></td></tr><tr><td><code>body</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>affect_note_session_id_item_key</code>: UNIQUE NULLS NOT DISTINCT (session_id, item)</li><li>CHECK <code>affect_note_body_check</code>: CHECK ((body !~ &#x27;(거짓|진실|숨김|숨기|의도|정직)&#x27;::text))</li></ul>
+<h4><code>final_report</code> <span class='sub'>18칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>report_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>interview_session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→interview_session.session_id</td><td></td></tr><tr><td><code>graph_version</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>corpus_version</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→corpus_versions.corpus_version</td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>checks</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;[]&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>judge</code></td><td>jsonb</td><td></td><td></td><td></td><td></td></tr><tr><td><code>conclusion</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>conclusion_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>auto_hold</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr><tr><td><code>verify</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>flags</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>llm_provider</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>llm_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>judge_calls</code></td><td>smallint</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>final_report_application_id_key</code>: UNIQUE (application_id)</li><li>UNIQUE <code>final_report_interview_session_id_key</code>: UNIQUE (interview_session_id)</li><li>CHECK <code>final_report_check</code>: CHECK (((status = &#x27;ok&#x27;::text) OR ((judge IS NULL) AND (conclusion IS NULL))))</li><li>CHECK <code>final_report_check1</code>: CHECK (((conclusion IS NULL) OR (btrim(COALESCE(conclusion_reason, &#x27;&#x27;::text)) &lt;&gt; &#x27;&#x27;::text)))</li><li>CHECK <code>final_report_check2</code>: CHECK (((NOT auto_hold) OR (conclusion = &#x27;hold&#x27;::text)))</li><li>CHECK <code>final_report_conclusion_check</code>: CHECK ((conclusion = ANY (ARRAY[&#x27;recommend&#x27;::text, &#x27;extra_interview&#x27;::text, &#x27;not_recommend&#x27;::text, &#x27;hold&#x27;::text])))</li><li>CHECK <code>final_report_judge_calls_check</code>: CHECK (((judge_calls &gt;= 0) AND (judge_calls &lt;= 3)))</li><li>CHECK <code>final_report_llm_provider_check</code>: CHECK ((llm_provider = ANY (ARRAY[&#x27;anthropic&#x27;::text, &#x27;openai&#x27;::text, &#x27;ollama&#x27;::text])))</li><li>CHECK <code>final_report_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;ok&#x27;::text, &#x27;delayed&#x27;::text])))</li><li>TRIGGER <code>final_report_guard</code> → <code>guard_final_report()</code></li></ul>
+<h4><code>final_report_llm_call</code> <span class='sub'>14칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>call_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>node</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>attempt</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>provider</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>model</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>min_tier</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>input_hash</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>input_tokens</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>output_tokens</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>latency_ms</code></td><td>integer</td><td></td><td></td><td></td><td></td></tr><tr><td><code>retries</code></td><td>smallint</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>fail_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>final_report_llm_call_attempt_check</code>: CHECK (((attempt &gt;= 1) AND (attempt &lt;= 3)))</li><li>CHECK <code>final_report_llm_call_check</code>: CHECK (((node &lt;&gt; &#x27;affect_agent&#x27;::text) OR (provider = &#x27;ollama&#x27;::text)))</li><li>CHECK <code>final_report_llm_call_min_tier_check</code>: CHECK (((min_tier &gt;= 0) AND (min_tier &lt;= 3)))</li><li>CHECK <code>final_report_llm_call_node_check</code>: CHECK ((node = ANY (ARRAY[&#x27;judge&#x27;::text, &#x27;affect_agent&#x27;::text])))</li><li>CHECK <code>final_report_llm_call_provider_check</code>: CHECK ((provider = ANY (ARRAY[&#x27;anthropic&#x27;::text, &#x27;openai&#x27;::text, &#x27;ollama&#x27;::text])))</li></ul>
+<h4><code>final_report_ref</code> <span class='sub'>8칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>report_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→final_report.report_id</td><td></td></tr><tr><td><code>section</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>ord</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>n</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>src</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>ref_id</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>quote</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>talent_id</code></td><td>text</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>final_report_ref_check</code>: CHECK (((section = &#x27;nontech&#x27;::text) = (talent_id IS NOT NULL)))</li><li>CHECK <code>final_report_ref_n_check</code>: CHECK ((n &gt;= 1))</li><li>CHECK <code>final_report_ref_ord_check</code>: CHECK ((ord &gt;= 1))</li><li>CHECK <code>final_report_ref_section_check</code>: CHECK ((section = ANY (ARRAY[&#x27;tech_strength&#x27;::text, &#x27;tech_weakness&#x27;::text, &#x27;nontech&#x27;::text, &#x27;contradiction&#x27;::text, &#x27;conclusion&#x27;::text])))</li><li>CHECK <code>final_report_ref_src_check</code>: CHECK ((src = ANY (ARRAY[&#x27;turn&#x27;::text, &#x27;coding&#x27;::text, &#x27;screening&#x27;::text, &#x27;resume_skill&#x27;::text, &#x27;resume_essay&#x27;::text])))</li><li>TRIGGER <code>final_report_ref_guard</code> → <code>guard_final_report_ref()</code></li></ul>
+<h4><code>interview_affect</code> <span class='sub'>9칸</span></h4><p class='sub'>감정 참고 수치. 채점·판정·AI 추천·judge 입력에 쓰지 않음(D12). 외부 API·MCP·LangSmith로 내보내지 않음</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_turn.item</td><td></td></tr><tr><td><code>face_frames</code></td><td>integer</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>face_found</code></td><td>integer</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>voice_seconds</code></td><td>real</td><td></td><td></td><td></td><td>사용 안 함 (0031: 목소리 감정 제외)</td></tr><tr><td><code>voice_unknown</code></td><td>real</td><td></td><td></td><td></td><td>사용 안 함 (0031)</td></tr><tr><td><code>distance</code></td><td>real</td><td></td><td></td><td></td><td>사용 안 함 (0031: 얼굴↔목소리 거리 [대체됨] → 지표 z값, v_interview_affect_trait_z)</td></tr><tr><td><code>top_axes</code></td><td>text[]</td><td>NOT NULL</td><td>&#x27;{}&#x27;::text[]</td><td></td><td>사용 안 함 (0031)</td></tr><tr><td><code>low_sample</code></td><td>boolean</td><td>NOT NULL</td><td>false</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_affect_check</code>: CHECK ((face_found &lt;= face_frames))</li><li>CHECK <code>interview_affect_distance_check</code>: CHECK (((distance &gt;= (0)::double precision) AND (distance &lt;= (1)::double precision)))</li><li>CHECK <code>interview_affect_face_found_check</code>: CHECK ((face_found &gt;= 0))</li><li>CHECK <code>interview_affect_face_frames_check</code>: CHECK ((face_frames &gt;= 0))</li><li>CHECK <code>interview_affect_top_axes_check</code>: CHECK ((cardinality(top_axes) &lt;= 2))</li><li>CHECK <code>interview_affect_voice_seconds_check</code>: CHECK ((voice_seconds &gt;= (0)::double precision))</li><li>CHECK <code>interview_affect_voice_unknown_check</code>: CHECK (((voice_unknown &gt;= (0)::double precision) AND (voice_unknown &lt;= (1)::double precision)))</li><li>TRIGGER <code>interview_affect_guard</code> → <code>guard_interview_affect()</code></li></ul>
+<h4><code>interview_affect_pad</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.item</td><td></td></tr><tr><td><code>p</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>a</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>d</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_affect_pad_a_check</code>: CHECK (((a &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (a &lt;= (1)::double precision)))</li><li>CHECK <code>interview_affect_pad_d_check</code>: CHECK (((d &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (d &lt;= (1)::double precision)))</li><li>CHECK <code>interview_affect_pad_p_check</code>: CHECK (((p &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (p &lt;= (1)::double precision)))</li></ul>
+<h4><code>interview_affect_run</code> <span class='sub'>16칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_session.session_id</td><td></td></tr><tr><td><code>consent</code></td><td>boolean</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>enabled</code></td><td>boolean</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>status</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>face_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>face_backend</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>voice_model</code></td><td>text</td><td></td><td></td><td></td><td>사용 안 함 (0031)</td></tr><tr><td><code>mapping_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>agent_status</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>agent_model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>agent_tool_calls</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>agent_llm_calls</code></td><td>smallint</td><td></td><td></td><td></td><td></td></tr><tr><td><code>fail_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>pad_map_version</code></td><td>text</td><td></td><td></td><td>FK→pad_map_version.version</td><td></td></tr><tr><td><code>trait_formula_version</code></td><td>text</td><td></td><td></td><td>FK→trait_formula_version.version</td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_affect_run_agent_llm_calls_check</code>: CHECK (((agent_llm_calls &gt;= 0) AND (agent_llm_calls &lt;= 3)))</li><li>CHECK <code>interview_affect_run_agent_status_check</code>: CHECK ((agent_status = ANY (ARRAY[&#x27;done&#x27;::text, &#x27;numbers_only&#x27;::text, &#x27;failed&#x27;::text, &#x27;skipped&#x27;::text])))</li><li>CHECK <code>interview_affect_run_agent_tool_calls_check</code>: CHECK (((agent_tool_calls &gt;= 0) AND (agent_tool_calls &lt;= 2)))</li><li>CHECK <code>interview_affect_run_check</code>: CHECK ((enabled OR (status = &#x27;disabled&#x27;::text)))</li><li>CHECK <code>interview_affect_run_check1</code>: CHECK ((consent OR (status = ANY (ARRAY[&#x27;no_consent&#x27;::text, &#x27;disabled&#x27;::text]))))</li><li>CHECK <code>interview_affect_run_check2</code>: CHECK (((status = &#x27;done&#x27;::text) OR (agent_status IS NULL) OR (agent_status = &#x27;skipped&#x27;::text)))</li><li>CHECK <code>interview_affect_run_status_check</code>: CHECK ((status = ANY (ARRAY[&#x27;done&#x27;::text, &#x27;failed&#x27;::text, &#x27;no_consent&#x27;::text, &#x27;disabled&#x27;::text])))</li><li>CHECK <code>interview_affect_run_versions</code>: CHECK (((status &lt;&gt; &#x27;done&#x27;::text) OR ((pad_map_version IS NOT NULL) AND (trait_formula_version IS NOT NULL)))) NOT VALID</li><li>TRIGGER <code>interview_affect_run_guard</code> → <code>guard_affect_run()</code></li></ul>
+<h4><code>interview_affect_trait</code> <span class='sub'>4칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.item</td><td></td></tr><tr><td><code>trait</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→affect_axis.key</td><td></td></tr><tr><td><code>value</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_affect_trait_value_check</code>: CHECK (((value &gt;= (0)::double precision) AND (value &lt;= (100)::double precision)))</li><li>TRIGGER <code>interview_affect_trait_kind</code> → <code>guard_affect_axis_kind()</code></li></ul>
+<h4><code>interview_affect_value</code> <span class='sub'>5칸</span></h4><p class='sub'>감정 원값(DeepFace 얼굴 7감정). 0031부터 face 행만 받음. 채점·judge 입력 아님</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>session_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.session_id</td><td></td></tr><tr><td><code>item</code></td><td>smallint</td><td>NOT NULL</td><td></td><td>PK · FK→interview_affect.item</td><td></td></tr><tr><td><code>modality</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>axis</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→affect_axis.key</td><td></td></tr><tr><td><code>value</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>interview_affect_value_modality_check</code>: CHECK ((modality = ANY (ARRAY[&#x27;face&#x27;::text, &#x27;voice&#x27;::text])))</li><li>CHECK <code>interview_affect_value_value_check</code>: CHECK (((value &gt;= (0)::double precision) AND (value &lt;= (1)::double precision)))</li><li>TRIGGER <code>interview_affect_value_kind</code> → <code>guard_affect_axis_kind()</code></li></ul>
+<h4><code>llm_ranking</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→llm_ranking_run.posting_code</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK · FK→llm_ranking_run.version</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>position</code></td><td>smallint</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>source</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>llm_ranking_posting_code_version_position_key</code>: UNIQUE (posting_code, version, &quot;position&quot;)</li><li>CHECK <code>llm_ranking_position_check</code>: CHECK ((&quot;position&quot; &gt;= 1))</li><li>CHECK <code>llm_ranking_source_check</code>: CHECK ((source = ANY (ARRAY[&#x27;llm&#x27;::text, &#x27;score_fallback&#x27;::text])))</li><li>TRIGGER <code>llm_ranking_guard</code> → <code>guard_llm_ranking()</code></li></ul>
+<h4><code>llm_ranking_run</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→job_postings.posting_code</td><td></td></tr><tr><td><code>version</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td></td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>comparisons</code></td><td>smallint</td><td>NOT NULL</td><td>0</td><td></td><td></td></tr><tr><td><code>model</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>llm_ranking_run_check</code>: CHECK (((phase = &#x27;insert&#x27;::text) = (application_id IS NOT NULL)))</li><li>CHECK <code>llm_ranking_run_comparisons_check</code>: CHECK ((comparisons &gt;= 0))</li><li>CHECK <code>llm_ranking_run_phase_check</code>: CHECK ((phase = ANY (ARRAY[&#x27;insert&#x27;::text, &#x27;finalize&#x27;::text])))</li><li>CHECK <code>llm_ranking_run_version_check</code>: CHECK ((version &gt;= 1))</li><li>TRIGGER <code>llm_ranking_run_guard</code> → <code>guard_llm_ranking()</code></li></ul>
+<h4><code>pad_map</code> <span class='sub'>5칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→pad_map_version.version</td><td></td></tr><tr><td><code>emotion</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK · FK→affect_axis.key</td><td></td></tr><tr><td><code>p</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>a</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>d</code></td><td>real</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>pad_map_a_check</code>: CHECK (((a &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (a &lt;= (1)::double precision)))</li><li>CHECK <code>pad_map_d_check</code>: CHECK (((d &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (d &lt;= (1)::double precision)))</li><li>CHECK <code>pad_map_p_check</code>: CHECK (((p &gt;= (&#x27;-1&#x27;::integer)::double precision) AND (p &lt;= (1)::double precision)))</li><li>TRIGGER <code>pad_map_kind</code> → <code>guard_affect_axis_kind()</code></li></ul>
+<h4><code>pad_map_version</code> <span class='sub'>4칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>source</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>note</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>pad_map_version_source_check</code>: CHECK ((btrim(source) &lt;&gt; &#x27;&#x27;::text))</li></ul>
+<h4><code>rank_comparison</code> <span class='sub'>15칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>comparison_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>posting_code</code></td><td>text</td><td>NOT NULL</td><td></td><td>FK→job_postings.posting_code</td><td></td></tr><tr><td><code>app_a</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>app_b</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>asked_order</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>phase</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>winner</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>refs</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;[]&#x27;::jsonb</td><td></td><td></td></tr><tr><td><code>provider</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>model</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>prompt_version</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>attempt</code></td><td>smallint</td><td>NOT NULL</td><td>1</td><td></td><td></td></tr><tr><td><code>fail_reason</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>rank_comparison_asked_order_check</code>: CHECK ((asked_order = ANY (ARRAY[&#x27;ab&#x27;::text, &#x27;ba&#x27;::text])))</li><li>CHECK <code>rank_comparison_attempt_check</code>: CHECK (((attempt &gt;= 1) AND (attempt &lt;= 2)))</li><li>CHECK <code>rank_comparison_check</code>: CHECK ((app_a &lt;&gt; app_b))</li><li>CHECK <code>rank_comparison_check1</code>: CHECK (((winner IS NOT NULL) OR (fail_reason IS NOT NULL)))</li><li>CHECK <code>rank_comparison_phase_check</code>: CHECK ((phase = ANY (ARRAY[&#x27;insert&#x27;::text, &#x27;finalize&#x27;::text])))</li><li>CHECK <code>rank_comparison_provider_check</code>: CHECK ((provider = ANY (ARRAY[&#x27;anthropic&#x27;::text, &#x27;openai&#x27;::text, &#x27;ollama&#x27;::text])))</li><li>CHECK <code>rank_comparison_winner_check</code>: CHECK ((winner = ANY (ARRAY[&#x27;a&#x27;::text, &#x27;b&#x27;::text, &#x27;tie&#x27;::text])))</li><li>TRIGGER <code>rank_comparison_guard</code> → <code>guard_rank_comparison()</code></li></ul>
+<h4><code>trait_formula_version</code> <span class='sub'>3칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>description</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table>
+<h2 class='pg'>지원자 계정·문의·동의 <span class='sub'>표 4개</span></h2><p class='sub'>지원자 계정·세션(비밀번호·토큰은 해시만), 문의, 동의 기록 (0034)</p>
+<figure><div class='diagram' data-src='acc'></div><figcaption class='sub'>지원자 계정·문의·동의 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>applicant_accounts</code> <span class='sub'>9칸</span></h4><p class='sub'>지원자 계정 (0034, E-01). 평문 비밀번호 없음. 후보(candidates)와 1:1로 묶어 같은 공고 중복 지원을 막는다 (D1-A)</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>account_id</code></td><td>bigint</td><td>NOT NULL</td><td>nextval(&#x27;applicant_accounts_account_id_seq&#x27;::regclass)</td><td>PK</td><td></td></tr><tr><td><code>email</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>password_hash</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>name</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>phone</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>candidate_id</code></td><td>bigint</td><td></td><td></td><td>FK→candidates.candidate_id</td><td>첫 지원 때 연결. 이후 지원은 같은 후보를 재사용 → UNIQUE(candidate_id, posting_code)</td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>withdrawn_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr><tr><td><code>rejoin_blocked_until</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>UNIQUE <code>applicant_accounts_candidate_id_key</code>: UNIQUE (candidate_id)</li><li>CHECK <code>applicant_accounts_check</code>: CHECK (((rejoin_blocked_until IS NULL) OR (withdrawn_at IS NOT NULL)))</li><li>CHECK <code>applicant_accounts_email_check</code>: CHECK (((btrim(email) &lt;&gt; &#x27;&#x27;::text) AND (POSITION((&#x27;@&#x27;::text) IN (email)) &gt; 1)))</li><li>CHECK <code>applicant_accounts_name_check</code>: CHECK ((btrim(name) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>applicant_accounts_password_hash_check</code>: CHECK ((btrim(password_hash) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>applicant_accounts_phone_check</code>: CHECK ((btrim(phone) &lt;&gt; &#x27;&#x27;::text))</li></ul>
+<h4><code>applicant_consents</code> <span class='sub'>4칸</span></h4><p class='sub'>어떤 동의를 언제 했는지 기록·화면용 (0034). 같은 키로 덮어써 갱신한다. 동작을 가르는 판단(외부 전송 허용·표정 분석)은 세션 스냅샷 칸(interview_session.consent_api, interview_affect_run.consent)만 읽는다 — 세션 시작 때 이 표에서 한 번 복사한다 (계정주 11-13 읽는 곳 하나)</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>application_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>PK · FK→applications.application_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>agreed</code></td><td>boolean</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>applicant_consents_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;privacy&#x27;::text, &#x27;overseas&#x27;::text, &#x27;audio&#x27;::text, &#x27;ai_eval&#x27;::text, &#x27;face_match&#x27;::text, &#x27;affect&#x27;::text])))</li></ul>
+<h4><code>applicant_sessions</code> <span class='sub'>4칸</span></h4><p class='sub'>지원자 로그인 세션 (0034). 토큰 원문은 저장하지 않는다</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>token_hash</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>account_id</code></td><td>bigint</td><td>NOT NULL</td><td></td><td>FK→applicant_accounts.account_id</td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>expires_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>applicant_sessions_check</code>: CHECK ((expires_at &gt; created_at))</li><li>CHECK <code>applicant_sessions_token_hash_check</code>: CHECK ((btrim(token_hash) &lt;&gt; &#x27;&#x27;::text))</li></ul>
+<h4><code>inquiries</code> <span class='sub'>7칸</span></h4><p class='sub'>지원자 문의 (0034). 끊긴 응시 건은 문의·회사 연락으로 회사가 처리한다(D3). 시스템에는 담당관 승인 단계가 없다</p><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>inquiry_id</code></td><td>bigint</td><td>NOT NULL</td><td>nextval(&#x27;inquiries_inquiry_id_seq&#x27;::regclass)</td><td>PK</td><td></td></tr><tr><td><code>application_id</code></td><td>bigint</td><td></td><td></td><td>FK→applications.application_id</td><td></td></tr><tr><td><code>kind</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>body</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>created_at</code></td><td>timestamp with time zone</td><td>NOT NULL</td><td>now()</td><td></td><td></td></tr><tr><td><code>answered_by</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>answered_at</code></td><td>timestamp with time zone</td><td></td><td></td><td></td><td></td></tr></table><ul class='cons'><li>CHECK <code>inquiries_body_check</code>: CHECK ((btrim(body) &lt;&gt; &#x27;&#x27;::text))</li><li>CHECK <code>inquiries_check</code>: CHECK (((answered_by IS NULL) = (answered_at IS NULL)))</li><li>CHECK <code>inquiries_kind_check</code>: CHECK ((kind = ANY (ARRAY[&#x27;device&#x27;::text, &#x27;system&#x27;::text, &#x27;other&#x27;::text])))</li></ul>
+<h2 class='pg'>시스템 <span class='sub'>표 5개</span></h2><p class='sub'>LangGraph 체크포인트(PostgresSaver), 마이그레이션 버전</p>
+<figure><div class='diagram' data-src='sys'></div><figcaption class='sub'>시스템 ERD (PK·FK 칸만, 나머지는 other_columns_N 한 줄로 묶음)</figcaption></figure>
+<h4><code>alembic_version</code> <span class='sub'>1칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>version_num</code></td><td>character varying(32)</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr></table>
+<h4><code>checkpoint_blobs</code> <span class='sub'>6칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>thread_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>checkpoint_ns</code></td><td>text</td><td>NOT NULL</td><td>&#x27;&#x27;::text</td><td>PK</td><td></td></tr><tr><td><code>channel</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>version</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>type</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>blob</code></td><td>bytea</td><td></td><td></td><td></td><td></td></tr></table>
+<h4><code>checkpoint_migrations</code> <span class='sub'>1칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>v</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr></table>
+<h4><code>checkpoint_writes</code> <span class='sub'>9칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>thread_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>checkpoint_ns</code></td><td>text</td><td>NOT NULL</td><td>&#x27;&#x27;::text</td><td>PK</td><td></td></tr><tr><td><code>checkpoint_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>task_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>idx</code></td><td>integer</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>channel</code></td><td>text</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>type</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>blob</code></td><td>bytea</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>task_path</code></td><td>text</td><td>NOT NULL</td><td>&#x27;&#x27;::text</td><td></td><td></td></tr></table>
+<h4><code>checkpoints</code> <span class='sub'>7칸</span></h4><table><tr><th>칸</th><th>형</th><th>NULL</th><th>기본값</th><th>키</th><th>설명</th></tr><tr><td><code>thread_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>checkpoint_ns</code></td><td>text</td><td>NOT NULL</td><td>&#x27;&#x27;::text</td><td>PK</td><td></td></tr><tr><td><code>checkpoint_id</code></td><td>text</td><td>NOT NULL</td><td></td><td>PK</td><td></td></tr><tr><td><code>parent_checkpoint_id</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>type</code></td><td>text</td><td></td><td></td><td></td><td></td></tr><tr><td><code>checkpoint</code></td><td>jsonb</td><td>NOT NULL</td><td></td><td></td><td></td></tr><tr><td><code>metadata</code></td><td>jsonb</td><td>NOT NULL</td><td>&#x27;{}&#x27;::jsonb</td><td></td><td></td></tr></table>
+<h2 class='pg'>뷰·함수</h2><h4>뷰</h4><table><tr><th>뷰</th><th>읽는 표·뷰</th><th>칸</th></tr>
+<tr><td><code>v_applicant_coding_langs</code></td><td>applications, resume_skill_items, resume_skills, resumes, skills</td><td>application_id, langs</td></tr>
+<tr><td><code>v_card_unknown_jdc</code></td><td>doc_chunks, v_search_chunks</td><td>chunk_id, jdc</td></tr>
+<tr><td><code>v_exam_system_failure</code></td><td>applications, coding_session, interview_session</td><td>application_id, posting_code, phase, at, note</td></tr>
+<tr><td><code>v_final_compare</code></td><td>applications, coding_result, coding_session, final_report, interview_result, v_latest_final_decision</td><td>posting_code, application_id, candidate_id, status, report_id, conclusion_display, coding_q3_score, tech_score, repeated_weaknesses, checks_count, latest_decision, decided_at</td></tr>
+<tr><td><code>v_final_confidential_external</code></td><td>final_report_llm_call</td><td>call_id, application_id, node, attempt, provider, model, min_tier, input_hash, input_tokens, output_tokens, latency_ms, retries, fail_reason, created_at</td></tr>
+<tr><td><code>v_final_ranking</code></td><td>applications, coding_attempt, coding_problem, coding_result, coding_session, company_docs, final_report, gate_coding_by_grade, hiring_policy, interview_result, job_families, job_postings, v_llm_ranking_latest</td><td>hrq_doc, dept_title, job_family, job_family_name, topic, posting_code, posting_title, headcount, application_id, candidate_id, status, report_id, conclusion, conclusion_display, coding_q3_score, coding_q3_grade, gate_coding_min, tech_score, gate_pass, rank_in_posting, rank_source, llm_version, score_rank, preliminary, preliminary_order, preliminary_reason, report_at</td></tr>
+<tr><td><code>v_final_report_display</code></td><td>applications, coding_result, coding_session, final_report, interview_result, v_latest_final_decision</td><td>report_id, application_id, posting_code, status, report_status, conclusion, conclusion_display, conclusion_reason, checks, contradictions, tech_strengths, tech_weaknesses, nontech, overall, followup_questions, coding_q3_score, tech_score, detail_coding_q1, detail_coding_q2, detail_interview_recommendation, flags, llm_model, prompt_version, created_at, latest_decision, decided_by, decided_at</td></tr>
+<tr><td><code>v_hard_filter</code></td><td>applications, job_postings, v_applicant_coding_langs, v_relevant_months</td><td>application_id, posting_code, required_langs, langs, lang_ok, relevant_months, total_months, unjudged_careers, unjudged_months, months_status, career_band</td></tr>
+<tr><td><code>v_hold_expired</code></td><td>applications, hiring_policy, v_latest_decision, v_latest_final_decision</td><td>application_id, stage, decided_at, hold_until</td></tr>
+<tr><td><code>v_incident_missing_public</code></td><td>company_docs</td><td>doc_id</td></tr>
+<tr><td><code>v_interview_affect_avg</code></td><td>affect_axis, interview_affect, interview_affect_trait</td><td>session_id, trait, trait_name, ord, value, sd, items</td></tr>
+<tr><td><code>v_interview_affect_trait_z</code></td><td>interview_affect, interview_affect_trait, v_interview_affect_avg</td><td>session_id, item, trait, value, mean, sd, z, low_sample</td></tr>
+<tr><td><code>v_interview_confidential_external</code></td><td>interview_llm_call</td><td>call_id, session_id, item, provider, model, min_tier, purpose, input_tokens, output_tokens, latency_ms, retries, fail_reason, created_at</td></tr>
+<tr><td><code>v_interview_emotion_avg</code></td><td>affect_axis, interview_affect, interview_affect_value</td><td>session_id, emotion, emotion_name, ord, value, items</td></tr>
+<tr><td><code>v_invite_expired</code></td><td>applications, coding_invite, device_check</td><td>application_id, posting_code, invite_id, sent_at, expires_at, device_failures</td></tr>
+<tr><td><code>v_jdc_algo</code></td><td>doc_chunks</td><td>chunk_id, doc_id, jdc_id, algo_keys, unknown_labels, has_field</td></tr>
+<tr><td><code>v_latest_decision</code></td><td>screening_decisions</td><td>application_id, decision_id, decision, decided_by, decided_at, evaluation_id, reason</td></tr>
+<tr><td><code>v_latest_final_decision</code></td><td>final_decisions</td><td>application_id, decision_id, decision, decided_by, decided_at, interview_session_id, coding_session_id, reason</td></tr>
+<tr><td><code>v_llm_ranking_latest</code></td><td>llm_ranking, llm_ranking_run</td><td>posting_code, version, application_id, position, source, phase, created_at</td></tr>
+<tr><td><code>v_notice_due</code></td><td>applicant_notice, applications, coding_invite, hiring_policy, v_latest_decision, v_latest_final_decision</td><td>application_id, stage, kind, since, due_at, overdue</td></tr>
+<tr><td><code>v_posting_close_due</code></td><td>applications, exam_heartbeat</td><td>posting_code, closed_at, application_id, status, last_seen_at</td></tr>
+<tr><td><code>v_posting_eval_status</code></td><td>applications, job_postings, llm_ranking_run</td><td>posting_code, title, hrq_doc, headcount, apply_until, close_at, closed_at, closed_by, closed, in_progress, report_ready, decided, no_show, complete, rank_final, rank_finalized_at</td></tr>
+<tr><td><code>v_posting_jdc_requirements</code></td><td>job_postings, v_search_chunks</td><td>posting_code, job_family, career_level, chunk_id, doc_id, requirement_id, heading, kind</td></tr>
+<tr><td><code>v_posting_requirements</code></td><td>job_postings, v_search_chunks</td><td>posting_code, job_family, career_level, chunk_id, doc_id, requirement_id, heading, kind</td></tr>
+<tr><td><code>v_relevant_months</code></td><td>applications, resume_careers, resumes</td><td>application_id, relevant_months, total_months, unjudged_careers, unjudged_months</td></tr>
+<tr><td><code>v_retention_due</code></td><td>applications</td><td>application_id, posting_code, status, retain_until</td></tr>
+<tr><td><code>v_screening_display</code></td><td>applications, screening_evaluations, v_latest_decision</td><td>evaluation_id, application_id, posting_code, status, conclusion_display, strength_summary, conclusion_evidence, conclusion_llm, project_fit, award_cert_opinion, verify_status, prompt_version, llm_model, created_at, latest_decision, decided_by, decided_at, detail_conclusion, detail_conclusion_reason</td></tr>
+<tr><td><code>v_search_chunks</code></td><td>company_docs, doc_chunks</td><td>chunk_id, doc_id, doc_type, tier, stages, disclosure, status, sec, heading, topic, dept, level, ct_band, related, forbid, chunk_text, embed_text, embedding, embed_model, onprem, paired_doc, algo</td></tr>
+</table><h4>함수</h4><table><tr><th>함수</th><th>설명</th></tr>
+<tr><td><code>algo_key_of</code></td><td></td></tr>
+<tr><td><code>array_to_halfvec</code></td><td>convert float8 array to halfvec</td></tr>
+<tr><td><code>array_to_halfvec</code></td><td>convert numeric array to halfvec</td></tr>
+<tr><td><code>array_to_halfvec</code></td><td>convert int4 array to halfvec</td></tr>
+<tr><td><code>array_to_halfvec</code></td><td>convert float4 array to halfvec</td></tr>
+<tr><td><code>array_to_sparsevec</code></td><td>convert int4 array to sparsevec</td></tr>
+<tr><td><code>array_to_sparsevec</code></td><td>convert numeric array to sparsevec</td></tr>
+<tr><td><code>array_to_sparsevec</code></td><td>convert float4 array to sparsevec</td></tr>
+<tr><td><code>array_to_sparsevec</code></td><td>convert float8 array to sparsevec</td></tr>
+<tr><td><code>array_to_vector</code></td><td>convert float8 array to vector</td></tr>
+<tr><td><code>array_to_vector</code></td><td>convert int4 array to vector</td></tr>
+<tr><td><code>array_to_vector</code></td><td>convert numeric array to vector</td></tr>
+<tr><td><code>array_to_vector</code></td><td>convert float4 array to vector</td></tr>
+<tr><td><code>binary_quantize</code></td><td>binary quantize</td></tr>
+<tr><td><code>binary_quantize</code></td><td>binary quantize</td></tr>
+<tr><td><code>cards_for_jdc</code></td><td></td></tr>
+<tr><td><code>career_band</code></td><td></td></tr>
+<tr><td><code>coding_problem_used</code></td><td></td></tr>
+<tr><td><code>cosine_distance</code></td><td>cosine distance</td></tr>
+<tr><td><code>cosine_distance</code></td><td>cosine distance</td></tr>
+<tr><td><code>cosine_distance</code></td><td>cosine distance</td></tr>
+<tr><td><code>exam_last_start_at</code></td><td></td></tr>
+<tr><td><code>exam_start_state</code></td><td></td></tr>
+<tr><td><code>extend_close_at</code></td><td></td></tr>
+<tr><td><code>fill_corpus_version</code></td><td></td></tr>
+<tr><td><code>guard_affect_axis_kind</code></td><td></td></tr>
+<tr><td><code>guard_affect_run</code></td><td></td></tr>
+<tr><td><code>guard_applicant_notice</code></td><td></td></tr>
+<tr><td><code>guard_application_insert</code></td><td></td></tr>
+<tr><td><code>guard_chunk_forbid</code></td><td></td></tr>
+<tr><td><code>guard_chunk_versions</code></td><td></td></tr>
+<tr><td><code>guard_coding_attempt</code></td><td></td></tr>
+<tr><td><code>guard_coding_invite</code></td><td></td></tr>
+<tr><td><code>guard_coding_problem</code></td><td></td></tr>
+<tr><td><code>guard_coding_problem_parts</code></td><td></td></tr>
+<tr><td><code>guard_coding_result</code></td><td></td></tr>
+<tr><td><code>guard_coding_session</code></td><td></td></tr>
+<tr><td><code>guard_device_check</code></td><td></td></tr>
+<tr><td><code>guard_evidence_scope</code></td><td></td></tr>
+<tr><td><code>guard_exam_window</code></td><td></td></tr>
+<tr><td><code>guard_exam_window_log</code></td><td></td></tr>
+<tr><td><code>guard_final_decision</code></td><td></td></tr>
+<tr><td><code>guard_final_report</code></td><td></td></tr>
+<tr><td><code>guard_final_report_ref</code></td><td></td></tr>
+<tr><td><code>guard_handoff</code></td><td></td></tr>
+<tr><td><code>guard_interview_affect</code></td><td></td></tr>
+<tr><td><code>guard_interview_evidence</code></td><td></td></tr>
+<tr><td><code>guard_interview_session</code></td><td></td></tr>
+<tr><td><code>guard_interview_turn_route</code></td><td></td></tr>
+<tr><td><code>guard_llm_ranking</code></td><td></td></tr>
+<tr><td><code>guard_paired_doc</code></td><td></td></tr>
+<tr><td><code>guard_post_pass_unit</code></td><td></td></tr>
+<tr><td><code>guard_posting_close</code></td><td></td></tr>
+<tr><td><code>guard_q3_grade</code></td><td></td></tr>
+<tr><td><code>guard_rank_comparison</code></td><td></td></tr>
+<tr><td><code>guard_resume_actor</code></td><td></td></tr>
+<tr><td><code>guard_resume_edit</code></td><td></td></tr>
+<tr><td><code>guard_schedule</code></td><td></td></tr>
+<tr><td><code>guard_screening_decision</code></td><td></td></tr>
+<tr><td><code>guard_status_transition</code></td><td></td></tr>
+<tr><td><code>guard_system_decision</code></td><td></td></tr>
+<tr><td><code>halfvec</code></td><td>adjust halfvec to typmod</td></tr>
+<tr><td><code>halfvec_accum</code></td><td>aggregate transition function</td></tr>
+<tr><td><code>halfvec_add</code></td><td>implementation of + operator</td></tr>
+<tr><td><code>halfvec_avg</code></td><td>aggregate final function</td></tr>
+<tr><td><code>halfvec_cmp</code></td><td>less-equal-greater</td></tr>
+<tr><td><code>halfvec_combine</code></td><td>aggregate combine function</td></tr>
+<tr><td><code>halfvec_concat</code></td><td>implementation of || operator</td></tr>
+<tr><td><code>halfvec_eq</code></td><td>implementation of = operator</td></tr>
+<tr><td><code>halfvec_ge</code></td><td>implementation of &gt;= operator</td></tr>
+<tr><td><code>halfvec_gt</code></td><td>implementation of &gt; operator</td></tr>
+<tr><td><code>halfvec_in</code></td><td>I/O</td></tr>
+<tr><td><code>halfvec_l2_squared_distance</code></td><td>squared Euclidean distance</td></tr>
+<tr><td><code>halfvec_le</code></td><td>implementation of &lt;= operator</td></tr>
+<tr><td><code>halfvec_lt</code></td><td>implementation of &lt; operator</td></tr>
+<tr><td><code>halfvec_mul</code></td><td>implementation of * operator</td></tr>
+<tr><td><code>halfvec_ne</code></td><td>implementation of &lt;&gt; operator</td></tr>
+<tr><td><code>halfvec_negative_inner_product</code></td><td>negative inner product</td></tr>
+<tr><td><code>halfvec_out</code></td><td>I/O</td></tr>
+<tr><td><code>halfvec_recv</code></td><td>I/O</td></tr>
+<tr><td><code>halfvec_send</code></td><td>I/O</td></tr>
+<tr><td><code>halfvec_spherical_distance</code></td><td>spherical distance</td></tr>
+<tr><td><code>halfvec_sub</code></td><td>implementation of - operator</td></tr>
+<tr><td><code>halfvec_to_float4</code></td><td>convert halfvec to float4 array</td></tr>
+<tr><td><code>halfvec_to_sparsevec</code></td><td>convert halfvec to sparsevec</td></tr>
+<tr><td><code>halfvec_to_vector</code></td><td>convert halfvec to vector</td></tr>
+<tr><td><code>halfvec_typmod_in</code></td><td>I/O typmod</td></tr>
+<tr><td><code>hamming_distance</code></td><td>Hamming distance</td></tr>
+<tr><td><code>hnsw_bit_support</code></td><td>hnsw bit support</td></tr>
+<tr><td><code>hnsw_halfvec_support</code></td><td>hnsw halfvec support</td></tr>
+<tr><td><code>hnsw_sparsevec_support</code></td><td>hnsw sparsevec support</td></tr>
+<tr><td><code>hnswhandler</code></td><td>hnsw index access method handler</td></tr>
+<tr><td><code>inner_product</code></td><td>inner product</td></tr>
+<tr><td><code>inner_product</code></td><td>inner product</td></tr>
+<tr><td><code>inner_product</code></td><td>inner product</td></tr>
+<tr><td><code>invite_expiry</code></td><td></td></tr>
+<tr><td><code>ivfflat_bit_support</code></td><td>ivfflat bit support</td></tr>
+<tr><td><code>ivfflat_halfvec_support</code></td><td>ivfflat halfvec support</td></tr>
+<tr><td><code>ivfflathandler</code></td><td>ivfflat index access method handler</td></tr>
+<tr><td><code>jaccard_distance</code></td><td>Jaccard distance</td></tr>
+<tr><td><code>l1_distance</code></td><td>taxicab distance</td></tr>
+<tr><td><code>l1_distance</code></td><td>taxicab distance</td></tr>
+<tr><td><code>l1_distance</code></td><td>taxicab distance</td></tr>
+<tr><td><code>l2_distance</code></td><td>Euclidean distance</td></tr>
+<tr><td><code>l2_distance</code></td><td>Euclidean distance</td></tr>
+<tr><td><code>l2_distance</code></td><td>Euclidean distance</td></tr>
+<tr><td><code>l2_norm</code></td><td>Euclidean norm</td></tr>
+<tr><td><code>l2_norm</code></td><td>Euclidean norm</td></tr>
+<tr><td><code>l2_normalize</code></td><td>normalize with Euclidean norm</td></tr>
+<tr><td><code>l2_normalize</code></td><td>normalize with Euclidean norm</td></tr>
+<tr><td><code>l2_normalize</code></td><td>normalize with Euclidean norm</td></tr>
+<tr><td><code>needs_onprem</code></td><td></td></tr>
+<tr><td><code>posting_closed</code></td><td></td></tr>
+<tr><td><code>posting_closed_at</code></td><td></td></tr>
+<tr><td><code>posting_eval_complete</code></td><td></td></tr>
+<tr><td><code>posting_rank_final</code></td><td></td></tr>
+<tr><td><code>rank_member_ok</code></td><td></td></tr>
+<tr><td><code>resume_editable</code></td><td></td></tr>
+<tr><td><code>snapshot_corpus</code></td><td></td></tr>
+<tr><td><code>sparsevec</code></td><td>adjust sparsevec to typmod</td></tr>
+<tr><td><code>sparsevec_cmp</code></td><td>less-equal-greater</td></tr>
+<tr><td><code>sparsevec_eq</code></td><td>implementation of = operator</td></tr>
+<tr><td><code>sparsevec_ge</code></td><td>implementation of &gt;= operator</td></tr>
+<tr><td><code>sparsevec_gt</code></td><td>implementation of &gt; operator</td></tr>
+<tr><td><code>sparsevec_in</code></td><td>I/O</td></tr>
+<tr><td><code>sparsevec_l2_squared_distance</code></td><td>squared Euclidean distance</td></tr>
+<tr><td><code>sparsevec_le</code></td><td>implementation of &lt;= operator</td></tr>
+<tr><td><code>sparsevec_lt</code></td><td>implementation of &lt; operator</td></tr>
+<tr><td><code>sparsevec_ne</code></td><td>implementation of &lt;&gt; operator</td></tr>
+<tr><td><code>sparsevec_negative_inner_product</code></td><td>negative inner product</td></tr>
+<tr><td><code>sparsevec_out</code></td><td>I/O</td></tr>
+<tr><td><code>sparsevec_recv</code></td><td>I/O</td></tr>
+<tr><td><code>sparsevec_send</code></td><td>I/O</td></tr>
+<tr><td><code>sparsevec_to_halfvec</code></td><td>convert sparsevec to halfvec</td></tr>
+<tr><td><code>sparsevec_to_vector</code></td><td>convert sparsevec to vector</td></tr>
+<tr><td><code>sparsevec_typmod_in</code></td><td>I/O typmod</td></tr>
+<tr><td><code>subvector</code></td><td>subvector</td></tr>
+<tr><td><code>subvector</code></td><td>subvector</td></tr>
+<tr><td><code>vector</code></td><td>adjust vector to typmod</td></tr>
+<tr><td><code>vector_accum</code></td><td>aggregate transition function</td></tr>
+<tr><td><code>vector_add</code></td><td>implementation of + operator</td></tr>
+<tr><td><code>vector_avg</code></td><td>aggregate final function</td></tr>
+<tr><td><code>vector_cmp</code></td><td>less-equal-greater</td></tr>
+<tr><td><code>vector_combine</code></td><td>aggregate combine function</td></tr>
+<tr><td><code>vector_concat</code></td><td>implementation of || operator</td></tr>
+<tr><td><code>vector_dims</code></td><td>number of dimensions</td></tr>
+<tr><td><code>vector_dims</code></td><td>number of dimensions</td></tr>
+<tr><td><code>vector_eq</code></td><td>implementation of = operator</td></tr>
+<tr><td><code>vector_ge</code></td><td>implementation of &gt;= operator</td></tr>
+<tr><td><code>vector_gt</code></td><td>implementation of &gt; operator</td></tr>
+<tr><td><code>vector_in</code></td><td>I/O</td></tr>
+<tr><td><code>vector_l2_squared_distance</code></td><td>squared Euclidean distance</td></tr>
+<tr><td><code>vector_le</code></td><td>implementation of &lt;= operator</td></tr>
+<tr><td><code>vector_lt</code></td><td>implementation of &lt; operator</td></tr>
+<tr><td><code>vector_mul</code></td><td>implementation of * operator</td></tr>
+<tr><td><code>vector_ne</code></td><td>implementation of &lt;&gt; operator</td></tr>
+<tr><td><code>vector_negative_inner_product</code></td><td>negative inner product</td></tr>
+<tr><td><code>vector_norm</code></td><td>Euclidean norm</td></tr>
+<tr><td><code>vector_out</code></td><td>I/O</td></tr>
+<tr><td><code>vector_recv</code></td><td>I/O</td></tr>
+<tr><td><code>vector_send</code></td><td>I/O</td></tr>
+<tr><td><code>vector_spherical_distance</code></td><td>spherical distance</td></tr>
+<tr><td><code>vector_sub</code></td><td>implementation of - operator</td></tr>
+<tr><td><code>vector_to_float4</code></td><td>convert vector to float4 array</td></tr>
+<tr><td><code>vector_to_halfvec</code></td><td>convert vector to halfvec</td></tr>
+<tr><td><code>vector_to_sparsevec</code></td><td>convert vector to sparsevec</td></tr>
+<tr><td><code>vector_typmod_in</code></td><td>I/O typmod</td></tr>
+</table>
+<script type="text/plain" id="mmd-pos">erDiagram
+  algo_type {
+    text key PK
+    more other_columns_2
+  }
+  exam_window_log {
+    bigint log_id PK
+    text posting_code FK
+    more other_columns_6
+  }
+  gate_coding_by_grade {
+    text grade PK
+    more other_columns_2
+  }
+  grade_allowed_type {
+    integer version PK
+    text grade PK
+    text algo_key PK
+  }
+  hiring_policy {
+    smallint id PK
+    more other_columns_12
+  }
+  job_descriptions {
+    text posting_code PK
+    integer version PK
+    more other_columns_3
+  }
+  job_families {
+    text code PK
+    more other_columns_1
+  }
+  job_postings {
+    text posting_code PK
+    text job_family FK
+    more other_columns_19
+  }
+  posting_skills {
+    text posting_code PK
+    integer skill_id PK
+    more other_columns_1
+  }
+  rubrics {
+    text rubric_id PK
+    integer version PK
+    more other_columns_2
+  }
+  schedule_changes {
+    bigint change_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  schedules {
+    bigint application_id PK
+    text kind PK
+    more other_columns_3
+  }
+  skill_aliases {
+    text alias PK
+    integer skill_id FK
+  }
+  skill_field_map {
+    text field_raw PK
+    more other_columns_1
+  }
+  skills {
+    integer skill_id PK
+    more other_columns_4
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  coding_problem {
+    text problem_id PK
+    integer version PK
+    text type FK
+    more other_columns_22
+  }
+  doc_chunks {
+    text chunk_id PK
+    text doc_id FK
+    text algo FK
+    more other_columns_13
+  }
+  llm_ranking_run {
+    text posting_code PK
+    integer version PK
+    bigint application_id FK
+    more other_columns_4
+  }
+  rank_comparison {
+    bigint comparison_id PK
+    text posting_code FK
+    bigint app_a FK
+    bigint app_b FK
+    more other_columns_11
+  }
+  resume_skill_items {
+    bigint resume_skill_id PK
+    text token_raw PK
+    integer skill_id FK
+  }
+  screening_evaluations {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text rubric_id FK
+    integer rubric_version FK
+    more other_columns_11
+  }
+  job_postings ||--o{ exam_window_log : "posting_code"
+  algo_type ||--o{ grade_allowed_type : "algo_key"
+  job_postings ||--o{ job_descriptions : "posting_code"
+  job_families ||--o{ job_postings : "job_family"
+  job_postings ||--o{ posting_skills : "posting_code"
+  skills ||--o{ posting_skills : "skill_id"
+  applications ||--o{ schedule_changes : "application_id"
+  applications ||--o{ schedules : "application_id"
+  skills ||--o{ skill_aliases : "skill_id"
+  job_postings ||--o{ applications : "posting_code"
+  algo_type ||--o{ coding_problem : "type"
+  algo_type ||--o{ doc_chunks : "algo"
+  job_postings ||--o{ llm_ranking_run : "posting_code"
+  job_postings ||--o{ rank_comparison : "posting_code"
+  skills ||--o{ resume_skill_items : "skill_id"
+  rubrics ||--o{ screening_evaluations : "rubric_id,rubric_version"
+</script>
+<script type="text/plain" id="mmd-app">erDiagram
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  candidate_pii {
+    bigint candidate_id PK
+    more other_columns_8
+  }
+  candidates {
+    bigint candidate_id PK
+    more other_columns_2
+  }
+  handoff {
+    bigint application_id PK
+    more other_columns_11
+  }
+  resume_awards {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_4
+  }
+  resume_careers {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_8
+  }
+  resume_certs {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_3
+  }
+  resume_educations {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_7
+  }
+  resume_essays {
+    bigint resume_id PK
+    text item PK
+    more other_columns_1
+  }
+  resume_projects {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_10
+  }
+  resume_skill_items {
+    bigint resume_skill_id PK
+    text token_raw PK
+    integer skill_id FK
+  }
+  resume_skills {
+    bigint resume_skill_id PK
+    bigint resume_id FK
+    more other_columns_5
+  }
+  resume_text_units {
+    bigint unit_id PK
+    bigint application_id FK
+    more other_columns_11
+  }
+  resume_trainings {
+    bigint resume_id PK
+    smallint ord PK
+    more other_columns_5
+  }
+  resumes {
+    bigint resume_id PK
+    bigint application_id FK
+    more other_columns_7
+  }
+  applicant_accounts {
+    bigint account_id PK
+    bigint candidate_id FK
+    more other_columns_7
+  }
+  applicant_consents {
+    bigint application_id PK
+    text kind PK
+    more other_columns_2
+  }
+  applicant_notice {
+    bigint notice_id PK
+    bigint application_id FK
+    more other_columns_4
+  }
+  coding_invite {
+    bigint invite_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  coding_session {
+    bigint session_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  exam_heartbeat {
+    bigint application_id PK
+    more other_columns_2
+  }
+  final_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    bigint coding_session_id FK
+    bigint report_id FK
+    more other_columns_7
+  }
+  final_report {
+    bigint report_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    text corpus_version FK
+    more other_columns_14
+  }
+  final_report_llm_call {
+    bigint call_id PK
+    bigint application_id FK
+    more other_columns_12
+  }
+  inquiries {
+    bigint inquiry_id PK
+    bigint application_id FK
+    more other_columns_5
+  }
+  interview_session {
+    bigint session_id PK
+    bigint application_id FK
+    text corpus_version FK
+    more other_columns_12
+  }
+  job_postings {
+    text posting_code PK
+    text job_family FK
+    more other_columns_19
+  }
+  llm_ranking {
+    text posting_code PK
+    integer version PK
+    bigint application_id PK
+    more other_columns_2
+  }
+  llm_ranking_run {
+    text posting_code PK
+    integer version PK
+    bigint application_id FK
+    more other_columns_4
+  }
+  rank_comparison {
+    bigint comparison_id PK
+    text posting_code FK
+    bigint app_a FK
+    bigint app_b FK
+    more other_columns_11
+  }
+  resume_evidence {
+    bigint evidence_id PK
+    bigint application_id FK
+    text query_kind FK
+    text chunk_id FK
+    text corpus_version FK
+    more other_columns_9
+  }
+  resume_similarity {
+    bigint application_id PK
+    text query_kind PK
+    bigint unit_id PK
+    text chunk_id PK
+    text corpus_version FK
+    more other_columns_8
+  }
+  schedule_changes {
+    bigint change_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  schedules {
+    bigint application_id PK
+    text kind PK
+    more other_columns_3
+  }
+  screening_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint evaluation_id FK
+    more other_columns_4
+  }
+  screening_dept_matches {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text dept PK
+    text source PK
+    more other_columns_4
+  }
+  screening_evaluations {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text rubric_id FK
+    integer rubric_version FK
+    more other_columns_11
+  }
+  screening_filters {
+    bigint application_id PK
+    text rule PK
+    more other_columns_4
+  }
+  screening_similarity_opinions {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text chunk_id PK
+    text item PK
+    text corpus_version FK
+    more other_columns_1
+  }
+  skills {
+    integer skill_id PK
+    more other_columns_4
+  }
+  candidates ||--o{ applications : "candidate_id"
+  job_postings ||--o{ applications : "posting_code"
+  candidates ||--o{ candidate_pii : "candidate_id"
+  applications ||--o{ handoff : "application_id"
+  resumes ||--o{ resume_awards : "resume_id"
+  resumes ||--o{ resume_careers : "resume_id"
+  resumes ||--o{ resume_certs : "resume_id"
+  resumes ||--o{ resume_educations : "resume_id"
+  resumes ||--o{ resume_essays : "resume_id"
+  resumes ||--o{ resume_projects : "resume_id"
+  resume_skills ||--o{ resume_skill_items : "resume_skill_id"
+  skills ||--o{ resume_skill_items : "skill_id"
+  resumes ||--o{ resume_skills : "resume_id"
+  applications ||--o{ resume_text_units : "application_id"
+  resumes ||--o{ resume_trainings : "resume_id"
+  applications ||--o{ resumes : "application_id"
+  candidates ||--o{ applicant_accounts : "candidate_id"
+  applications ||--o{ applicant_consents : "application_id"
+  applications ||--o{ applicant_notice : "application_id"
+  applications ||--o{ coding_invite : "application_id"
+  applications ||--o{ coding_session : "application_id"
+  applications ||--o{ exam_heartbeat : "application_id"
+  applications ||--o{ final_decisions : "application_id"
+  applications ||--o{ final_report : "application_id"
+  applications ||--o{ final_report_llm_call : "application_id"
+  applications ||--o{ inquiries : "application_id"
+  applications ||--o{ interview_session : "application_id"
+  applications ||--o{ llm_ranking : "application_id"
+  applications ||--o{ llm_ranking_run : "application_id"
+  applications ||--o{ rank_comparison : "app_a"
+  applications ||--o{ rank_comparison : "app_b"
+  applications ||--o{ resume_evidence : "application_id"
+  applications ||--o{ resume_similarity : "application_id"
+  resume_text_units ||--o{ resume_similarity : "unit_id"
+  applications ||--o{ schedule_changes : "application_id"
+  applications ||--o{ schedules : "application_id"
+  applications ||--o{ screening_decisions : "application_id"
+  applications ||--o{ screening_dept_matches : "application_id"
+  applications ||--o{ screening_evaluations : "application_id"
+  applications ||--o{ screening_filters : "application_id"
+  applications ||--o{ screening_similarity_opinions : "application_id"
+</script>
+<script type="text/plain" id="mmd-doc">erDiagram
+  chunk_versions {
+    text corpus_version PK
+    text chunk_id PK
+    more other_columns_8
+  }
+  company_docs {
+    text doc_id PK
+    text paired_doc FK
+    more other_columns_13
+  }
+  corpus_versions {
+    text corpus_version PK
+    more other_columns_4
+  }
+  doc_chunks {
+    text chunk_id PK
+    text doc_id FK
+    text algo FK
+    more other_columns_13
+  }
+  prompt_contexts {
+    text key PK
+    integer version PK
+    more other_columns_3
+  }
+  retrieval_pairs {
+    text query_kind PK
+    more other_columns_12
+  }
+  algo_type {
+    text key PK
+    more other_columns_2
+  }
+  final_report {
+    bigint report_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    text corpus_version FK
+    more other_columns_14
+  }
+  interview_evidence {
+    bigint session_id PK
+    smallint item PK
+    text role PK
+    text corpus_version FK
+    text chunk_id PK
+    more other_columns_1
+  }
+  interview_session {
+    bigint session_id PK
+    bigint application_id FK
+    text corpus_version FK
+    more other_columns_12
+  }
+  resume_evidence {
+    bigint evidence_id PK
+    bigint application_id FK
+    text query_kind FK
+    text chunk_id FK
+    text corpus_version FK
+    more other_columns_9
+  }
+  resume_similarity {
+    bigint application_id PK
+    text query_kind PK
+    bigint unit_id PK
+    text chunk_id PK
+    text corpus_version FK
+    more other_columns_8
+  }
+  screening_labels {
+    bigint evaluation_id PK
+    text requirement_id PK
+    text chunk_id FK
+    text corpus_version FK
+    more other_columns_6
+  }
+  screening_similarity_opinions {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text chunk_id PK
+    text item PK
+    text corpus_version FK
+    more other_columns_1
+  }
+  corpus_versions ||--o{ chunk_versions : "corpus_version"
+  company_docs ||--o{ company_docs : "paired_doc"
+  algo_type ||--o{ doc_chunks : "algo"
+  company_docs ||--o{ doc_chunks : "doc_id"
+  corpus_versions ||--o{ final_report : "corpus_version"
+  chunk_versions ||--o{ interview_evidence : "corpus_version,chunk_id"
+  corpus_versions ||--o{ interview_session : "corpus_version"
+  chunk_versions ||--o{ resume_evidence : "corpus_version,chunk_id"
+  retrieval_pairs ||--o{ resume_evidence : "query_kind"
+  chunk_versions ||--o{ resume_similarity : "corpus_version,chunk_id"
+  retrieval_pairs ||--o{ resume_similarity : "query_kind"
+  chunk_versions ||--o{ screening_labels : "corpus_version,chunk_id"
+  chunk_versions ||--o{ screening_similarity_opinions : "corpus_version,chunk_id"
+</script>
+<script type="text/plain" id="mmd-scr">erDiagram
+  resume_evidence {
+    bigint evidence_id PK
+    bigint application_id FK
+    text query_kind FK
+    text chunk_id FK
+    text corpus_version FK
+    more other_columns_9
+  }
+  resume_similarity {
+    bigint application_id PK
+    text query_kind PK
+    bigint unit_id PK
+    text chunk_id PK
+    text corpus_version FK
+    more other_columns_8
+  }
+  screening_dept_matches {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text dept PK
+    text source PK
+    more other_columns_4
+  }
+  screening_evaluations {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text rubric_id FK
+    integer rubric_version FK
+    more other_columns_11
+  }
+  screening_filters {
+    bigint application_id PK
+    text rule PK
+    more other_columns_4
+  }
+  screening_labels {
+    bigint evaluation_id PK
+    text requirement_id PK
+    text chunk_id FK
+    text corpus_version FK
+    more other_columns_6
+  }
+  screening_similarity_opinions {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text chunk_id PK
+    text item PK
+    text corpus_version FK
+    more other_columns_1
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  chunk_versions {
+    text corpus_version PK
+    text chunk_id PK
+    more other_columns_8
+  }
+  resume_text_units {
+    bigint unit_id PK
+    bigint application_id FK
+    more other_columns_11
+  }
+  retrieval_pairs {
+    text query_kind PK
+    more other_columns_12
+  }
+  rubrics {
+    text rubric_id PK
+    integer version PK
+    more other_columns_2
+  }
+  screening_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint evaluation_id FK
+    more other_columns_4
+  }
+  applications ||--o{ resume_evidence : "application_id"
+  chunk_versions ||--o{ resume_evidence : "corpus_version,chunk_id"
+  retrieval_pairs ||--o{ resume_evidence : "query_kind"
+  applications ||--o{ resume_similarity : "application_id"
+  chunk_versions ||--o{ resume_similarity : "corpus_version,chunk_id"
+  retrieval_pairs ||--o{ resume_similarity : "query_kind"
+  resume_text_units ||--o{ resume_similarity : "unit_id"
+  applications ||--o{ screening_dept_matches : "application_id"
+  screening_evaluations ||--o{ screening_dept_matches : "evaluation_id"
+  applications ||--o{ screening_evaluations : "application_id"
+  rubrics ||--o{ screening_evaluations : "rubric_id,rubric_version"
+  applications ||--o{ screening_filters : "application_id"
+  chunk_versions ||--o{ screening_labels : "corpus_version,chunk_id"
+  screening_evaluations ||--o{ screening_labels : "evaluation_id"
+  applications ||--o{ screening_similarity_opinions : "application_id"
+  chunk_versions ||--o{ screening_similarity_opinions : "corpus_version,chunk_id"
+  screening_evaluations ||--o{ screening_similarity_opinions : "evaluation_id"
+  screening_evaluations ||--o{ screening_decisions : "evaluation_id"
+</script>
+<script type="text/plain" id="mmd-dec">erDiagram
+  applicant_notice {
+    bigint notice_id PK
+    bigint application_id FK
+    more other_columns_4
+  }
+  coding_invite {
+    bigint invite_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  device_check {
+    bigint invite_id PK
+    smallint try_no PK
+    more other_columns_4
+  }
+  exam_heartbeat {
+    bigint application_id PK
+    more other_columns_2
+  }
+  final_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    bigint coding_session_id FK
+    bigint report_id FK
+    more other_columns_7
+  }
+  screening_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint evaluation_id FK
+    more other_columns_4
+  }
+  status_transitions {
+    text from_status PK
+    text to_status PK
+    more other_columns_1
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  coding_session {
+    bigint session_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  final_report {
+    bigint report_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    text corpus_version FK
+    more other_columns_14
+  }
+  interview_session {
+    bigint session_id PK
+    bigint application_id FK
+    text corpus_version FK
+    more other_columns_12
+  }
+  screening_evaluations {
+    bigint evaluation_id PK
+    bigint application_id FK
+    text rubric_id FK
+    integer rubric_version FK
+    more other_columns_11
+  }
+  applications ||--o{ applicant_notice : "application_id"
+  applications ||--o{ coding_invite : "application_id"
+  coding_invite ||--o{ device_check : "invite_id"
+  applications ||--o{ exam_heartbeat : "application_id"
+  applications ||--o{ final_decisions : "application_id"
+  coding_session ||--o{ final_decisions : "coding_session_id"
+  interview_session ||--o{ final_decisions : "interview_session_id"
+  final_report ||--o{ final_decisions : "report_id"
+  applications ||--o{ screening_decisions : "application_id"
+  screening_evaluations ||--o{ screening_decisions : "evaluation_id"
+</script>
+<script type="text/plain" id="mmd-cod">erDiagram
+  coding_attempt {
+    bigint attempt_id PK
+    bigint session_id FK
+    text problem_id FK
+    integer version FK
+    more other_columns_5
+  }
+  coding_case {
+    text problem_id PK
+    integer version PK
+    integer case_no PK
+    more other_columns_6
+  }
+  coding_problem {
+    text problem_id PK
+    integer version PK
+    text type FK
+    more other_columns_22
+  }
+  coding_result {
+    bigint session_id PK
+    more other_columns_31
+  }
+  coding_review {
+    bigint review_id PK
+    bigint attempt_id FK
+    more other_columns_8
+  }
+  coding_session {
+    bigint session_id PK
+    bigint application_id FK
+    more other_columns_6
+  }
+  coding_submission {
+    bigint submission_id PK
+    bigint attempt_id FK
+    more other_columns_8
+  }
+  coding_wrong_code {
+    text problem_id PK
+    integer version PK
+    text wrong_id PK
+    more other_columns_3
+  }
+  algo_type {
+    text key PK
+    more other_columns_2
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  final_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    bigint coding_session_id FK
+    bigint report_id FK
+    more other_columns_7
+  }
+  coding_problem ||--o{ coding_attempt : "problem_id,version"
+  coding_session ||--o{ coding_attempt : "session_id"
+  coding_problem ||--o{ coding_case : "problem_id,version"
+  algo_type ||--o{ coding_problem : "type"
+  coding_session ||--o{ coding_result : "session_id"
+  coding_attempt ||--o{ coding_review : "attempt_id"
+  applications ||--o{ coding_session : "application_id"
+  coding_attempt ||--o{ coding_submission : "attempt_id"
+  coding_problem ||--o{ coding_wrong_code : "problem_id,version"
+  coding_session ||--o{ final_decisions : "coding_session_id"
+</script>
+<script type="text/plain" id="mmd-int">erDiagram
+  interview_context_eval {
+    bigint session_id PK
+    smallint item PK
+    text model PK
+    more other_columns_3
+  }
+  interview_eval {
+    bigint session_id PK
+    smallint item PK
+    more other_columns_18
+  }
+  interview_evidence {
+    bigint session_id PK
+    smallint item PK
+    text role PK
+    text corpus_version FK
+    text chunk_id PK
+    more other_columns_1
+  }
+  interview_llm_call {
+    bigint call_id PK
+    bigint session_id FK
+    more other_columns_11
+  }
+  interview_result {
+    bigint session_id PK
+    more other_columns_14
+  }
+  interview_session {
+    bigint session_id PK
+    bigint application_id FK
+    text corpus_version FK
+    more other_columns_12
+  }
+  interview_turn {
+    bigint session_id PK
+    smallint item PK
+    smallint retry_of FK
+    smallint supp_of FK
+    more other_columns_18
+  }
+  affect_note {
+    bigint note_id PK
+    bigint session_id FK
+    smallint item FK
+    more other_columns_4
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  chunk_versions {
+    text corpus_version PK
+    text chunk_id PK
+    more other_columns_8
+  }
+  corpus_versions {
+    text corpus_version PK
+    more other_columns_4
+  }
+  final_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    bigint coding_session_id FK
+    bigint report_id FK
+    more other_columns_7
+  }
+  final_report {
+    bigint report_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    text corpus_version FK
+    more other_columns_14
+  }
+  interview_affect {
+    bigint session_id PK
+    smallint item PK
+    more other_columns_7
+  }
+  interview_affect_run {
+    bigint session_id PK
+    text pad_map_version FK
+    text trait_formula_version FK
+    more other_columns_13
+  }
+  interview_turn ||--o{ interview_context_eval : "session_id,item"
+  interview_turn ||--o{ interview_eval : "session_id,item"
+  chunk_versions ||--o{ interview_evidence : "corpus_version,chunk_id"
+  interview_turn ||--o{ interview_evidence : "session_id,item"
+  interview_session ||--o{ interview_llm_call : "session_id"
+  interview_session ||--o{ interview_result : "session_id"
+  applications ||--o{ interview_session : "application_id"
+  corpus_versions ||--o{ interview_session : "corpus_version"
+  interview_session ||--o{ interview_turn : "session_id"
+  interview_turn ||--o{ interview_turn : "session_id,retry_of"
+  interview_turn ||--o{ interview_turn : "session_id,supp_of"
+  interview_session ||--o{ affect_note : "session_id"
+  interview_session ||--o{ final_decisions : "interview_session_id"
+  interview_session ||--o{ final_report : "interview_session_id"
+  interview_turn ||--o{ interview_affect : "session_id,item"
+  interview_session ||--o{ interview_affect_run : "session_id"
+</script>
+<script type="text/plain" id="mmd-fin">erDiagram
+  affect_axis {
+    text key PK
+    more other_columns_4
+  }
+  affect_note {
+    bigint note_id PK
+    bigint session_id FK
+    smallint item FK
+    more other_columns_4
+  }
+  final_report {
+    bigint report_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    text corpus_version FK
+    more other_columns_14
+  }
+  final_report_llm_call {
+    bigint call_id PK
+    bigint application_id FK
+    more other_columns_12
+  }
+  final_report_ref {
+    bigint report_id PK
+    text section PK
+    smallint ord PK
+    smallint n PK
+    more other_columns_4
+  }
+  interview_affect {
+    bigint session_id PK
+    smallint item PK
+    more other_columns_7
+  }
+  interview_affect_pad {
+    bigint session_id PK
+    smallint item PK
+    more other_columns_3
+  }
+  interview_affect_run {
+    bigint session_id PK
+    text pad_map_version FK
+    text trait_formula_version FK
+    more other_columns_13
+  }
+  interview_affect_trait {
+    bigint session_id PK
+    smallint item PK
+    text trait PK
+    more other_columns_1
+  }
+  interview_affect_value {
+    bigint session_id PK
+    smallint item PK
+    text modality PK
+    text axis PK
+    more other_columns_1
+  }
+  llm_ranking {
+    text posting_code PK
+    integer version PK
+    bigint application_id PK
+    more other_columns_2
+  }
+  llm_ranking_run {
+    text posting_code PK
+    integer version PK
+    bigint application_id FK
+    more other_columns_4
+  }
+  pad_map {
+    text version PK
+    text emotion PK
+    more other_columns_3
+  }
+  pad_map_version {
+    text version PK
+    more other_columns_3
+  }
+  rank_comparison {
+    bigint comparison_id PK
+    text posting_code FK
+    bigint app_a FK
+    bigint app_b FK
+    more other_columns_11
+  }
+  trait_formula_version {
+    text version PK
+    more other_columns_2
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  corpus_versions {
+    text corpus_version PK
+    more other_columns_4
+  }
+  final_decisions {
+    bigint decision_id PK
+    bigint application_id FK
+    bigint interview_session_id FK
+    bigint coding_session_id FK
+    bigint report_id FK
+    more other_columns_7
+  }
+  interview_session {
+    bigint session_id PK
+    bigint application_id FK
+    text corpus_version FK
+    more other_columns_12
+  }
+  interview_turn {
+    bigint session_id PK
+    smallint item PK
+    smallint retry_of FK
+    smallint supp_of FK
+    more other_columns_18
+  }
+  job_postings {
+    text posting_code PK
+    text job_family FK
+    more other_columns_19
+  }
+  interview_session ||--o{ affect_note : "session_id"
+  interview_affect ||--o{ affect_note : "session_id,item"
+  applications ||--o{ final_report : "application_id"
+  corpus_versions ||--o{ final_report : "corpus_version"
+  interview_session ||--o{ final_report : "interview_session_id"
+  applications ||--o{ final_report_llm_call : "application_id"
+  final_report ||--o{ final_report_ref : "report_id"
+  interview_turn ||--o{ interview_affect : "session_id,item"
+  interview_affect ||--o{ interview_affect_pad : "session_id,item"
+  pad_map_version ||--o{ interview_affect_run : "pad_map_version"
+  interview_session ||--o{ interview_affect_run : "session_id"
+  trait_formula_version ||--o{ interview_affect_run : "trait_formula_version"
+  interview_affect ||--o{ interview_affect_trait : "session_id,item"
+  affect_axis ||--o{ interview_affect_trait : "trait"
+  affect_axis ||--o{ interview_affect_value : "axis"
+  interview_affect ||--o{ interview_affect_value : "session_id,item"
+  applications ||--o{ llm_ranking : "application_id"
+  llm_ranking_run ||--o{ llm_ranking : "posting_code,version"
+  applications ||--o{ llm_ranking_run : "application_id"
+  job_postings ||--o{ llm_ranking_run : "posting_code"
+  affect_axis ||--o{ pad_map : "emotion"
+  pad_map_version ||--o{ pad_map : "version"
+  applications ||--o{ rank_comparison : "app_a"
+  applications ||--o{ rank_comparison : "app_b"
+  job_postings ||--o{ rank_comparison : "posting_code"
+  final_report ||--o{ final_decisions : "report_id"
+</script>
+<script type="text/plain" id="mmd-acc">erDiagram
+  applicant_accounts {
+    bigint account_id PK
+    bigint candidate_id FK
+    more other_columns_7
+  }
+  applicant_consents {
+    bigint application_id PK
+    text kind PK
+    more other_columns_2
+  }
+  applicant_sessions {
+    text token_hash PK
+    bigint account_id FK
+    more other_columns_2
+  }
+  inquiries {
+    bigint inquiry_id PK
+    bigint application_id FK
+    more other_columns_5
+  }
+  applications {
+    bigint application_id PK
+    bigint candidate_id FK
+    text posting_code FK
+    more other_columns_4
+  }
+  candidates {
+    bigint candidate_id PK
+    more other_columns_2
+  }
+  candidates ||--o{ applicant_accounts : "candidate_id"
+  applications ||--o{ applicant_consents : "application_id"
+  applicant_accounts ||--o{ applicant_sessions : "account_id"
+  applications ||--o{ inquiries : "application_id"
+</script>
+<script type="text/plain" id="mmd-sys">erDiagram
+  alembic_version {
+    varchar_32 version_num PK
+  }
+  checkpoint_blobs {
+    text thread_id PK
+    text checkpoint_ns PK
+    text channel PK
+    text version PK
+    more other_columns_2
+  }
+  checkpoint_migrations {
+    integer v PK
+  }
+  checkpoint_writes {
+    text thread_id PK
+    text checkpoint_ns PK
+    text checkpoint_id PK
+    text task_id PK
+    integer idx PK
+    more other_columns_4
+  }
+  checkpoints {
+    text thread_id PK
+    text checkpoint_ns PK
+    text checkpoint_id PK
+    more other_columns_4
+  }
+</script>
+<script src="assets/mermaid.min.js"></script><script>
+(async () => { mermaid.initialize({startOnLoad: false, securityLevel: "loose", er: {useMaxWidth: true}});
+  let n = 0;
+  for (const el of document.querySelectorAll(".diagram")) {
+    try { const {svg} = await mermaid.render("e" + (n++), document.getElementById("mmd-" + el.dataset.src).textContent); el.innerHTML = svg; }
+    catch (x) { el.innerHTML = "<pre>그림 렌더링 실패: " + x.message + "</pre>"; }
+  }
+})();
+</script></body></html>

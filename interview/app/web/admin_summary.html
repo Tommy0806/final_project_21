@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평가 결과 ③ 종합 결과 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:4px"><a href="/admin/results">← 평가 결과 목록</a></div>
+  <h1 class="pt" id="hd">지원 번호</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="card rec"><div class="muted">AI 추천 (참고 · 결정은 담당자가 합니다)</div>
+    <div style="font-size:22px;font-weight:800;margin:4px 0" id="aival">AI 의견 없음</div><div id="ainote" class="muted"></div></div>
+  <div class="card"><h3>점수 <span class="muted" style="font-weight:400">— 종합 점수는 없습니다. 두 점수를 합치거나 가중하지 않습니다</span></h3>
+    <div class="cols2" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="card stat" style="margin:0"><div class="l">① 코딩 3번 환산 점수</div><div class="v muted" id="s_cod">기록 없음</div><div class="l"><span id="s_cod2"></span><a id="l_cod">코딩 결과 보기</a></div></div>
+      <div class="card stat" style="margin:0"><div class="l">② 화상 기술 점수</div><div class="v" id="s_iv">-</div><div class="l" id="s_ivn"></div><div class="l"><a id="l_iv">화상 결과 보기</a></div></div>
+      <div class="card stat" style="margin:0"><div class="l">1차 서류</div><div class="v" style="font-size:18px" id="s_doc">—</div><div class="l" id="s_doc2"></div></div>
+    </div></div>
+  <div class="card need"><h3 style="color:#9a3412">확인 필요</h3><ul id="need"></ul></div>
+  <div class="cols2">
+    <div class="card"><h3>기술 강점</h3><ul id="st"></ul></div><div class="card"><h3>기술 약점</h3><ul id="wk"></ul></div></div>
+  <div class="card"><h3>비기술 — 인재상 항목별</h3><div id="nontech" class="muted">인재상 항목별 판정은 종합 평가(S3) 보고서가 만들어지면 보입니다. 1·2번 문항의 의견은 화상 탭에서 볼 수 있습니다.</div></div>
+  <div class="card"><h3>종합평가</h3><div id="overall" class="muted">종합평가가 아직 없습니다</div></div>
+  <div class="card"><h3>참고 <span class="muted" style="font-weight:400">(평가에 반영되지 않음)</span></h3><div id="ref" class="muted"></div>
+    <div id="cardsig" style="margin-top:10px"><b>기술 카드에 닿은 답변</b> <span class="chip warn">점수·AI 추천에 반영되지 않음</span><div id="cardsig_list" class="muted">없음</div></div>
+    <div id="affect" style="margin-top:10px"></div></div>
+  <div class="card"><h3>담당자 결정 <span class="chip" id="decchip">아직 없음</span></h3><div class="muted" id="dec"></div></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+function fillScreening(sc) {                                                                    // 1차 서류: AI 결론(참고) · 담당자 결정, 1차 근거 링크
+  if (!sc || !sc.evaluated) { $("s_doc").textContent = "기록 없음"; $("s_doc").classList.add("muted"); $("s_doc2").innerHTML = `1차 평가 기록이 없습니다 · <a href="${sc ? sc.href : "/admin/documents"}">1차 서류 결정</a>`; return; }
+  $("s_doc").textContent = `AI ${sc.ai} · 담당자 ${sc.decision || "미결정"}`;
+  $("s_doc2").innerHTML = `AI 결론은 참고 값입니다 · <a href="${sc.href}">1차 근거 보기</a>`;
+}
+const AIDV = pathId();
+adminShell("results").then(async (m) => {
+  if (!m) return;
+  $("tabs").innerHTML = [["coding", "① 코딩 테스트"], ["interview", "② 화상 면접"], ["summary", "③ 종합 결과"]].map(([k, t]) => `<a href="/admin/results/${AIDV}/${k}" class="${k === "summary" ? "on" : ""}">${t}</a>`).join("");
+  $("l_cod").href = `/admin/results/${AIDV}/coding`; $("l_iv").href = `/admin/results/${AIDV}/interview`;
+  const h = await admApi(`/api/admin/results/${AIDV}/header`); if (h.ok) $("hd").innerHTML = `지원 번호 ${h.data.application_id} · ${esc(h.data.name)} <span class="chip">${esc(h.data.posting_code)}</span> ${h.data.is_test ? '<span class="chip warn">시험 지원자</span>' : ""}`;
+  const r = await admApi(`/api/admin/results/${AIDV}/summary`); const d = r.data; fillScreening(d.screening);
+  const S3 = d.s3, ai = d.ai_recommendation;
+  const CL = { recommend: ["추천", "ok"], extra_interview: ["추가 면접", "warn"], not_recommend: ["비추천", "bad"], hold: ["", ""] };
+  if (ai && ai.value !== "hold") { const [t, c] = CL[ai.value]; $("aival").innerHTML = `<span class="chip ${c}" style="font-size:18px">${t}</span>`; $("ainote").innerHTML = esc(ai.reason || "") + (ai.followups.length ? "<br><b>확인 질문</b><ul>" + ai.followups.map((q) => `<li>${esc(q)}</li>`).join("") + "</ul>" : ""); }
+  else if (S3 && S3.auto_hold) { $("aival").innerHTML = `빈칸 <span class="chip warn">자동 보류</span>`; $("ainote").textContent = S3.hold_reason || ""; }
+  else { $("aival").innerHTML = 'AI 의견 없음 <span class="chip warn">' + (S3 && S3.status === "delayed" ? "보고서 지연" : (S3 ? "결론 없음" : "종합 평가 전")) + "</span>"; $("ainote").textContent = d.ai_note || ""; }
+  const dc = d.decision;
+  $("decchip").textContent = dc ? ({ pass: "합격", fail: "불합격", hold: "보류" }[dc.decision]) : "아직 없음";
+  $("dec").innerHTML = (dc ? `담당자 결정: <b>${{ pass: "합격", fail: "불합격", hold: "보류" }[dc.decision]}</b>${dc.reason ? " · " + esc(dc.reason) : ""} · ` : "") + `<a href="/admin/final">최종 합격 결정</a>에서 정합니다. AI 추천과 별개의 칸입니다.`;
+  if (d.coding.q3_scaled != null) {                                                                // 100 / 100 · 골드 2 (L5) · 기준 충족 · 등급 기준 60점
+    $("s_cod").innerHTML = `${d.coding.q3_scaled} <span class="muted" style="font-size:14px">/ 100${d.coding.grade_label ? " · " + esc(d.coding.grade_label) + " (" + esc(d.coding.q3_grade) + ")" : ""}</span>`; $("s_cod").classList.remove("muted");
+    if (d.coding.gate != null) $("s_cod2").innerHTML = `<span class="chip ${d.coding.met ? "ok" : "bad"}">${d.coding.met ? "기준 충족" : "기준 미충족"}</span> 등급 기준 ${d.coding.gate}점 · `;
+  }
+  const iv = d.interview;
+  $("s_iv").innerHTML = iv.tech_score != null ? `${iv.tech_score} <span class="muted" style="font-size:14px">/ 100</span>` : "-";
+  $("s_ivn").innerHTML = iv.met == null ? "" : (iv.met ? '<span class="chip ok">기준 충족</span>' : '<span class="chip bad">기준 미충족</span>') + ` 기준 ${iv.threshold}점` + (iv.provisional ? ' <span class="chip warn">확정 아님</span>' : "");
+  $("need").innerHTML = d.need_check.map((x) => `<li>${esc(x)}</li>`).join("") || '<li class="muted">확인할 것이 없습니다</li>';
+  const o = d.overall, J = S3 && S3.judge;
+  const RS = (S3 && S3.resume_sources) || [];                                                     // S3-24·UI-277: 이력서 대조 문구의 원문
+  const src = (sec, i) => RS.filter((x) => x.section === sec && x.ord === i).map((x) => x.found
+    ? `<div class="muted resume-src" style="margin:2px 0 0 4px">이력서 원문(${esc(x.field)}): “${esc(x.original)}”</div>`
+    : `<div class="muted resume-src" style="margin:2px 0 0 4px">이력서 원문에서 같은 위치를 찾지 못했습니다</div>`).join("");
+  const pts = (arr, tag, sec) => (arr && arr.length) ? arr.map((p, i) => `<li>${esc(p.text)} ${p.repeated ? '<span class="chip warn">반복 약점</span>' : ""} ${p.resume_match ? `<span class="chip">이력서 대조: ${esc(p.resume_match)}</span>` : ""} <span class="chip">${tag}</span>${sec ? src(sec, i) : ""}</li>`).join("") : '<li class="muted">없음</li>';
+  if (J) {
+    $("st").innerHTML = pts(J.tech_strengths, "화상·코딩", "tech_strengths"); $("wk").innerHTML = pts(J.tech_weaknesses, "화상·코딩", "tech_weaknesses");
+    $("nontech").innerHTML = J.nontech.length ? J.nontech.map((n) => `<div style="margin:6px 0"><span class="chip ${n.label === "드러남" ? "ok" : n.label === "일부" ? "warn" : "bad"}">${esc(n.label)}</span> <b>${esc(n.talent_id)}</b> ${esc(n.text)}</div>`).join("") : "항목 없음";
+    $("overall").innerHTML = esc(J.overall || "(종합평가 글 없음)") + `<div class="muted" style="margin-top:6px">점수는 위 칸에서 코드가 읽어 옵니다. 글에는 숫자를 쓰지 않습니다.${S3.q3_grade ? " · 3번 등급 " + esc(S3.q3_grade) : ""}${S3.position ? " · AI 순위 " + S3.position + (S3.preliminary ? " (예비 합격자: " + esc(S3.preliminary_reason) + ")" : "") : ""}</div>`;
+    $("overall").classList.remove("muted");
+  } else {
+    $("st").innerHTML = o && o.highlights && o.highlights.length ? o.highlights.map((x) => `<li>${esc(x)} <span class="chip">화상</span></li>`).join("") : '<li class="muted">없음</li>';
+    $("wk").innerHTML = o && o.watch && o.watch.length ? o.watch.map((x) => `<li>${esc(x)} <span class="chip">화상</span></li>`).join("") : '<li class="muted">없음</li>';
+    if (o && o.overall) $("overall").innerHTML = `${esc(o.overall)} <div class="muted" style="margin-top:6px">※ 화상 면접 총평입니다. 코딩과 함께 보는 종합 평가 보고서는 아직 없습니다.</div>`;
+  }
+  const rf = d.reference || {}, pr = rf.proctor || {}, cs = rf.consents || {};
+  $("affect").innerHTML = affectHtml(rf.affect);
+  const cs2 = (rf.card_signals || {}).items || [];                                                // UI-275: 표시 전용 칸(R6)
+  $("cardsig_list").innerHTML = cs2.length ? "<ul>" + cs2.map((x) => `<li>화상 ${x.item}번(${esc(x.kind)}${x.topic ? " · " + esc(x.topic) : ""}) · ${esc(x.card_doc || "")}: “${esc(x.quote || "")}”</li>`).join("") + "</ul>" : "없음";
+  $("ref").innerHTML = `응시 감독 기록: 얼굴 없음 ${pr.no_face ?? 0} · 여러 명 ${pr.multi_face ?? 0} · 본인 불일치 ${pr.identity_mismatch ?? 0} · 화면 이탈 ${pr.tab_hidden ?? 0}<br>답변 방식: 음성 ${(rf.answer_sources || {}).voice ?? 0} · 글 ${(rf.answer_sources || {}).text ?? 0}`;
+});
+</script></body></html>

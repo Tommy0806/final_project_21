@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코드 지도</title>
+<link rel="stylesheet" href="style.css">
+<style>
+ .pb { break-before: page; }
+ .toc { columns: 2; font-size: 9.4pt; }
+ .toc li { break-inside: avoid; }
+ table.files { table-layout: fixed; }
+ table.files td { overflow-wrap: anywhere; }
+ table.files { font-size: 8.6pt; }
+ table.files code { font-size: 8pt; }
+ .pkg { margin: 2px 0 4px; }
+ .mermaid svg { max-height: 225mm; }
+</style>
+</head>
+<body>
+
+<h1>코드 지도 — 주요 파이썬 파일의 역할</h1>
+<div class="meta">정돌테크 AI 채용 면접 시스템 · 기준일 2026-11-25 · 대상 <code>interview/app</code>(파이썬 파일 120개, 그중 빈 <code>__init__.py</code> 19개는 표에서 뺌 → 101개) 와 <code>tools/</code>·<code>migrations/</code>·<code>config/</code>·<code>tests/</code> · 각 줄은 그 파일의 모듈 설명문(docstring)과 최상위 정의(함수·클래스)를 읽고, "어디서 쓰나"는 <code>import</code>하는 쪽과 API 경로를 찾아 적음 · "관련 요구·규칙"은 그 파일의 설명문·주석에 적힌 ID</div>
+
+<p>새로 온 개발자가 "이 일은 어느 파일이 하나"를 찾을 때 여는 문서입니다. 그래프 하나하나의 노드·엣지는 <b>에이전트·그래프 구조</b> 문서(system.html)에 있고, 이 문서는 파일 단위로 봅니다. 결론부터 적습니다.</p>
+<ul>
+<li><b>호출은 위에서 아래로 갑니다.</b> 화면(<code>app/web</code>, HTML) → 웹 API(<code>app/main.py</code>, <code>app/api</code>) → 실행기·서비스(<code>app/graph/runner.py</code>, <code>app/service</code>, <code>app/jobs</code>) → 그래프(<code>app/graph</code>) → 단계 코드(<code>app/d</code>, <code>s0</code>, <code>s1</code>, <code>s2</code>, <code>s3</code>) → 공용 부품(<code>app/llm</code>, <code>app/rag</code>, <code>app/prompts</code>, <code>app/settings.py</code>) → DB.</li>
+<li><b>상태를 바꾸는 코드는 <code>app/graph/*_graph.py</code>의 코드 노드에만 있습니다(R2).</b> 단계 코드(<code>app/s0/…</code> 등)는 노드가 부르는 함수 묶음이고, API·예약 작업은 그래프를 시작·재개만 합니다.</li>
+<li><b>LLM 호출은 모두 <code>app/llm/router.py</code>를 지납니다.</b> 프롬프트 글은 <code>app/prompts/</code>, 기준값은 <code>config/settings.yaml</code>과 DB 표(<code>hiring_policy</code>, <code>gate_coding_by_grade</code>)에만 있습니다(R8).</li>
+<li><b>검색은 <code>app/rag/search.py</code> 하나</b>이고, 코퍼스 판은 지원 건 → 공고에서 읽습니다(R11).</li>
+</ul>
+
+<h3>차례</h3>
+<ol class="toc">
+<li>패키지 한 장으로 보기</li>
+<li>패키지별 파일 표</li>
+<li>일이 생기면 먼저 여는 곳</li>
+<li>tools · migrations · config</li>
+<li>tests</li>
+<li>부록: 읽으며 본 어긋남</li>
+</ol>
+
+<!-- ============================================================ 1 -->
+<h2 class="pb">1. 패키지 한 장으로 보기</h2>
+<p>화살표는 "부른다(import해서 쓴다)"입니다. 위에서 아래로만 부르고, 아래 층이 위 층을 부르지 않는 것이 원칙입니다(예외: <code>app/s2/context.py</code>·<code>app/s3/load.py</code>가 <code>app/s0/common.py</code>의 가리기 함수를 같이 씀).</p>
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  WEB["app/web<br/>HTML 31쪽 + static<br/>(파이썬 없음)"]
+  MAIN["app/main.py<br/>FastAPI create_app"]
+  API["app/api<br/>accounts · auth · coding · d · screens"]
+  JOBS["app/jobs<br/>celery_app · signals"]
+  SVC["app/service<br/>orchestrator · screens · notices<br/>retention · test_clock · admin_view …"]
+  RUN["app/graph/runner.py<br/>S2Runner: 체크포인트 · 그래프 9개"]
+  GR["app/graph<br/>d · s0 · s1 · s2 · s3 · close · notice · withdraw"]
+  D["app/d<br/>감독 에이전트 · 도구 · 공고"]
+  S0["app/s0<br/>1차 서류"]
+  S1["app/s1<br/>코딩 3번 준비"]
+  S2["app/s2<br/>화상 도구 · 점검 · 점수"]
+  S3["app/s3<br/>보고서 · 순위 · 결정"]
+  APPS["app/applications · app/accounts<br/>지원서 · 계정"]
+  ING["app/ingest<br/>PDF 읽기"]
+  SK["app/skills<br/>기술 사전"]
+  GRD["app/grading<br/>서버 채점"]
+  MED["app/media · app/tts<br/>WebRTC · STT · 얼굴 · 음성"]
+  LLM["app/llm<br/>router · mask · trace · fake"]
+  PR["app/prompts<br/>s0 · s1 · s2 · s3"]
+  RAG["app/rag<br/>search · loader · corpus_parse"]
+  SET["app/settings.py<br/>config/settings.yaml"]
+  DB[("PostgreSQL<br/>표 · 뷰 · 트리거 · checkpoints")]
+  STU["app/studio.py<br/>LangGraph Studio 입구"]
+
+  WEB --> MAIN
+  MAIN --> API
+  MAIN --> SVC
+  MAIN --> MED
+  API --> SVC
+  API --> RUN
+  API --> APPS
+  JOBS --> SVC
+  JOBS --> GR
+  SVC --> RUN
+  RUN --> GR
+  STU --> GR
+  GR --> D
+  GR --> S0
+  GR --> S1
+  GR --> S2
+  GR --> S3
+  APPS --> ING
+  APPS --> SK
+  D --> SK
+  S1 --> GRD
+  D --> LLM
+  S0 --> LLM
+  S1 --> LLM
+  S2 --> LLM
+  S3 --> LLM
+  S0 --> RAG
+  S1 --> RAG
+  S2 --> RAG
+  D --> RAG
+  S0 --> PR
+  S1 --> PR
+  S2 --> PR
+  S3 --> PR
+  LLM --> DB
+  RAG --> DB
+  GR --> DB
+  SVC --> DB
+  SET -.-> GR
+  classDef web fill:#eef2f7,stroke:#5b6675
+  classDef grp fill:#cdbef7,stroke:#5b3fb0
+  classDef stage fill:#f2f0ff,stroke:#5b6675
+  classDef base fill:#dbe8fb,stroke:#1f5fa8
+  class WEB,MAIN,API,JOBS,STU web
+  class RUN,GR grp
+  class D,S0,S1,S2,S3,APPS,ING,SK,GRD,MED,SVC stage
+  class LLM,PR,RAG,SET base
+</pre>
+<div class="cap">그림 1. 패키지 사이의 호출(손으로 그린 개요). 회색 = 입구(웹·예약 작업·Studio), 보라 = 그래프와 실행기, 연보라 = 단계 코드·서비스, 파랑 = 공용 부품. <code>app/settings.py</code>는 거의 모든 파일이 읽으므로 점선 하나로만 그렸습니다. 근거: 각 파일의 <code>import</code> 줄.</div>
+</div>
+
+<h3>1.1 패키지마다 하는 일</h3>
+<table>
+<tr><th style="width:17%">패키지</th><th>하는 일</th></tr>
+<tr><td><code>main.py</code></td><td>FastAPI 앱을 만듭니다(<code>create_app</code>). 화상 면접 API(<code>/api/interview/…</code>)와 쪽 주소를 직접 갖고, 나머지 API는 <code>app/api/*.register</code>로 붙입니다. 뜰 때 <code>warmup</code>으로 서버 안 모델을 올리고 <code>Orchestrator(S2Runner())</code>와 <code>MediaHub</code>를 만듭니다.</td></tr>
+<tr><td><code>settings.py</code></td><td><code>config/settings.yaml</code>과 환경변수(<code>DATABASE_URL</code>, <code>REDIS_URL</code>)를 읽는 한 곳. 기준값은 여기서만 읽습니다(R8).</td></tr>
+<tr><td><code>studio.py</code></td><td>LangGraph Studio(<code>langgraph.json</code>)가 읽는 그래프 6개를 <code>checkpointer=None</code>으로 만듭니다. 시험·운영 코드는 import하지 않습니다.</td></tr>
+<tr><td><code>api</code></td><td>웹 API 경로. 계정·지원서(<code>accounts_api</code>), 쿠키 인증(<code>auth</code>), 코딩 응시(<code>coding_api</code>), D 문서·인력 요청·공고(<code>d_api</code>), 화면용 조회·1차/최종 결정(<code>screens_api</code>). 사람이 누른 값은 그래프 재개 값으로 넘깁니다.</td></tr>
+<tr><td><code>web</code></td><td>파이썬 파일이 없습니다. 지원자·관리자 화면 HTML 31개와 <code>static/</code>(CSS·JS)이고, <code>main.py</code>·<code>screens_api</code>가 쪽 주소로 내줍니다. 화면은 API만 부릅니다. 예: <code>coding.html</code>은 채점 게이지를 서버가 알려 준 판정 순서대로 한 칸씩 채우고, 시험 모드에서만 "모범 답안 채우기" 버튼이 코드를 한 자씩 친 뒤 코드 설명을 칩니다(11-24).</td></tr>
+<tr><td><code>graph</code></td><td>LangGraph 그래프 9개의 빌더와 시작·재개 클래스(<code>DGraphs</code>, <code>S0Graphs</code>, …), 그리고 이들을 한 체크포인트 저장소로 묶는 <code>runner.S2Runner</code>. 상태 변경·안내 발송은 이 패키지의 코드 노드에만 있습니다(R2).</td></tr>
+<tr><td><code>d</code></td><td>D 문서 편입: 감독 에이전트(<code>agent</code>)와 도구 19개(<code>tools</code>), 기술 문서 생성, 코퍼스 쓰기, 검사, 인력 요청 확정, 공고 본문·게시.</td></tr>
+<tr><td><code>s0</code></td><td>S0 1차 서류: 이력서 칸 나누기·요약, 하드 필터, 칸마다 검색, 요건별 평가, 화상 재료(handoff), 결정 화면 데이터.</td></tr>
+<tr><td><code>s1</code></td><td>S1 코딩: 응시 세션·제출(<code>session</code>), 등급(<code>grade</code>), 3번 준비(에이전트판·규칙판, 도구, 즉석 출제·검증), 결과 저장(<code>finalize</code>), 관리자 화면 데이터.</td></tr>
+<tr><td><code>s2</code></td><td>S2 화상 면접: 도구 6개와 가드(<code>toolbox</code>), 에이전트 도구 정의, 질문 점검, 점수·분기 표, 규칙판, 총평, 감정 참고 수치, 서버 안 CE·NLI.</td></tr>
+<tr><td><code>s3</code></td><td>S3 종합: 기록 읽기(<code>load</code>), judge·저장(<code>judge</code>), 코드 검사 V1~V10(<code>verify</code>), 순위(<code>rank</code>), 최종 결정·발표일 확정(<code>decide</code>), 이력서 원문 대조.</td></tr>
+<tr><td><code>rag</code></td><td>검색 엔진 하나(<code>search</code>: 메타 필터 → BM25 ∥ bge-m3 → RRF, RAG-Fusion), 코퍼스 마크다운 파서, 코퍼스 적재 명령.</td></tr>
+<tr><td><code>llm</code></td><td>LLM 라우터(tier로 사내·외부 경로를 정하고 누출 검사·호출 기록), 가리기·금지어, LangSmith 추적, 시험용 가짜 LLM.</td></tr>
+<tr><td><code>prompts</code></td><td>단계별 프롬프트 글(S0은 <code>screening_hr_v6</code>를 글자 그대로 복사한 파일을 읽음). 신뢰할 수 없는 글은 <code>&lt;data&gt;</code> 태그로 감쌉니다.</td></tr>
+<tr><td><code>service</code></td><td>그래프 밖 서비스: 화상 오케스트레이터(재개를 뒤에서 돌리고 화면 상태 계산), 화면 읽기 뷰, 안내 발송 함수, 보관 기한 삭제, 시험 모드 날짜 넘기기, 처리 지연, 임베딩 모델 검사, 모델 미리 올리기.</td></tr>
+<tr><td><code>jobs</code></td><td>Celery beat(600초마다 <code>daily_task</code>)와 날짜 신호 함수(<code>signals</code>). "날짜가 됐다"는 신호만 보냅니다.</td></tr>
+<tr><td><code>skills</code></td><td>표준 기술 사전: 이력서·공고의 기술 글을 코드 규칙으로 <code>skill_id</code>에 잇고(<code>link</code>), 관리자 화면에서 미등록 기술을 등록합니다(<code>service</code>).</td></tr>
+<tr><td><code>applications</code> · <code>accounts</code></td><td>지원서 초안·PDF 추출·검증·제출·수정·철회, 입력 검증 규칙 / 지원자 계정(가입·로그인·Google·시험 지원자).</td></tr>
+<tr><td><code>ingest</code></td><td>지원서 PDF → 확정값 JSON(글자 층 + 서버 안 OCR + 규칙 파서), 그리고 시험용 직접 적재.</td></tr>
+<tr><td><code>grading</code></td><td>서버 채점 실행기(Python·Java), 문제 은행 씨앗 적재, AI 문제 작성기(명령).</td></tr>
+<tr><td><code>media</code> · <code>tts</code></td><td>WebRTC 허브(음성 → VAD → STT, 영상 표본 → 얼굴 워커) / 면접관 음성(ElevenLabs) 호출 한 곳.</td></tr>
+</table>
+
+<!-- ============================================================ 2 -->
+<h2 class="pb">2. 패키지별 파일 표</h2>
+<p class="small">"어디서 쓰나"의 화살표 <code>→</code>는 "그 안의 노드·함수가 부름"입니다. 시험 파일은 5장에 따로 적고 여기서는 뺍니다. 빈 <code>__init__.py</code>는 적지 않습니다.</p>
+
+<h3>2.1 입구: <code>app/main.py</code> · <code>app/settings.py</code> · <code>app/studio.py</code></h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>main.py</code></td><td>FastAPI 앱. 화상 면접 API와 쪽 주소를 갖고, 화면 API는 RDB·체크포인트에서 계산한 값만 읽습니다. 재개는 오케스트레이터 한 곳을 지납니다. 오케스트레이터는 서버가 뜰 때(lifespan) 만들어지므로, <code>app/api/*.register</code>에는 부를 때마다 그 값을 읽는 대리 객체 <code>_LazyOrch</code>를 넘깁니다(11-23, 등록 시점의 None 때문에 관리자 API가 500 나던 것을 막음).</td><td><code>create_app</code>, <code>factory</code>, <code>_LazyOrch</code>, 입력 모델(<code>DeviceIn</code>, <code>AnswerIn</code>, <code>ConfirmIn</code>…)</td><td><code>uvicorn app.main:app</code>. 경로 <code>/api/interview/{aid}/state·consent·prepare·device·start·answer·answer-confirm·webrtc/offer·tts·replay·proctor·events</code>, <code>/api/admin/interviews/{aid}</code>, <code>/api/test/*</code>(시험 모드 모범 답안 <code>/api/test/interview/{aid}/sample/{item}</code> 포함), 화상 쪽 주소</td><td>LG-17, LG-34, CT-S02, IV-03, UI-178, R6</td></tr>
+<tr><td><code>settings.py</code></td><td>설정 읽기: <code>config/settings.yaml</code> + 환경변수.</td><td><code>settings</code>, <code>database_url</code>, <code>redis_url</code></td><td>앱 거의 전부</td><td>R8</td></tr>
+<tr><td><code>studio.py</code></td><td>Studio 입구. 같은 빌더를 <code>checkpointer=None</code>으로 불러 그래프 6개(<code>d_document</code>, <code>s0_screening</code>, <code>s1_coding</code>, <code>s2_interview</code>, <code>s3_report</code>, <code>s3_ranking</code>)를 내놓습니다. S2에는 메모리 체크포인트의 <code>S3Graphs</code>를 넘깁니다.</td><td>모듈 변수 6개</td><td><code>langgraph.json</code>(<code>langgraph dev</code>)</td><td>R2</td></tr>
+</table>
+
+<h3>2.2 <code>app/api</code> — 웹 API</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>accounts_api.py</code></td><td>지원자 계정·지원서 API. 지원자 세션과 관리자 세션은 쿠키 역할이 달라 서로의 API에 닿지 않습니다. 오류는 <code>{code, message, errors?}</code>.</td><td><code>register</code>, <code>account_guard</code>, 입력 모델(<code>SignupIn</code>, <code>DraftIn</code>, <code>SubmitIn</code>…)</td><td><code>main.create_app</code>. <code>/api/auth/*</code>, <code>/api/me*</code>, <code>/api/site/postings</code>, <code>/api/site/applications/*</code>(초안·PDF·제출·수정·<code>withdraw</code> → 철회 그래프)</td><td>APP-32, APP-19, R2</td></tr>
+<tr><td><code>auth.py</code></td><td>서명 쿠키 세션. 지원자 쿠키와 관리자 쿠키를 따로 두고 salt도 달리 합니다. 비밀번호는 argon2 해시만.</td><td><code>issue</code>, <code>read</code>, <code>read_admin</code>, <code>applicant_guard</code>, <code>admin_guard</code>, <code>hash_password</code>, <code>check_admin</code></td><td>API 파일 전부, <code>accounts/service.py</code>, <code>tools/seed_demo.py</code></td><td>UI-08, DB-63</td></tr>
+<tr><td><code>coding_api.py</code></td><td>코딩 응시 API. 지원자 응답에는 지문·예제·상태·통과 수만 있습니다. 서버에서 지원자 코드를 실행한다는 시험 판 경고를 붙입니다.</td><td><code>register</code>, <code>CodeIn</code>, <code>_bg</code>(뒤에서 그래프 신호)</td><td><code>/api/coding/{aid}/start</code>(S1 시작), <code>…/slots/{slot}/code·run-sample·submit·finish</code>(2·3번 끝 신호), <code>…/state·result</code>, <code>/api/admin/results/{aid}/coding-detail</code>, 시험 모드 전용 <code>/api/test/coding/{aid}/slots/{slot}/demo-fill</code>·<code>demo-note</code>(11-24)</td><td>CT-S03, CT-S02, CT-12, CT-34, UI-159</td></tr>
+<tr><td><code>d_api.py</code></td><td>D 관리자 API: 문서 올리기·확인, 인력 요청 검토, 공고 본문·게시, 시험 모드 날짜 넘기기, 기술 사전. 사람이 하는 세 단계는 D 그래프 재개 값으로 이어집니다. 게시는 그래프가 <code>wait_publish</code>에서 기다릴 때만 재개하고, 아니면 409 <code>PUBLISH_NOT_WAITING</code>(11-24).</td><td><code>register</code>, <code>_resume</code>, <code>_result</code>, 입력 모델(<code>FinalIn</code>, <code>BodyIn</code>…)</td><td><code>/api/admin/doc-runs*</code>, <code>/api/admin/staffing*</code>, <code>/api/admin/job-postings*</code>(<code>publish</code>, <code>advance</code>), <code>/api/admin/skills*</code></td><td>LG-34, R2, DOC-105, DOC-98, OP-08, OP-09, UI-236, NF-67, APP-36c, UI-229</td></tr>
+<tr><td><code>screens_api.py</code></td><td>화면용 조회 API와 쪽 주소. 1차 결정(<code>S0Graphs.decide</code>)과 최종 결정(<code>S3Graphs.decide</code>)도 여기서 재개합니다.</td><td><code>register</code>, <code>ScreenIn</code>, <code>DecideIn</code></td><td><code>/api/me/applications·results·notifications</code>, <code>/api/admin/applications*</code>, <code>/api/admin/results*</code>, <code>/api/admin/postings/{code}/screen</code>, <code>/api/admin/final*</code>, <code>/api/interview/{aid}/frame-check·identity</code></td><td>UI-08, FR-01~03, FR-08, APP-46, S3-03, S3-79, LG-34, UI-283</td></tr>
+</table>
+
+<h3>2.3 <code>app/graph</code> — 그래프와 실행기</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>runner.py</code></td><td>체크포인트 저장소(PostgresSaver, 연결 풀) 하나로 그래프 9개를 만들어 갖는 실행기. S2의 시작·재개 한 곳: 재개 값을 pydantic으로 검사하고, <code>phase</code>가 다르면 무시, 판(에이전트·규칙)이 다르면 거절.</td><td><code>S2Runner</code>(<code>start</code>, <code>resume</code>, <code>pending_interrupt</code>, <code>snapshot</code>), <code>VersionConflict</code>, <code>ResumeInvalid</code>, <code>NothingToResume</code></td><td><code>main.py</code>, <code>service/orchestrator.py</code>, <code>jobs/celery_app.py</code>(매번 새로 만듦)</td><td>LG-34, LG-03, LG-33, LG-32, LG-07, LG-31, IV-A10, IV-N02, R2</td></tr>
+<tr><td><code>d_graph.py</code></td><td>D 문서 편입 그래프(thread <code>doc:{run_id}</code>). <code>agent</code> → 확인 ⏸ → 인력 요청 ⏸ → 공고 초안 → 게시 ⏸, 비기술 문서는 승인 ⏸.</td><td><code>build_d_graph</code>, <code>DState</code>, <code>DGraphs</code>(<code>start</code>, <code>state</code>, <code>resume</code>)</td><td><code>runner</code>, <code>studio</code>, <code>d_api</code>(<code>orch.runner.d</code>)</td><td>DOC-01, R1, LG-34, R2, DOC-90, DOC-100</td></tr>
+<tr><td><code>s0_graph.py</code></td><td>S0 1차 서류 그래프(thread <code>s0:{지원 건}</code>). <code>ingest</code> → … → <code>score</code> → <code>hr_screen</code> ⏸ → <code>save_screen_decision</code>(T+14 확정) → <code>handoff</code>.</td><td><code>build_s0_graph</code>, <code>S0State</code>, <code>S0Graphs</code>(<code>start</code>, <code>decide</code>, <code>expire</code>), <code>GRAPH_VERSION</code></td><td><code>runner</code>, <code>studio</code>, <code>screens_api</code>(1차 결정), <code>signals.screen_start·screen_due</code></td><td>S0-01, S0-02, S0-46, S0-48, S0-52, LG-03, NF-35, R2</td></tr>
+<tr><td><code>s1_graph.py</code></td><td>S1 코딩 그래프(thread <code>s1:{지원 건}</code>). <code>wait_ct2</code> ⏳ → <code>grade</code> → <code>assign_slot3</code>(3번 준비, <code>app/s1/prepare.py</code>) → <code>wait_ct_end</code> ⏳ → <code>finalize</code>. <code>recursion_limit</code>은 설정 <code>coding.recursion_limit_graph</code>.</td><td><code>build_s1_graph</code>, <code>S1State</code>, <code>S1Graphs</code>(<code>start</code>, <code>signal</code>, <code>result</code>), <code>_last_partials</code></td><td><code>runner</code>, <code>studio</code>, <code>coding_api</code>(시작·신호), <code>signals.coding_expire</code>(timeout)</td><td>CT-S05, R2</td></tr>
+<tr><td><code>s2_graph.py</code></td><td>S2 화상 면접 그래프(thread = 지원 건 번호). 입장 → 준비 → 1·2번 → 3~10번 <code>agent ⇄ tools</code>(넘치면 그 문항만 규칙판) → <code>finish</code>(S3·순위 시작). State에는 위치와 키만.</td><td><code>build_graph</code>, <code>Deps</code>, <code>S2State</code>, <code>version_for</code>, 노드 함수(<code>agent_node</code>, <code>tools_node</code>, <code>finish</code>…)</td><td><code>runner</code>, <code>studio</code></td><td>LG-01, LG-10, LG-11, LG-31, IV-A06, IV-01~04, FR-01~03, IV-70, R2, R7</td></tr>
+<tr><td><code>s3_graph.py</code></td><td>S3 보고서 그래프(thread <code>s3:{지원 건}:{판}</code>)와 공고 순위 그래프(thread <code>rank:{공고}</code>). judge 호출은 모두 3회.</td><td><code>build_s3_graph</code>, <code>build_rank_graph</code>, <code>S3State</code>, <code>RankState</code>, <code>S3Graphs</code>(<code>start</code>, <code>decide</code>, <code>expire</code>, <code>rank</code>)</td><td><code>runner</code>, <code>studio</code>, S2 <code>finish</code>, <code>screens_api</code>(최종 결정), <code>s3/decide.py</code>의 매일 작업 함수</td><td>LG-34, LG-07, LG-03, LG-45, S3-10, S3-75, R2</td></tr>
+<tr><td><code>close_graph.py</code></td><td>전형 마감(T+35) 그래프. 기다리는 그래프가 없는 건을 <code>no_show</code>로 바꾸는 코드 노드 하나(<code>mark_no_show</code>).</td><td><code>build_close_graph</code>, <code>CloseGraphs.no_show</code></td><td><code>runner</code>, <code>signals.no_show</code>, <code>service/delays.py</code></td><td>LG-40, OP-07, OP-03, OP-14, S3-71, S3-71a, DB-34, R2</td></tr>
+<tr><td><code>notice_graph.py</code></td><td>안내 발송 그래프. 시각이 지난 안내를 만들고 보내는 코드 노드 하나(<code>send_notices</code>). 체크포인트에는 개수만.</td><td><code>build_notice_graph</code>, <code>NoticeGraphs.send</code></td><td><code>runner</code>, <code>signals.notices_due</code></td><td>R2, S0-48, OP-03</td></tr>
+<tr><td><code>withdraw_graph.py</code></td><td>지원 철회 그래프. 상태를 <code>withdrawn</code>으로 바꾸는 코드 노드 하나(<code>mark_withdrawn</code>), 단계는 DB의 지금 상태로 정함.</td><td><code>build_withdraw_graph</code>, <code>WithdrawGraphs.withdraw</code></td><td><code>runner</code>, <code>applications/service.withdraw</code></td><td>R2, APP-45, S3-54, DB-33</td></tr>
+<tr><td><code>schemas.py</code></td><td>S2 재개 값 pydantic 스키마. 형식이 틀리면 API가 4xx로 거절합니다.</td><td><code>DeviceResume</code>, <code>AnswerResume</code>, <code>StaffResume</code>, <code>SCHEMAS</code></td><td><code>runner.S2Runner.resume</code></td><td>LG-33, LG-32, IV-01, FR-76, R6, R2</td></tr>
+</table>
+
+<h3>2.4 <code>app/d</code> — D 문서 편입</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>agent.py</code></td><td>D 감독 에이전트 반복. 한 번에 도구 하나, 모든 도구 호출은 <code>exec_tool</code> 한 곳에서 거절·상한·기록. 오류 6회·단계 25·LLM 80을 넘으면 보류.</td><td><code>run_agent</code>, <code>exec_tool</code>, <code>tool_defs</code></td><td>D <code>agent</code> 노드</td><td>DOC-11, DOC-12, DOC-N02, NF-25, R7</td></tr>
+<tr><td><code>tools.py</code></td><td>감독 에이전트의 도구 19개. 순서는 도구가 지키고(어기면 <code>Rejected</code>), 상태는 <code>doc_runs.proposals</code>, 호출은 <code>doc_tool_calls</code>에. <code>apply_to_corpus</code>는 <code>submit_for_approval</code> 뒤에만(11-24).</td><td><code>Ctx</code>(<code>need</code>, <code>save</code>, <code>llm</code>), <code>read_document</code>, <code>classify</code>, <code>translate_and_store</code>, <code>propose_tech_docs</code>, <code>propose_staffing_request</code>, <code>submit_for_approval</code>, <code>apply_to_corpus</code>, <code>hold_for_human</code>, <code>finish</code></td><td><code>agent.exec_tool</code>, <code>staffing.py</code></td><td>DOC-05, DOC-10~14, DOC-20~26, DOC-N02, R7</td></tr>
+<tr><td><code>docgen.py</code></td><td>기술 문서 생성: 종류마다 LLM 1회 → 섹션 JSON → 코드가 헤더 검사·META 주석으로. 기밀 섹션에 금지 낱말 줄을 붙입니다. (TRD의 <code>##</code> 헤더 형식 대신 JSON으로 받는다고 설명문에 적힘.)</td><td><code>build</code>, <code>prompt</code>, <code>forbid_terms</code></td><td><code>tools.propose_*</code>, <code>runs</code>, <code>staffing</code>, <code>posting</code>, <code>verify</code></td><td>DOC-30, DOC-31, DOC-32</td></tr>
+<tr><td><code>corpus_write.py</code></td><td>코퍼스에 쓰는 유일한 경로: 잠금 → 검증 → 스냅샷 → 운영 폴더에 쓰기 → 검증 → 판 올림 → DB 적재 → 잠금 해제. 실패하면 둘 다 되돌립니다. 씨앗 <code>corpus/</code>는 건드리지 않습니다.</td><td><code>apply_docs</code>, <code>acquire</code>/<code>release</code>, <code>snapshot</code>/<code>restore</code>, <code>CorpusBusy</code>, <code>CorpusWriteFailed</code></td><td><code>tools.apply_to_corpus</code>, <code>staffing.confirm</code>, <code>runs.approve_candidates</code></td><td>DOC-34, DOC-51~53, DOC-56, DOC-58, DOC-59, DB-21, DB-22</td></tr>
+<tr><td><code>verify.py</code></td><td>D 검사: 문서·섹션 META, 기밀 forbid, tier 3 고유 이름·내부 ID·날짜, 링크·어휘·인력 요청 필수 요건. 오류가 하나라도 있으면 아무것도 쓰지 않습니다.</td><td><code>check_docs</code>, <code>check_runtime_dir</code>, <code>parse_text</code></td><td><code>corpus_write</code>, <code>runs</code></td><td>DOC-33, DOC-44, DOC-50, DOC-62, DOC-N05, RC-30</td></tr>
+<tr><td><code>runs.py</code></td><td>문서 한 건(<code>doc_runs</code>)의 서비스 함수: 올리기, 에이전트 뒤처리, 문서 확인, 인력 요청 보기·거부, 목록 단계, 비기술 후보 승인.</td><td><code>upload</code>, <code>after_agent</code>, <code>confirm_docs</code>, <code>reject_staffing</code>, <code>approve_candidates</code>, <code>list_runs</code>, <code>RunError</code></td><td>D <code>agent</code>·<code>do_confirm</code>·<code>do_staffing</code>(거부)·<code>do_approval</code> 노드, <code>d_api</code>, <code>tools/studio_prep.py</code></td><td>DOC-24, DOC-56, DOC-60~63, DOC-71, DOC-79, DOC-82, DOC-84, UI-226, APP-36e, R1</td></tr>
+<tr><td><code>staffing.py</code></td><td>인력 요청: LLM 제안 → 코드 검사 → 담당자 검토 → 확정(코퍼스 HRQ 반영, 제품, <code>staffing_requests</code>, 공고 행 <code>pending_publish</code>, 레벨별 인원, 날짜 7개). 날짜는 LLM이 쓰지 않고 접수 마감에서 계산.</td><td><code>propose</code>, <code>validate</code>, <code>confirm</code>, <code>propose_jd</code>, <code>propose_cards</code>, <code>dates_from</code>, <code>next_posting_code</code>, <code>StaffingInvalid</code></td><td>D <code>do_staffing</code> 노드, <code>tools.propose_staffing_request</code>, <code>d_api</code>, <code>tools/seed_demo_postings.py</code>(<code>dates_from</code>)</td><td>DOC-40, DOC-71~73, DOC-77, DOC-83, DOC-84, DOC-90~92, R1, R4, R7</td></tr>
+<tr><td><code>posting.py</code></td><td>공고 본문: 생성 LLM → 코드 검사 → 검토 LLM. 게시할 때 코퍼스 판을 공고에 고정하고 <code>open</code>으로. 게시 뒤 나누기·레벨·인원을 바꾸지 못합니다.</td><td><code>draft</code>, <code>check</code>, <code>edit</code>, <code>publish</code>, <code>change_levels</code>, <code>PublishBlocked</code></td><td>D <code>draft_postings</code>·<code>do_publish</code> 노드, <code>d_api</code>(본문 수정·다시 생성)</td><td>DOC-94, DOC-96, DOC-97, DOC-99, DOC-101, DOC-103, R11, R1</td></tr>
+<tr><td><code>vocab.py</code></td><td>D 어휘 상수: algo 키 18개, 알고리즘 한글 이름 18개, 약점 태그 13개, 직무 코드 5개, 레벨 3개. 코퍼스·DB·프롬프트가 같은 값을 씁니다.</td><td>상수만</td><td><code>d/*</code>, <code>s1/*</code>, <code>grading/*</code>, <code>prompts/s1.py</code></td><td>DOC-40</td></tr>
+</table>
+
+<h3>2.5 <code>app/s0</code> — 1차 서류</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>pipeline.py</code></td><td>S0 노드 함수 묶음. 평가 대상 확인과 기재 부족 알림(평가 입력을 바꾸지 않음).</td><td><code>ingest</code>, <code>sparse_check</code>, <code>evaluate</code></td><td>S0 <code>ingest</code>·<code>sparse_check</code> 노드</td><td>APP-45, S0-05, S0-09, R6</td></tr>
+<tr><td><code>units.py</code></td><td>칸 나누기·요약(split_store): 확정본으로 한 번만, 100자 이상 항목만 가린 뒤 요약 → bge-m3 벡터. 요약이 두 번 걸리면 가린 원문(<code>original_fallback</code>).</td><td><code>build</code>, <code>units</code>, <code>embed</code></td><td>S0 <code>split_store</code> 노드, <code>retrieve</code>, <code>handoff</code></td><td>S0-02, S0-03, NF-35</td></tr>
+<tr><td><code>qualify.py</code></td><td>하드 필터: 필수 언어(표준 기술 ⊇ 공고 required), 관련 경력 개월로 신입·주니어·시니어, 공고에 없는 레벨이면 가장 가까운 레벨. 탈락시키지 않고 비고만.</td><td><code>run</code>, <code>career_months</code>, <code>band_of</code>, <code>nearest_level</code>, <code>has_languages</code></td><td>S0 <code>qualify</code> 노드</td><td>S0-06, S0-07, DOC-83, R8</td></tr>
+<tr><td><code>retrieve.py</code></td><td>칸마다 검색: 확정 검색 짝마다 BM25 ∥ bge-m3 → RRF. 칸을 이어 붙이지 않고, LLM 질의 재작성 없음. 근거는 tier 0·3, 공고 판 안에서만. 최종 근거마다 bge-reranker 점수를 참고로만 붙입니다(설정 <code>s0.rerank</code>, 실패면 <code>rerank_skipped</code>, 순위 불변).</td><td><code>run</code>, <code>pairs</code>, <code>requirement_to_resume</code>, <code>_rerank</code></td><td>S0 <code>retrieve</code> 노드</td><td>S0-10~17, S0-60, RC-47, R11</td></tr>
+<tr><td><code>score.py</code></td><td>요건별 평가: <code>screening_hr_v6</code> 프롬프트로 라벨·인용·결론(추천/비추천/보류)을 받고 코드가 검사한 뒤에만 저장. 걸리면 1회 다시, 결론만 걸리면 자동 보류. 점수 칸 없음.</td><td><code>build_blocks</code>, <code>render</code>, <code>check</code>, <code>evaluate</code>, <code>save</code></td><td>S0 <code>score</code> 노드</td><td>S0-20, S0-21, S0-25, S0-26, S0-30, LG-53, NF-35</td></tr>
+<tr><td><code>handoff.py</code></td><td>확정 합격자만 화상 1번(이력서 확인 목록)과 2번(인재상 결핍 가치) 재료를 만듭니다(HyDE + 행동 지표). 실패해도 응시를 막지 않습니다.</td><td><code>run</code></td><td>S0 <code>handoff</code> 노드</td><td>S0-50, S0-52, R5</td></tr>
+<tr><td><code>common.py</code></td><td>S0 공통: 이력서 읽기, 가림 낱말 목록(<code>Blind</code>), 공고 정보, 요건, 회사 문서 직접 읽기. 평가는 확정값만 읽고 개정 번호 등은 읽지 않습니다.</td><td><code>Blind</code>, <code>blind_for</code>, <code>load_resume</code>, <code>resume_block</code>, <code>posting_info</code>, <code>requirements</code></td><td>S0 노드 전부, <code>s2/context.py</code>, <code>s2/summary.py</code>, <code>s3/load.py</code></td><td>S0-09, S0-18, S0-53, APP-14, APP-16, APP-18, APP-44, NF-21, R5, R6</td></tr>
+<tr><td><code>board.py</code></td><td>1차 결정 화면(ADM-040) 데이터. 기본 화면에는 요건 ID·수치가 없고 상세에만. 지원 번호순 정렬뿐.</td><td><code>board</code></td><td><code>screens_api</code></td><td>S0-40, S0-41, S0-43, S0-45, R2, R10</td></tr>
+</table>
+
+<h3>2.6 <code>app/s1</code> — 코딩</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>session.py</code></td><td>코딩 응시 세션: 시작 조건, 1·2번 배정(L3 고정, 유형은 허용표 안, 서로 다른 유형), 남은 시간, 저장·제출·채점 큐, 시간 끝 자동 제출·잠금. 지원자 응답에는 지문·예제·상태만. 채점 중 진행(<code>progress</code>)은 케이스가 끝난 순서대로. 시험 모드·시험 지원 건 전용 모범 답안 채우기(정답 코드, 외부 모델이 쓴 코드 설명).</td><td><code>start</code>, <code>state</code>, <code>save_code</code>, <code>submit</code>, <code>grade_job</code>, <code>submission_view</code>, <code>finish_slot</code>, <code>expire_if_needed</code>, <code>wait_grading</code>, <code>demo_fill_allowed</code>, <code>demo_fill_code</code>, <code>demo_fill_note</code>, <code>CodingError</code></td><td><code>coding_api</code>, S1 <code>grade</code>·<code>assign_slot3</code>·<code>finalize</code>(<code>wait_grading</code>), <code>signals.coding_expire</code></td><td>CT-S03, CT-S04, CT-01, CT-29~31, CT-34, UI-153, UI-156, UI-159, APP-36e</td></tr>
+<tr><td><code>grade.py</code></td><td>1·2번 부분 점수 → 3번 기본 등급 + 경계 상향, 환산 점수, 화상 시작 난이도 구간. 코드만(LLM·검색 0건).</td><td><code>decide</code>, <code>base_grade</code>, <code>upgrade_signal</code>, <code>scaled</code>, <code>band</code>, <code>band_adjusted</code>, <code>gate</code></td><td>S1 <code>grade</code>·<code>finalize</code> 노드</td><td>CT-10, CT-17, R7, R8</td></tr>
+<tr><td><code>prepare.py</code></td><td>3번 준비 진입점. 에이전트판(기본)이 실패하면 지금 상태에서 규칙판이 이어서, 그래도 없으면 같은 등급 대체 문제. 경로를 <code>trace.path</code>(agent·rule·agent→rule)에 기록.</td><td><code>Prep.run</code>, <code>run_rule</code>, <code>agent_lead</code>(환경변수 <code>AGENT_LEAD_S1</code>)</td><td>S1 <code>assign_slot3</code> 노드</td><td>R7</td></tr>
+<tr><td><code>agent.py</code></td><td>3번 출제 에이전트 반복. 에이전트는 알고리즘 이름·약점 태그·문서 ID·검증 오류 코드만 보고, 등급·점수를 바꿀 수 없습니다.</td><td><code>run_agent</code>, <code>exec_tool</code>, <code>tool_defs</code></td><td><code>prepare.Prep</code></td><td>CT-A01, CT-A02, R7</td></tr>
+<tr><td><code>tools.py</code></td><td>3번 준비 도구 8개. 규칙판은 정해진 순서로, 에이전트판은 골라서 같은 도구를 부릅니다. 순서 위반(HyDE 없이 검색 등)·횟수·허용표 밖·시간 초과는 <code>Rejected</code>.</td><td><code>S1Tools</code>(<code>review_code</code>, <code>make_hyde</code>, <code>search_units</code>, <code>run_critic</code>, <code>write_problem</code>, <code>verify_problem</code>…), <code>Rejected</code></td><td><code>agent.py</code>, <code>prepare.py</code></td><td>CT-A01, CT-A03, CT-A05, R7</td></tr>
+<tr><td><code>choose.py</code></td><td>3번 유형 고르기(코드만): 틀린 문제가 있으면 검색 유형 ∩ 허용표 − 1·2번 유형, 안 겹치면 critic 필요. 모두 맞혔으면 허용표에서. 같은 입력이면 같은 유형.</td><td><code>pick_type</code>, <code>wrong_types</code>, <code>critic_needed</code></td><td><code>tools.S1Tools</code></td><td>CT-01, CT-14, CT-14a, CT-15</td></tr>
+<tr><td><code>retrieve.py</code></td><td>HyDE와 검색: 단위 코드 설명서(UNT-A)·JD 체크리스트를 RRF 상위 3으로 찾고, related를 따라 tier 3 공개 섹션만(문서당 2, 전체 6). 따라가기는 직군과 지원자 레벨(<code>applicant_level</code>: 1차 경력 판정, 없으면 공고 레벨이 하나일 때만)로 거릅니다(11-24). 이력서·지원자 코드는 질의에 넣지 않습니다.</td><td><code>make_hyde</code>, <code>search_units</code>, <code>follow_related</code>, <code>applicant_level</code>, <code>hit_types</code></td><td><code>tools.S1Tools</code></td><td>CT-13, CT-16, UI-267</td></tr>
+<tr><td><code>review.py</code></td><td>1·2번 리뷰, 3번 리뷰, critic. LLM은 의견만, 줄 번호·어휘·실패 그룹은 코드가 검사. LLM 호출 예산.</td><td><code>review_attempt</code>, <code>run_critic</code>, <code>attempt_facts</code>, <code>LlmBudget</code>, <code>BudgetExceeded</code></td><td><code>tools</code>, <code>finalize</code>, S1 <code>finalize</code> 노드, <code>generate</code>, <code>grading/author.py</code></td><td>CT-11, CT-18, R7</td></tr>
+<tr><td><code>generate.py</code></td><td>3번 즉석 출제: 작성(LLM) → 검증(실행기, 케이스 100개) → 고치기(LLM 1회) → 대체 문제. 생성기·검사기는 별도 프로세스에서 시간 제한.</td><td><code>write_problem</code>, <code>verify_problem</code>, <code>fix_problem</code>, <code>persist</code>, <code>use_fallback</code>, <code>VerifyResult</code></td><td><code>tools.S1Tools</code>, <code>grading/author.py</code></td><td>CT-02~05, CT-07, CT-08, CT-16, CT-21, R7</td></tr>
+<tr><td><code>sanitize.py</code></td><td>지원자 코드·설명 정리: 주석·문자열 속 자연어를 지우고(줄 번호 유지) 데이터 태그로 감쌉니다. 평가 지시 같은 문장은 관리자 경고로.</td><td><code>clean_code</code>, <code>clean_python</code>, <code>clean_java</code>, <code>suspect_phrases</code>, <code>wrap</code></td><td><code>review</code>, <code>finalize</code></td><td>CT-12</td></tr>
+<tr><td><code>finalize.py</code></td><td><code>finalize</code> 노드의 LLM 부분: 빠진 리뷰 채우기, 약점 요약 합본, 화상 시작 난이도(40/80 구간을 LLM이 ±5점까지만 조정, 코드가 자름), 결과 쓰기.</td><td><code>review_missing</code>, <code>merged_summary</code>, <code>band_result</code>, <code>write_result</code></td><td>S1 <code>finalize</code> 노드</td><td>CT-11, CT-33, CT-36, R7</td></tr>
+<tr><td><code>admin_view.py</code></td><td>관리자 코딩 결과 화면(ADM-034) 데이터: 등급, 케이스 판정, 정답 코드, 리뷰, 출제 이유. AI가 새로 쓰지 않습니다.</td><td><code>detail</code>, <code>grade_label</code></td><td><code>coding_api</code>(<code>coding-detail</code>)</td><td>CT-11b, CT-14b, CT-34, CT-35, UI-260, UI-266</td></tr>
+</table>
+
+<h3>2.7 <code>app/s2</code> — 화상 면접</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>toolbox.py</code></td><td>S2 도구 6개와 가드(1129줄, 가장 큼). 규칙판과 에이전트판이 같은 함수를 부릅니다. 기준(70점·CE 0.4·깊이·상한)은 여기 코드가 막고, 에이전트에게는 tier 1·2 본문을 돌려주지 않습니다. 꼬리 RAG-Fusion도 여기. 본 질문 검색은 k + 뺄 주제 수만큼 받아 쓴·닫힌 주제를 거른 뒤 k개로 자르고, 후보(<code>Run.cands</code>)는 문서마다 순위가 높은 섹션을 남기며 <code>chunk_ids</code>를 모읍니다(11-24).</td><td><code>Toolbox</code>(<code>prepare_topics</code>, <code>search_evidence</code>, <code>write_question</code>·<code>_write_question</code>, <code>ask_candidate</code>, <code>score_answer</code>, <code>allowed_next</code>, <code>_llm</code>, <code>_split_concepts</code>…), <code>Run</code>, <code>Turn</code></td><td>S2 <code>prepare</code>·<code>q*_score</code>·<code>tools</code>·<code>rule_*</code> 노드(<code>make_tb</code>), <code>agent_tools</code>, <code>rule_runner</code></td><td>IV-11, IV-40, IV-42, IV-56, IV-A02, IV-A04, IV-A09, FR-53, FR-79, FR-80, NF-21, R4, R5, R7</td></tr>
+<tr><td><code>agent_tools.py</code></td><td>에이전트가 보는 도구 6개의 정의(<code>TOOLS</code>, <code>SYSTEM</code>)와 실행. 한 번에 하나, 결과는 <code>&lt;data name="tool_result"&gt;</code>로 감쌈.</td><td><code>dispatch</code>, <code>result_for_agent</code></td><td>S2 <code>agent</code>·<code>tools</code> 노드</td><td>IV-A07, IV-A12, R7</td></tr>
+<tr><td><code>checks.py</code></td><td>질문 점검(코드 판정). 1·2번·본 질문은 금지어 + 글자 수, 꼬리는 문서 ID 지움 → NLI → 금지어 → 줄이기 → 코드 점검 → 고쳐 쓰기 1회 → 안전 틀 → 최종 가림. 상황 카드 점검도.</td><td><code>finalize_basic</code>, <code>finalize_tail</code>, <code>code_checks</code>, <code>card_checks</code>, <code>is_yes_no</code>, <code>strip_doc_ids</code>, <code>safe_frame</code>, <code>DOC_ID</code></td><td><code>toolbox</code>, <code>s2_graph</code>(<code>DOC_ID</code>)</td><td>FR-53, FR-77, IV-12, IV-41~43</td></tr>
+<tr><td><code>scoring.py</code></td><td>점수·분기·난이도를 코드로: 다음 질문 종류 표(<code>next_action</code>), 기술 점수, 기준선 근처. LLM·DB 호출 없음.</td><td><code>next_action</code>, <code>tech_score</code>, <code>near_line</code>, <code>band_up</code>, <code>band_down</code>, <code>apply_last_item_rule</code></td><td><code>toolbox</code>, <code>rule_runner</code>, <code>s3/judge.py</code></td><td>IV-20, IV-21, IV-24, IV-50, R3, R8</td></tr>
+<tr><td><code>rule_runner.py</code></td><td>규칙판: 도구를 정해진 순서로 부르는 얇은 경로. 에이전트판이 넘쳤을 때의 문항 단위 대체이고, 면접 마무리(기술 점수·세션 종료)도 여기.</td><td><code>next_rule_question</code>, <code>pending_turn</code>, <code>run_rule</code>, <code>finish</code></td><td>S2 <code>rule_make</code>·<code>finish</code> 노드</td><td>LG-57, IV-50, FR-80</td></tr>
+<tr><td><code>context.py</code></td><td>S2 입력 모으기(코딩 결과의 난이도·약점 요약, handoff)와 세션 만들기. 노드가 시작할 때 RDB에서 다시 읽습니다.</td><td><code>build_ctx</code>, <code>start_session</code>, <code>band_from_coding</code>, <code>GRAPH_VERSION_AGENT</code>/<code>_RULE</code></td><td>S2 <code>prepare</code>·<code>finish</code> 노드와 <code>make_tb</code></td><td>LG-11, IV-22, IV-23, NF-21, R5</td></tr>
+<tr><td><code>runstore.py</code></td><td>진행(<code>Run</code>)을 State에 넣을 요약으로 바꾸고 되돌림. 글은 넣지 않고 <code>interview_turn</code>에서 다시 읽습니다.</td><td><code>dump_run</code>, <code>load_run</code></td><td>S2 노드 전부</td><td>LG-10, LG-11, R6</td></tr>
+<tr><td><code>summary.py</code></td><td>화상 총평: 외부 LLM이 코드 점수를 받아 문장만. 꼬리(tier 1·2) 문항은 점수·종류만 넘기고, 합불 말은 막습니다.</td><td><code>build</code>, <code>save</code></td><td>S2 <code>finish</code> 노드</td><td>IV-59, LG-53, NF-21, R1, R4</td></tr>
+<tr><td><code>affect.py</code></td><td>감정 참고 수치: 문항별 7감정 평균 → PAD → 지표 5개(코드) → 설명 글(사내 모델, 도구 ≤2·LLM ≤3). 평가에 쓰지 않습니다.</td><td><code>record_item</code>, <code>compute</code>, <code>explain</code>, <code>run_batch</code>, <code>display</code></td><td>S2 <code>finish</code> 노드(<code>run_batch</code>), <code>media/peer.py</code>(<code>record_item</code>), <code>service/admin_view.py</code></td><td>FR-04b, IV-70, IV-72, R4, R6, R8</td></tr>
+<tr><td><code>local_models.py</code></td><td>서버 안 CE(bge-reranker-v2-m3, 분기에만)와 NLI(설정 <code>models.nli</code>, 비면 없음). 외부 호출 없음.</td><td><code>ce_score</code>, <code>nli</code></td><td><code>toolbox</code>, <code>checks</code>, <code>service/warmup.py</code></td><td>FR-81, IV-43, NF-06</td></tr>
+</table>
+
+<h3>2.8 <code>app/s3</code> — 종합 보고서 · 순위 · 최종 결정</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>load.py</code></td><td>지원 건 기록을 DB에서만 읽습니다(검색 없음). 빠진 단계는 flags, 판이 다르면 멈춤, 가림과 금지어 치환, 평가에 안 쓰는 값은 넣지 않음.</td><td><code>load</code>, <code>judge_facts</code>, <code>valid_ref_ids</code>, <code>EvidenceOtherVersion</code></td><td>S3 <code>load</code> 노드, <code>judge</code>, <code>verify</code></td><td>S3-01, S3-10, S3-11, S3-13, S3-14, S0-53, R4, R5, R6</td></tr>
+<tr><td><code>judge.py</code></td><td>보고서 만들기: judge 프롬프트·호출, 확인 필요 칸, 저장(새 행, <code>interview → report_ready</code>, 추천이면 <code>rank_request</code>), 지연 보고서. 401·403은 멈춤.</td><td><code>build_prompt</code>, <code>checks</code>, <code>save_report</code>, <code>make_report</code>, <code>JudgeFailed</code></td><td>S3 <code>judge</code>·<code>verify</code>·<code>report</code> 노드, <code>decide.py</code></td><td>S3-02, S3-12, S3-14, S3-16, S3-23, S3-32, S3-42, R2, R4, R10</td></tr>
+<tr><td><code>verify.py</code></td><td>judge 출력 코드 검사 V1~V10. 위반 사유가 있으면 호출자가 한 번만 다시 요청, 남으면 항목을 버리거나 결론 보류.</td><td><code>verify</code></td><td>S3 <code>verify</code> 노드, <code>judge</code></td><td>S3-02, S3-30, S3-31</td></tr>
+<tr><td><code>schemas.py</code></td><td>judge 출력 pydantic 스키마. 점수·등급 숫자 칸이 없습니다.</td><td><code>FinalJudge</code>, <code>Point</code>, <code>Ref</code>, <code>TalentItem</code></td><td><code>s3_graph</code>, <code>judge</code>, <code>verify</code></td><td>S3-20, S3-21, R3</td></tr>
+<tr><td><code>rank.py</code></td><td>추천 지원자 순위: 이진 삽입, 한 쌍을 두 번 묻고 엇갈리면 점수 순, 확정 패스. 공고별 잠금, 순위표는 쌓기만. 참고이고 결정은 사람.</td><td><code>process_next</code>, <code>insert_one</code>, <code>compare</code>, <code>finalize</code>, <code>current_ranking</code>, <code>run_pending</code></td><td>순위 그래프 <code>process</code>·<code>finalize</code> 노드</td><td>S3-54, S3-60, S3-62~66, S3-68, R1, R8</td></tr>
+<tr><td><code>decide.py</code></td><td>최종 결정: 열리는 조건, 결정 쌓기(당시 순위·사유 포함), 오래된 보고서·발표일 뒤 거절, 발표일 확정, 그리고 매일 작업 함수(보고서 재시도·순위 확정 패스·발표일 확정 신호).</td><td><code>decide</code>, <code>finalize_one</code>, <code>board</code>, <code>finalize_announced</code>, <code>rank_finalize_due</code>, <code>retry_missing_reports</code>, <code>DecisionError</code></td><td>S3 <code>save_final_decision</code> 노드, <code>screens_api</code>(<code>/api/admin/final</code>), <code>signals.daily</code></td><td>S3-03, S3-70, S3-73~75, S3-77a, S3-79, R1, R2, R10</td></tr>
+<tr><td><code>resume_source.py</code></td><td>보고서의 이력서 인용을 원문에서 찾아 보여 줍니다(관리자 화면 전용, 가린 자리를 되돌리지 않음). judge·점수 입력이 아닙니다.</td><td><code>for_report</code>, <code>locate</code>, <code>pattern</code></td><td><code>service/screens.py</code>(<code>s3_report</code>)</td><td>S3-24, UI-277, S0-53, R8</td></tr>
+</table>
+
+<h3>2.9 <code>app/rag</code> · <code>app/llm</code> · <code>app/prompts</code> — 공용 부품</h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>rag/search.py</code></td><td>검색 엔진 하나: 메타 필터 → BM25(kiwipiepy) ∥ bge-m3 → RRF(k=60). 판은 지원 건 → 공고에서 읽고, <code>application_id</code>가 없으면 예외. 꼬리용 <code>fused_search</code>. 다른 임베딩 모델의 벡터는 빼고 수를 남김. RRF 동점은 (BM25·벡터 중 더 좋은 순위, <code>chunk_id</code>)로 갈라 실행마다 같은 순서(11-24).</td><td><code>search</code>, <code>fused_search</code>, <code>Filters</code>, <code>Hit</code>, <code>posting_corpus_version</code>, <code>posting_forbid_words</code></td><td><code>s0/retrieve</code>, <code>s0/handoff</code>, <code>s0_graph</code>, <code>s1/retrieve</code>, <code>s2/toolbox</code></td><td>R11, IV-31, IV-42, LG-55, FR-79, RC-05, RC-12, RC-47, DOC-56, DOC-59a, DB-12</td></tr>
+<tr><td><code>rag/corpus_parse.py</code></td><td>코퍼스 마크다운 파서와 검증(META 한 줄, 섹션 = 청크).</td><td><code>parse_file</code>, <code>parse_dir</code>, <code>validate</code>, <code>Doc</code>, <code>Chunk</code></td><td><code>rag/loader</code>, <code>d/corpus_write</code>, <code>d/runs</code>, <code>d/verify</code></td><td>RC-30</td></tr>
+<tr><td><code>rag/loader.py</code></td><td>코퍼스 적재 명령(<code>python -m app.rag.loader</code>): 씨앗을 운영 폴더로 복사해 적재, 판 이름 필수·중복 불가, 청크마다 임베딩 모델 기록.</td><td><code>load</code>, <code>_stage_runtime</code>, <code>_embed</code></td><td>명령, <code>d/corpus_write</code>, <code>d/tools</code></td><td>DB-13, DB-20, DB-21</td></tr>
+<tr><td><code>llm/router.py</code></td><td>모든 LLM 호출이 지나는 곳. <code>min_tier</code> 1·2면 사내 Ollama만, 외부 직전에 금지어·개인정보 재검사, 호출마다 기록. <code>LLM_FAKE=1</code>일 때만 가짜.</td><td><code>call</code>, <code>call_agent</code>, <code>parse_json</code>, <code>LeakError</code>, <code>AuthError</code>, <code>RateLimited</code>, <code>ContextOverflow</code></td><td>LLM을 쓰는 파일 전부(<code>d</code>, <code>s0</code>, <code>s1</code>, <code>s2</code>, <code>s3</code>, <code>grading/author</code>, <code>orchestrator</code>)</td><td>LG-04, LG-05, LG-51, LG-61~63, IV-A04, IV-A05, IV-A08, NF-02, NF-25, NF-35, DB-81, R4</td></tr>
+<tr><td><code>llm/mask.py</code></td><td>가리기와 금지어 검사.</td><td><code>pii_terms</code>, <code>mask_pii</code>, <code>find_forbidden</code>, <code>mask_forbidden</code></td><td><code>router</code>, <code>s2_graph</code>, <code>s0/common</code>, <code>s2/checks</code>, <code>s2/toolbox</code>, <code>s3/*</code>, <code>tools/leak_check.py</code></td><td>R5, NF-02, FR-77</td></tr>
+<tr><td><code>llm/trace.py</code></td><td>LangSmith 추적. 보낼지는 환경변수, 무엇을 남길지는 설정 <code>tracing.langsmith_full</code>. 그래프 실행에 단계·번호 태그(<code>graph_config</code>), 개인정보는 넣지 않음.</td><td><code>graph_config</code>, <code>llm_run</code>, <code>enabled</code>, <code>full</code>, <code>startup_notice</code></td><td><code>router</code>, 그래프 시작·재개 클래스 전부, <code>main</code></td><td>LG-60, LG-61, NF-01, NF-52, NF-53, RC-24, R8</td></tr>
+<tr><td><code>llm/fake.py</code></td><td>시험용 가짜 LLM. 답변 속 <code>[[S:85]]</code>로 점수를 조종하고, 목적별 고정 틀을 돌려줍니다.</td><td><code>respond</code>, <code>agent</code>, <code>d_agent</code>, <code>s1_agent</code>, <code>s1_problem</code>, purpose <code>s1_demo_note</code> 응답</td><td><code>router</code>(<code>LLM_FAKE=1</code>일 때만)</td><td>LG-63, R1</td></tr>
+<tr><td><code>prompts/s0.py</code></td><td>S0 프롬프트. 1차 평가는 <code>screening_hr_v6</code>를 글자 그대로 복사한 파일을 읽습니다. 데이터 태그로 감쌈.</td><td><code>data</code>, 프롬프트 상수</td><td><code>s0/*</code>, <code>d/docgen</code>, <code>d/posting</code>, <code>d/staffing</code></td><td>R5, NF-08</td></tr>
+<tr><td><code>prompts/s1.py</code></td><td>S1 3번 준비 프롬프트(리뷰·HyDE·critic·출제·에디터·난이도). TRD에서 새로 씀. HyDE는 검색에만, 출제에는 tier 1·2 없음. 시험 모드 코드 설명 <code>DEMO_NOTE</code>도 여기.</td><td>프롬프트 상수(<code>DEMO_NOTE</code> 등)</td><td><code>s1/*</code>(<code>session.demo_fill_note</code> 포함), <code>grading/author</code></td><td>CT-11, CT-12, CT-16, CT-16b, R4, R5</td></tr>
+<tr><td><code>prompts/s2.py</code></td><td>S2 프롬프트(질문·평가·꼬리·카드·총평·감정 설명 등). <code>{{키}}</code> 치환, 기준은 도구 코드가 막음. 시험 모드 모범 답안 <code>SAMPLE_ANSWER_GROUNDED</code>와 문항별 안내 <code>SAMPLE_GUIDE</code>(11-25).</td><td><code>render</code>, <code>data</code>, 프롬프트 상수(<code>SAMPLE_ANSWER_GROUNDED</code>, <code>SAMPLE_GUIDE</code> 등)</td><td><code>s2/toolbox</code>, <code>s2/summary</code>, <code>s2/affect</code>, <code>orchestrator</code>(모범 답안)</td><td>R7, NF-08, IV-A12</td></tr>
+<tr><td><code>prompts/s3.py</code></td><td>S3 프롬프트(judge·rank). 입력은 tier 0·3과 가린 글, 숫자는 코드가 채움.</td><td><code>render</code>, <code>data</code>, <code>facts_json</code></td><td><code>s3/judge</code>, <code>s3/rank</code></td><td>R4, R5, S3-20</td></tr>
+</table>
+
+<h3>2.10 <code>app/service</code> · <code>app/jobs</code></h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>service/orchestrator.py</code></td><td>화상 오케스트레이터: S2 재개를 뒤에서 돌리고, 지원자 화면 상태를 체크포인트(+DB)에서 다시 계산. 마감 시각·실시간 전달·음성 캐시는 Redis(모든 키 TTL). 점수·근거는 지원자에게 내보내지 않음. 시험 모드·시험 지원 건(<code>is_test</code>)에서만 문항마다 모범 답안을 뒤에서 만듭니다(<code>_sample_job</code>, 실제 지원 건이면 모델을 부르지 않음): 평가와 같은 근거(<code>_sample_basis</code>: 1번 이력서 확인 목록, 2번 인재상 가치, 3~10번 평가 근거)로, 언제나 외부 모델(min_tier 3)에. 꼬리 근거를 외부로 보내는 것은 R4 예외 4번째(시험 모드 전용, 11-25). 개인정보 목록은 <code>_sample_pii</code>, 결과는 Redis에만.</td><td><code>Orchestrator</code>(<code>state</code>, <code>consent</code>, <code>prepare</code>, <code>device</code>, <code>answer</code>, <code>sweep_deadlines</code>, <code>sweep_confirms</code>, <code>tts_audio</code>, <code>_sample_job</code>, <code>_sample_basis</code>, <code>_sample_pii</code>, <code>sample</code>…), <code>edit_ratio</code></td><td><code>main.py</code>(화상 API 전부, <code>/api/test/interview/{aid}/sample/{item}</code>)</td><td>IV-80~82, IV-85, IV-88, IV-89, UI-175, UI-176, LG-18, LG-35, R4(예외 ④), R5, R6</td></tr>
+<tr><td><code>service/screens.py</code></td><td>화면용 읽기 뷰(DB 기록만): 지원 현황·알림·1차 결과·안내, 관리자 지원자 현황·면접 설정·종합 결과·S3 보고서·결과 목록.</td><td><code>my_applications</code>, <code>my_notifications</code>, <code>admin_applicants</code>, <code>admin_applicant</code>, <code>summary</code>, <code>s3_report</code>, <code>results_list</code></td><td><code>screens_api</code></td><td>LG-17, UI-05, UI-06, UI-104, UI-114, UI-134, UI-159b, UI-235, APP-41, OP-15, S3-03, R3, R6, R8</td></tr>
+<tr><td><code>service/admin_view.py</code></td><td>관리자 화상 결과(ADM-033) 읽기 뷰. 감독 로그·답변 출처·수정률·감정은 "참고" 칸에만, 검색 수치·문서 ID는 "상세"에만.</td><td><code>interview_result</code>, <code>turn_detail</code>, <code>card_signals</code></td><td><code>main.py</code>(<code>/api/admin/interviews</code>), <code>screens_api</code></td><td>LG-17, UI-274, UI-275, UI-279c, R6</td></tr>
+<tr><td><code>service/notices.py</code></td><td>결과 안내 4종(사이트 알림 + 이메일) 만들기·보내기 함수. 문구는 <code>config/notice_templates.yaml</code>, 같은 안내는 한 번만, 시험 모드는 <code>NOTICE_TEST_TO</code>로만.</td><td><code>send_for</code>, <code>create_due</code>, <code>deliver</code>, <code>due_applications</code>, <code>templates</code></td><td>안내 그래프 <code>send_notices</code> 노드, <code>signals.notices_due</code>(대상만), <code>screens</code></td><td>R2, OP-15</td></tr>
+<tr><td><code>service/retention.py</code></td><td>보관 기한 배치(그래프 밖): <code>retain_until</code> 채우기, 기한 지난 건 삭제(익명 행만 남김), <code>deletion_log</code>.</td><td><code>run</code>, <code>fill_retain_until</code>, <code>purge_application</code>, <code>purge_drafts</code></td><td><code>signals.daily</code></td><td>LG-44, DB-74, APP-21, APP-36, APP-46, R8, R10</td></tr>
+<tr><td><code>service/test_clock.py</code></td><td>시험 모드 '다음 날짜로 넘기기': 날짜 7개와 보관 기한을 같은 만큼 당기고 기록한 뒤 <code>signals.daily</code>를 한 번. 앞 단계 작업이 남으면 거절. 상태는 바꾸지 않음.</td><td><code>advance</code>, <code>shift_to</code>, <code>next_step</code>, <code>busy</code>, <code>daily_runner</code>, <code>AdvanceRefused</code></td><td><code>d_api</code>(<code>advance</code>), <code>tools/studio_prep.py</code>(<code>at</code>)</td><td>OP-09, OP-09a, UI-236, DB-52, DB-57, R2</td></tr>
+<tr><td><code>service/delays.py</code></td><td>날짜가 지났는데 처리가 남은 공고를 "처리 지연"으로 보임(읽기만, 기록에서 계산).</td><td><code>posting_delays</code>, <code>view</code></td><td><code>d_api</code>(공고 목록)</td><td>OP-08, R2, R8</td></tr>
+<tr><td><code>service/embed_check.py</code></td><td>문서와 질의의 임베딩 모델이 다르면 섞지 않습니다. 검색은 다른 모델 벡터를 빼고, S0은 멈춤.</td><td><code>query_model</code>, <code>same_model</code>, <code>check_corpus</code>, <code>EmbedModelMismatch</code></td><td><code>rag/search</code>, <code>s0/retrieve</code></td><td>RC-47, R11</td></tr>
+<tr><td><code>service/warmup.py</code></td><td>서버가 뜰 때 서버 안 모델(STT·얼굴·CE 등)을 미리 올립니다. 실패해도 서버는 뜸.</td><td><code>start</code></td><td><code>main.py</code></td><td>—</td></tr>
+<tr><td><code>jobs/celery_app.py</code></td><td>Celery 앱과 beat 예약. 브로커는 <code>REDIS_URL</code>, 간격은 <code>jobs.tick_seconds</code>.</td><td><code>daily_task</code></td><td><code>celery -A app.jobs.celery_app worker --pool=solo -B</code></td><td>LG-03, R2</td></tr>
+<tr><td><code>jobs/signals.py</code></td><td>날짜 신호: T+7 시작, T+14 확정, 응시 시간 끝, T+35 불참, 안내 시각. 그래프를 시작·재개만 하고, 여러 번 돌아도 결과가 같습니다. 429는 지수 백오프로 다시 시작.</td><td><code>daily</code>, <code>screen_start</code>, <code>screen_due</code>, <code>coding_expire</code>, <code>no_show</code>, <code>notices_due</code></td><td><code>celery_app.daily_task</code>, <code>test_clock.advance</code></td><td>LG-40, CT-31, NF-35, R2</td></tr>
+</table>
+
+<h3>2.11 <code>app/applications</code> · <code>app/accounts</code> · <code>app/ingest</code> · <code>app/skills</code></h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>applications/service.py</code></td><td>지원서: 초안 → PDF 추출 → 확인·수정 → 제출(서버 재검사·이력서 표 적재) → 마감 전 수정(개정 사본) → 잠금 → 철회(철회 그래프 시작). 인적사항은 <code>candidate_pii</code>에만.</td><td><code>create_draft</code>, <code>save_draft</code>, <code>extract_pdf</code>, <code>check</code>, <code>submit</code>, <code>revise</code>, <code>withdraw</code>, <code>postings</code>, <code>AppError</code></td><td><code>accounts_api</code>, <code>withdraw_graph</code>, <code>service/retention</code>, <code>service/screens</code></td><td>APP-10, APP-11, APP-13, APP-17~21, APP-36, APP-40, APP-42, DOC-98, UI-102, R8</td></tr>
+<tr><td><code>applications/validate.py</code></td><td>입력 검증: 웹 양식과 PDF 추출값에 같은 규칙, NFC 정규화, 오류를 모아 한 번에. 반려는 막고 경고는 막지 않음.</td><td><code>validate</code>, <code>err</code>, <code>low_quality</code>, <code>placeholder</code></td><td><code>applications/service</code></td><td>APP-01, APP-02, APP-31, APP-33, APP-T02</td></tr>
+<tr><td><code>accounts/service.py</code></td><td>지원자 계정: 이메일 가입·로그인·내 정보, Google 로그인(OAuth + PKCE), 시험 지원자. 오류 문구는 계정 존재 여부를 알리지 않음.</td><td><code>signup</code>, <code>login</code>, <code>update</code>, <code>change_password</code>, <code>leave</code>, <code>google_login_or_pending</code>, <code>google_complete</code>, <code>test_account</code>, <code>Provider</code></td><td><code>accounts_api</code></td><td>UI-110, UI-115</td></tr>
+<tr><td><code>ingest/pdf_parse.py</code></td><td>지원서 PDF(정돌테크 양식 4쪽) → 확정값 JSON: PyMuPDF 글자 층, 없는 쪽은 서버 안 OCR(rapidocr), 구역 규칙 파서. 인적사항은 규칙 파서만, 최대 50쪽.</td><td><code>parse_pdf</code>, <code>read_items</code>, <code>validate</code>, <code>_parse_*</code>, <code>PdfError</code></td><td><code>applications/service.extract_pdf</code>, <code>main.py</code>(<code>/api/test/resume-pdf</code>), <code>tools/pdf_eval.py</code></td><td>NF-06</td></tr>
+<tr><td><code>ingest/resume_to_db.py</code></td><td>PDF로 읽은 지원서를 DB로(시험 경로). 인적사항은 <code>candidate_pii</code>에만, 새 건은 <code>submitted</code>, 시험 모드만 화상 대기로 시드.</td><td><code>ingest</code>, <code>seed_s2_inputs</code>, <code>IngestError</code></td><td><code>main.py</code>(<code>/api/test/resume-pdf</code>)</td><td>DB-61, APP-36</td></tr>
+<tr><td><code>skills/link.py</code></td><td>표준 기술 연결 규칙 한 곳: 나누기·떼고 맞추기·비교, 우대 기술 맞추기. LLM·유사도로 추측하지 않음.</td><td><code>split_tokens</code>, <code>match</code>, <code>match_preferred</code>, <code>write_resume_skills</code>, <code>relink_all</code>, <code>Dictionary</code></td><td><code>applications/service</code>, <code>d/staffing</code>, <code>ingest/resume_to_db</code>, <code>s0/qualify</code>, <code>skills/service</code>, <code>tools/relink_skills.py</code>, <code>tools/seed_demo.py</code></td><td>APP-36, APP-36a~e, DOC-84</td></tr>
+<tr><td><code>skills/service.py</code></td><td>기술 사전 관리: 목록·검색, 이름 → <code>skill_id</code>, 미등록 토큰 등록·별칭(DB에만, 씨앗 파일은 그대로).</td><td><code>catalog</code>, <code>lookup</code>, <code>resolve_names</code>, <code>unregistered</code>, <code>register</code>, <code>link_alias</code>, <code>posting_skills</code></td><td><code>d_api</code>(<code>/api/admin/skills*</code>), <code>d/runs</code>, <code>d/staffing</code></td><td>APP-36c, APP-36e, DOC-83, UI-226</td></tr>
+</table>
+
+<h3>2.12 <code>app/grading</code> · <code>app/media</code> · <code>app/tts</code></h3>
+<table class="files">
+<tr><th style="width:14%">파일</th><th style="width:28%">역할</th><th style="width:20%">주요 함수·클래스</th><th style="width:22%">어디서 쓰나</th><th style="width:16%">관련 요구·규칙</th></tr>
+<tr><td><code>grading/runner.py</code></td><td>서버 채점 실행기(격리 컨테이너 없음, 시험 판 경고). Python·Java, 입출력형·함수형, 케이스별 제한 시간, 그룹 안 시간 초과면 남은 케이스 skipped. 실행 부분을 이 파일에 모음.</td><td><code>grade</code>(<code>on_case</code> 콜백: 케이스 하나가 끝날 때마다 판정을 알림, 화면 게이지용), <code>Prepared</code>(<code>run</code>), <code>same</code>, <code>normalize</code></td><td><code>s1/session</code>(채점 큐), <code>s1/generate</code>(검증)</td><td>NFR-CT-01, CT-34, R8</td></tr>
+<tr><td><code>grading/loader.py</code></td><td>문제 은행 씨앗 21개 적재(<code>app/grading/problems.json</code>, 실행 중 <code>reference/</code>를 읽지 않음)와 허용표 v2 넣기. 비공개 케이스는 씨앗에서 결정적으로 다시 만듦.</td><td><code>load_seed</code>, <code>load_allowed_v2</code>, <code>seed_problems</code>, <code>make_input</code></td><td>코드 안에서 부르는 곳을 찾지 못함(손으로 부르는 적재 함수로 보임, 부록 참고)</td><td>NFR-CT-05, CT-14a, CT-34, R10</td></tr>
+<tr><td><code>grading/author.py</code></td><td>AI 문제 작성기 명령(시험 전에만). 만든 문제는 3번 즉석 출제와 같은 검증을 통과해야 풀에 들어가고, 실패하면 최대 2회 다시 쓴 뒤 버림. <code>data/author_log.jsonl</code>.</td><td><code>run</code>, <code>author_one</code>, <code>plan_fill</code>, <code>main</code></td><td><code>python -m app.grading.author</code></td><td>CT-01, CT-09</td></tr>
+<tr><td><code>media/peer.py</code></td><td>WebRTC 허브(aiortc): 답변 구간 음성만 메모리에서 VAD → STT, 영상은 표본만 얼굴 워커로. DataChannel로 답변 시작·끝·탭 숨김. 서버 타이머가 무응답·시간 초과를 마감.</td><td><code>MediaHub</code>(<code>handle_offer</code>, <code>on_question</code>, <code>submit_answer</code>, <code>identity_result</code>…), <code>PeerSession</code></td><td><code>main.py</code>(<code>/webrtc/offer</code>)</td><td>IV-03, IV-70, IV-72, IV-85, IV-86, IV-88, FR-01, FR-03, LG-18, UI-178, R6</td></tr>
+<tr><td><code>media/stt.py</code></td><td>서버 안 faster-whisper. 힌트 낱말은 <code>config/stt_hotwords.txt</code>. 인식 직후 버퍼를 버림.</td><td><code>transcribe</code></td><td><code>peer</code>, <code>warmup</code></td><td>IV-86, NF-06</td></tr>
+<tr><td><code>media/vad.py</code></td><td>음성 구간 검출(에너지 + 적응형 잡음 바닥). 메모리에서만.</td><td><code>Segmenter</code></td><td><code>peer</code></td><td>IV-86</td></tr>
+<tr><td><code>media/face.py</code></td><td>얼굴 워커(DeepFace): 본인 확인, 감독 로그 3종, 감정 표본. 나이·성별·인종은 부르지 않고, 결과는 점수에 넣지 않음.</td><td><code>verify_identity</code>, <code>detect_faces</code>, <code>emotion</code>, <code>Proctor</code></td><td><code>peer</code>, <code>screens_api</code>(<code>frame-check</code>, <code>identity</code>), <code>warmup</code></td><td>FR-01, FR-04~06, FR-08, IV-03, IV-70~72, UI-178, R6</td></tr>
+<tr><td><code>tts/provider.py</code></td><td>면접관 음성 호출 한 곳. 제공사·요금제는 설정, 보내는 것은 점검을 통과한 최종 질문 글뿐. 실패하면 글만 보이고 계속.</td><td><code>speak</code>, <code>set_backend</code>, <code>TtsError</code></td><td><code>service/orchestrator</code>, <code>tools/stt_bench.py</code></td><td>IV-80, IV-81, R4</td></tr>
+</table>
+
+<!-- ============================================================ 3 -->
+<h2 class="pb">3. 일이 생기면 먼저 여는 곳</h2>
+<table>
+<tr><th style="width:34%">이런 일</th><th>먼저 열 파일</th></tr>
+<tr><td>꼬리 질문이 이상하다</td><td><code>app/s2/toolbox.py</code> <code>_write_question</code>(만들기)·<code>_split_concepts</code>(RAG-Fusion 개념), <code>app/prompts/s2.py</code>(글), <code>app/s2/checks.py</code> <code>finalize_tail</code>(점검·고쳐 쓰기). 재측정 결과 보기는 <code>tools/tail_view.py</code></td></tr>
+<tr><td>다음 질문 종류(꼬리·재질문·새 주제)가 왜 그렇게 정해졌나</td><td><code>app/s2/scoring.py</code> <code>next_action</code>, 기준값 <code>config/settings.yaml</code> <code>s2.pass_score</code>·<code>fail_score</code>·<code>ce_min</code>·<code>max_tail_depth</code></td></tr>
+<tr><td>에이전트가 규칙판으로 넘어갔다</td><td><code>app/graph/s2_graph.py</code> <code>agent_node</code>(상한 검사), State의 <code>flags</code>(<code>agent_*_limit</code>, <code>agent_error:…</code>), 설정 <code>agent.*</code></td></tr>
+<tr><td>기준값을 바꾸려면</td><td><code>config/settings.yaml</code>(코드에 숫자 없음, R8). 합격 기준선은 DB 표 <code>hiring_policy</code>·<code>gate_coding_by_grade</code></td></tr>
+<tr><td>상태가 왜 바뀌었나</td><td>해당 그래프의 코드 노드: S0 <code>save_screen_decision</code>·<code>expire_no_eval</code>, S1 <code>finalize</code>, S2 <code>prepare</code>·<code>wait_staff</code>, S3 <code>report</code>(→ <code>s3/judge.save_report</code>)·<code>save_final_decision</code>, D <code>do_publish</code>, 마감·철회 그래프. DB 기록은 <code>status_transitions</code></td></tr>
+<tr><td>날짜가 됐는데 아무 일도 없다</td><td><code>app/jobs/signals.py</code> <code>daily</code>와 각 신호 함수, 대상 뷰(<code>v_screen_start_due</code>, <code>v_screen_due</code>, <code>v_final_due</code>, <code>v_notice_due</code>), 관리자 "처리 지연"은 <code>app/service/delays.py</code></td></tr>
+<tr><td>재개(Resume)가 거절된다</td><td><code>app/graph/runner.py</code> <code>S2Runner.resume</code>(형식·phase·판), <code>app/graph/schemas.py</code>. D·S0·S1·S3는 각 <code>*Graphs</code> 클래스</td></tr>
+<tr><td>외부 LLM으로 무엇이 나갔나 / LeakError</td><td><code>app/llm/router.py</code> <code>call</code>·<code>_external</code>, <code>app/llm/mask.py</code>, 호출 기록 표(<code>interview_llm_call</code> 등), <code>tools/leak_check.py</code></td></tr>
+<tr><td>검색 결과가 이상하다</td><td><code>app/rag/search.py</code> <code>search</code>·<code>_where</code>, 설정 <code>search.*</code>·<code>s2.search_k</code>, 단계별 질의는 <code>s0/retrieve.py</code>, <code>s1/retrieve.py</code>, <code>s2/toolbox.py</code> <code>search_evidence</code></td></tr>
+<tr><td>검색 품질을 숫자로 비교하고 싶다(검색·코퍼스를 바꾼 뒤)</td><td><code>tools/retrieval_eval.py</code>(recall@k·hit@1·MRR·nDCG, 읽기 전용), 묶음 <code>data/retrieval_eval/eval_set_v1.json</code>(<code>tools/retrieval_eval_build.py</code>로 만듦, 정답은 계정주 검토 전 초안). 꼬리 RAG-Fusion 끔·켬 비교는 <code>tools/fusion_compare/</code></td></tr>
+<tr><td>같은 질의인데 검색 순서가 실행마다 다르다</td><td><code>app/rag/search.py</code> <code>search</code>의 동점 가르기(<code>best</code>, <code>chunk_id</code>), 시험 <code>tests/test_search.py</code> <code>test_RC_tied_rrf_scores_have_a_fixed_order_across_processes</code></td></tr>
+<tr><td>1차 근거의 재정렬 점수가 비었다</td><td><code>app/s0/retrieve.py</code> <code>_rerank</code>, 설정 <code>s0.rerank</code>, 평가의 <code>fallbacks</code>에 <code>rerank_skipped</code></td></tr>
+<tr><td>시험 모드 화상 모범 답안이 이상하다</td><td><code>app/service/orchestrator.py</code> <code>_sample_job</code>·<code>_sample_basis</code>, <code>app/prompts/s2.py</code> <code>SAMPLE_ANSWER_GROUNDED</code>·<code>SAMPLE_GUIDE</code>, 시험 <code>tests/test_sample_answer.py</code></td></tr>
+<tr><td>코딩 채점 게이지·모범 답안 채우기가 이상하다</td><td><code>app/web/coding.html</code>(게이지 대기열, <code>demoFill</code>), <code>app/s1/session.py</code> <code>submission_view</code>·<code>demo_fill_*</code>, <code>app/grading/runner.py</code> <code>on_case</code></td></tr>
+<tr><td>1차 평가 결론이 이상하다</td><td><code>app/s0/score.py</code> <code>check</code>·<code>evaluate</code>, 프롬프트 <code>app/prompts/s0.py</code>, 하드 필터 <code>app/s0/qualify.py</code></td></tr>
+<tr><td>코딩 3번 문제가 대체 문제로 나왔다</td><td><code>app/s1/prepare.py</code>(경로), <code>coding_result.s1_trace</code>·<code>coding_attempt.assigned_reason</code>, 도구 거절은 <code>app/s1/tools.py</code>, 검증 실패는 <code>app/s1/generate.py</code> <code>verify_problem</code></td></tr>
+<tr><td>채점 결과가 이상하다</td><td><code>app/grading/runner.py</code> <code>grade</code>, 설정 <code>coding.*</code>, 채점 큐 <code>app/s1/session.py</code> <code>grade_job</code></td></tr>
+<tr><td>보고서 글이 이상하거나 지연 보고서가 됐다</td><td><code>app/s3/judge.py</code>, <code>app/s3/verify.py</code>(V1~V10), 입력 <code>app/s3/load.py</code> <code>judge_facts</code>, 프롬프트 <code>app/prompts/s3.py</code></td></tr>
+<tr><td>D 문서 편입이 보류(held)됐다</td><td><code>doc_runs.hold_reason</code>, <code>doc_tool_calls</code> 표, <code>app/d/agent.py</code> <code>exec_tool</code>, 도구 거절 사유는 <code>app/d/tools.py</code></td></tr>
+<tr><td>공고 본문이 게시되지 않는다</td><td><code>app/d/posting.py</code> <code>check</code>·<code>publish</code>, API 409 코드(<code>PUBLISH_NOT_WAITING</code>, <code>POSTING_BODY_BLOCKED</code>)는 <code>app/api/d_api.py</code></td></tr>
+<tr><td>안내 메일이 안 갔다</td><td><code>app/service/notices.py</code>(<code>NOTICE_TEST_TO</code>, SMTP 환경변수), <code>applicant_notice</code> 표, 문구 <code>config/notice_templates.yaml</code></td></tr>
+<tr><td>음성 인식이 틀린다</td><td><code>app/media/stt.py</code>, 설정 <code>stt.*</code>, 힌트 <code>config/stt_hotwords.txt</code>, 비교 도구 <code>tools/stt_bench.py</code></td></tr>
+<tr><td>지원서 PDF가 잘못 읽힌다</td><td><code>app/ingest/pdf_parse.py</code>, 정확도 도구 <code>tools/pdf_eval.py</code></td></tr>
+<tr><td>기술이 사전에 안 잡힌다</td><td><code>app/skills/link.py</code> <code>match</code>, 관리자 화면의 미등록 목록(<code>skills/service.unregistered</code>), <code>tools/relink_skills.py</code></td></tr>
+<tr><td>화면에 값이 비어 있다</td><td>지원자·관리자 화면은 <code>app/service/screens.py</code>, 화상 결과는 <code>app/service/admin_view.py</code>, 화상 진행 상태는 <code>app/service/orchestrator.py</code> <code>state</code>. 화면 스크립트 오류는 <code>tools/page_smoke.py</code></td></tr>
+<tr><td>표·칸을 더해야 한다</td><td>코드를 쓰지 말고 멈춰서 묻기(R9). 승인되면 <code>migrations/sql/NNNN_*.sql</code> + <code>NNNN_down.sql</code> + 왕복 시험(<code>tests/test_migrations.py</code>)</td></tr>
+<tr><td>Studio에서 그래프 하나만 돌리고 싶다</td><td><code>app/studio.py</code>, <code>interview/STUDIO-MANUAL.md</code>, 준비 도구 <code>tools/studio_prep.py</code></td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 class="pb">4. tools · migrations · config</h2>
+<h3>4.1 <code>tools/</code> — 운영·개발 도구</h3>
+<table class="files">
+<tr><th style="width:20%">파일</th><th>하는 일</th><th style="width:28%">쓰는 법·주의</th></tr>
+<tr><td><code>migrate.py</code></td><td>migration 실행기(<code>up</code>·<code>down</code>·<code>roundtrip</code>·<code>status</code>). 적용 번호를 <code>schema_migrations</code>에 기록.</td><td>인자 없는 <code>down</code>은 전체 삭제. 데모·시험 DB에는 <code>up</code>만</td></tr>
+<tr><td><code>load_seed.py</code></td><td>표준 기술 사전 씨앗(<code>seed/skills.json</code>) 적재. 다시 돌려도 행이 늘지 않고, 화면에서 등록한 행은 지우지 않음.</td><td><code>python tools/load_seed.py seed/skills.json</code></td></tr>
+<tr><td><code>relink_skills.py</code></td><td>이미 적재한 이력서의 기술을 다시 연결, <code>--fixtures</code>는 DB에 쓰지 않고 연결 비율만 잼.</td><td>DB에 씀(기본)</td></tr>
+<tr><td><code>seed_demo.py</code></td><td>데모 시드: 관리자 계정 하나, 가상 지원자를 화상 대기(<code>coding</code>) 상태로.</td><td>설명문이 옛 것(부록)</td></tr>
+<tr><td><code>seed_demo_postings.py</code></td><td>채용 홈에 접수 중인 데모 공고 2개를 더함(날짜는 <code>staffing.dates_from</code>).</td><td>데모 DB에만</td></tr>
+<tr><td><code>studio_prep.py</code></td><td>Studio 준비: <code>ids</code>(읽기만)·<code>doc</code>·<code>staffing</code>·<code>at</code>(날짜 이동)·<code>coding</code>.</td><td>쓰기 명령은 데모 DB를 바꿈</td></tr>
+<tr><td><code>leak_check.py</code></td><td>외부 호출 누출 점검: 점검 뷰, tier 1·2 외부 기록, TTS로 나간 글, Redis TTL, S0·S1·S3 기밀 외부 뷰. 종료 코드 0/1.</td><td>DB 기록만 봄(본문은 저장하지 않음)</td></tr>
+<tr><td><code>redis_ttl_check.py</code></td><td>TTL 없는 Redis 키 0개, 기밀 본문 0건(LG-18).</td><td></td></tr>
+<tr><td><code>page_smoke.py</code></td><td>모든 화면을 헤드리스 브라우저로 열어 자바스크립트 오류를 봄.</td><td>시험 모드 서버 필요, 데모 DB에 시험 계정 생김</td></tr>
+<tr><td><code>pdf_eval.py</code></td><td>지원서 PDF 19건 추출값을 정답 JSON과 칸별로 대조.</td><td><code>-v</code></td></tr>
+<tr><td><code>stt_bench.py</code></td><td>STT 설정(모델 × 힌트 × beam)을 합성 음성으로 비교(CER·용어 적중·시간).</td><td>Windows 음성 합성</td></tr>
+<tr><td><code>make_ko_wav.ps1</code></td><td>Windows 한국어 음성(Heami)으로 WAV를 만드는 PowerShell 스크립트(시험·벤치용).</td><td></td></tr>
+<tr><td><code>remeasure_summary.py</code></td><td>13단계 재측정 결과(<code>data/remeasure/*.json</code>)를 표와 <code>summary.json</code>으로.</td><td></td></tr>
+<tr><td><code>tail_view.py</code></td><td>재측정 결과의 꼬리 질문을 직전 질문·답변과 나란히 출력.</td><td></td></tr>
+<tr><td><code>retrieval_eval_build.py</code></td><td>검색 평가 묶음(<code>data/retrieval_eval/eval_set_v1.json</code>, 사례 53개) 만들기. 정답은 코퍼스 메타데이터에서 기계적으로 뽑음(사람이 고른 것 아님), 질의는 데모 DB 실제 글 + 코퍼스 규칙 질의.</td><td>읽기 전용, LLM·임베딩 없음. <code>--db</code></td></tr>
+<tr><td><code>retrieval_eval.py</code></td><td>묶음을 공용 <code>search()</code>에 그대로 넣어 recall@k·hit@1·MRR·nDCG@k를 잼. 결과는 <code>data/retrieval_eval/&lt;이름&gt;/results.json·summary.md</code>.</td><td>읽기 전용 연결, LLM 없음(질의 임베딩만), 추적 끔. <code>--fusion</code>·<code>--exact-vector</code>는 프로세스 안에서만</td></tr>
+<tr><td><code>fusion_compare/run_compare.py</code></td><td>꼬리 RAG-Fusion 끔 vs 켬 비교(실제 측정 답변 10건, 검색·꼬리 질문). 결과 <code>data/fusion_compare/&lt;날짜&gt;/raw/</code>.</td><td>실제 모델(꼬리라 사내 qwen3:8b), 시험 DB에 측정용 행을 씀</td></tr>
+<tr><td><code>fusion_compare/summarize.py</code></td><td><code>raw/*.json</code> → <code>summary.json</code>·<code>summary.md</code>(끔·켬 나란히).</td><td>LLM·DB 없음</td></tr>
+<tr><td><code>fusion_compare/myseed.py</code></td><td>비교용 시드: 다른 시험과 부딪치지 않게 따로 공고 코드로 지원 건을 만듦(<code>conftest.seed_case</code>와 같은 행).</td><td>시험 DB에 씀</td></tr>
+<tr><td><code>test_record.py</code></td><td>pytest를 돌리고 <code>data/test_runs/</code>에 출력·JUnit을 남기고 <code>data/test_records.md</code>에 한 줄 더함.</td><td>환경변수는 부른 쪽 것 그대로</td></tr>
+</table>
+
+<h3>4.2 <code>migrations/sql/</code> — 스키마(올리기 + 되돌리기 한 쌍)</h3>
+<table class="files">
+<tr><th style="width:24%">파일</th><th>내용(파일 첫머리 설명)</th></tr>
+<tr><td><code>0001_s2_core.sql</code></td><td>S2 수직 조각 핵심 표: 제품·코퍼스 판·문서·청크(pgvector), 공고, 지원자·인적사항·지원 건·상태 전이 트리거, 이력서, 동의, handoff, 코딩 결과, 면접 세션·문항·근거·평가·결과, 감독 로그, 호출 기록, 관리자 계정·알림.</td></tr>
+<tr><td><code>0002_affect.sql</code></td><td>감정 참고 수치 표(축, PAD 좌표표·지표 식 판, 문항·면접 값, 설명 글). 해석 낱말은 CHECK로 거부, 평가 뷰는 읽지 않음(R6).</td></tr>
+<tr><td><code>0003_notice_retention.sql</code></td><td>안내(<code>applicant_notice</code>, <code>v_notice_due</code>)와 보관(<code>deletion_log</code>, <code>v_retention_due</code>, <code>purged_at</code>·<code>end_status</code>).</td></tr>
+<tr><td><code>0004_s3.sql</code></td><td>S3 보고서·근거·호출 기록, 순위 요청·비교·순위표, 최종 결정, <code>hiring_policy</code>·<code>gate_coding_by_grade</code>, <code>coding_result.q3_grade</code>, 보고서 판.</td></tr>
+<tr><td><code>0005_headcount.sql</code></td><td><code>job_postings.headcount</code>(모집 인원).</td></tr>
+<tr><td><code>0006_s0.sql</code></td><td>S0 표: 검색 짝, 이력서 검색 단위, 평가·라벨·근거, 결정(쌓기만), <code>v_screen_start_due</code>·<code>v_screen_due</code>, <code>required_langs</code>.</td></tr>
+<tr><td><code>0007_screening_calls.sql</code></td><td>S0·handoff 외부 호출 기록 <code>screening_llm_call</code>과 기밀 외부 점검 뷰.</td></tr>
+<tr><td><code>0008_accounts_application.sql</code></td><td>지원자 계정, 지원서 초안(<code>application_drafts</code>), 개정 사본(<code>resume_revisions</code>), 검증 기록, 진행 중 지원 하나 제약.</td></tr>
+<tr><td><code>0009_doc_agent.sql</code></td><td>D: <code>doc_runs</code>, <code>doc_tool_calls</code>, 인력 요청, 레벨별 인원(<code>posting_levels</code>), 번역 캐시, 코퍼스 잠금·쓰기 기록, <code>v_search_chunks</code>, 공고 날짜 순서 트리거.</td></tr>
+<tr><td><code>0010_coding.sql</code></td><td>S1: 알고리즘 유형·등급 허용표, 문제·케이스·오답 통계, 응시 시도·제출·채점 큐·리뷰, 코딩 세션·결과 칸 추가.</td></tr>
+<tr><td><code>0011_s1_llm.sql</code></td><td>S1 3번 준비 호출 기록 <code>coding_llm_call</code>(쌓기만), 생성 문제 색인.</td></tr>
+<tr><td><code>0012_r10_guards.sql</code></td><td>쌓기만(R10) 트리거(호출 기록·삭제 기록·코퍼스 판·쓰기 기록), 게시 뒤 공고 잠금(DB-52), 확인된 문서의 청크 글 고정.</td></tr>
+<tr><td><code>0013_test_clock_checks.sql</code></td><td>날짜 넘기기 기록 <code>test_clock_advances</code>(<code>app.test_advance=on</code>일 때만), 점검 뷰 <code>v_card_unknown_jdc</code>.</td></tr>
+<tr><td><code>0014_skills.sql</code></td><td>표준 기술 표 6개(<code>skills</code>, <code>skill_aliases</code>, <code>skill_field_map</code>, <code>posting_skills</code>, <code>resume_skills</code>, <code>resume_skill_items</code>), <code>v_unregistered_skills</code>, 게시 뒤 잠금 넓히기.</td></tr>
+</table>
+<p class="small">번호마다 <code>NNNN_down.sql</code>이 짝으로 있습니다(R9). 실행은 <code>tools/migrate.py</code>, 왕복 시험은 <code>tests/test_migrations.py</code>(임시 DB).</p>
+
+<h3>4.3 <code>data/</code> 폴더 메모(코드가 아니라 실행 결과·운영 파일)</h3>
+<table class="files">
+<tr><th style="width:24%">폴더</th><th>내용</th></tr>
+<tr><td><code>data/corpus/</code></td><td>운영 코퍼스 폴더(<code>corpus.runtime_dir</code>). 씨앗을 복사해 적재하고, D 문서 편입은 여기에만 씁니다.</td></tr>
+<tr><td><code>data/retrieval_eval/</code></td><td>검색 평가 묶음 <code>eval_set_v1.json</code>, <code>README.md</code>(상태 <code>draft-needs-owner-review</code>: 계정주 검토 전에는 숫자를 믿지 않음), 실행 결과 폴더(<code>20261124-baseline</code>, <code>-exact-off</code>, <code>-fusion-on</code>, <code>-tiefix-seed1~3</code>).</td></tr>
+<tr><td><code>data/fusion_compare/</code></td><td>RAG-Fusion 끔·켬 비교 결과(<code>2026-11-23/</code>: raw 10건, summary, run.log). 11-23 계정주 결정(켬)의 근거.</td></tr>
+<tr><td><code>data/remeasure*/</code></td><td>13단계 재측정과 꼬리 카드·모델 크기 비교 기록(<code>remeasure_summary.py</code>, <code>tail_view.py</code>가 읽음).</td></tr>
+<tr><td><code>data/test_runs/</code></td><td><code>tools/test_record.py</code>가 남긴 시험 출력·JUnit.</td></tr>
+<tr><td><code>data/uploads/</code>, <code>data/photos/</code>, <code>data/audio/</code>, <code>data/shots/</code></td><td>올린 파일·사진, 시험용 음성, 화면 사진.</td></tr>
+</table>
+
+<h3>4.4 <code>config/</code></h3>
+<table class="files">
+<tr><th style="width:24%">파일</th><th>내용</th></tr>
+<tr><td><code>settings.yaml</code></td><td>기준값 전부(R8). 묶음: <code>corpus</code>(씨앗·운영 폴더·판·임베딩), <code>search</code>, <code>s2</code>(문항 수·꼬리 기준·CE·글자 수·시간·검색 k·RAG-Fusion), <code>agent</code>(<code>lead_s2</code>, 상한, recursion), <code>llm</code>, <code>models</code>, <code>tts</code>, <code>tracing</code>, <code>retention</code>, <code>coding</code>(등급 구간·상한·<code>recursion_limit_graph</code> 25), <code>doc_agent</code>, <code>schedule</code>(T+6·7·14·35·42·43), <code>application</code>, <code>s0</code>, <code>s3</code>, <code>jobs</code>, <code>notices</code>, <code>ops</code>, <code>answer</code>, <code>stt</code>, <code>web</code>, <code>affect</code>, <code>face</code>, <code>test_mode</code>. 읽는 곳은 <code>app/settings.py</code> 하나.</td></tr>
+<tr><td><code>notice_templates.yaml</code></td><td>안내 4종의 이메일 제목·본문과 사이트 알림 문구(<code>company: 정돌테크</code>). 읽는 곳 <code>app/service/notices.py</code>(OP-15).</td></tr>
+<tr><td><code>stt_hotwords.txt</code></td><td>STT 기술 용어 힌트 목록. 읽는 곳 <code>app/media/stt.py</code>(설정 <code>stt.hotwords_file</code>). 고친 뒤 서버를 다시 띄움.</td></tr>
+</table>
+
+<!-- ============================================================ 5 -->
+<h2 class="pb">5. tests</h2>
+<p>시험 함수 이름에 요구 ID가 들어 있습니다(예: <code>test_IV88_resume_after_process_restart_continues_same_item</code>). 공용 준비는 <code>tests/conftest.py</code>(가짜 LLM 강제, 시험 공고 <code>JP-T-01</code> 시드, 기술 사전 씨앗). <code>REAL_LLM=1</code>·<code>REMEASURE=1</code>이 붙은 파일은 그 환경변수가 있을 때만 돕니다. 수는 각 파일의 <code>test_*</code> 함수 수입니다.</p>
+<table class="files">
+<tr><th style="width:27%">파일</th><th style="width:6%">수</th><th>다루는 곳</th></tr>
+<tr><td colspan="3"><b>D · 공고</b></td></tr>
+<tr><td><code>test_d_agent.py</code></td><td>15</td><td>D 도구 순서·거절·상한, 문서 검사, 코퍼스 쓰기 트랜잭션, 문서 확인 전 검색 제외(DOC-01~N05)</td></tr>
+<tr><td><code>test_d_flow.py</code></td><td>16</td><td>D 전 구간 그래프: 확인 ⏸ → 인력 요청 ⏸ → 초안 → 게시 ⏸, 나누기·묶기, 되돌리기, 판 고정(DOC-70~105)</td></tr>
+<tr><td><code>test_d_api.py</code></td><td>5</td><td>D 관리자 API·화면(ADM-020~022)</td></tr>
+<tr><td><code>test_d_pdf_text.py</code></td><td>4</td><td>PDF 글의 NUL 지우기(DOC-20)</td></tr>
+<tr><td><code>test_real_llm_d.py</code></td><td>1</td><td>실제 Anthropic으로 문서 편입(REAL_LLM)</td></tr>
+<tr><td colspan="3"><b>지원서 · 계정 · 기술 사전</b></td></tr>
+<tr><td><code>test_applications.py</code></td><td>14</td><td>지원서 검증·제출·수정·잠금·철회·PDF(APP-01~46)</td></tr>
+<tr><td><code>test_accounts_apps.py</code></td><td>7</td><td>계정·Google·세션 분리·시험 지원자·초안(CAN-002~005)</td></tr>
+<tr><td><code>test_ingest_pdf.py</code></td><td>7</td><td>지원서 PDF → DB: 정답 대조, 50쪽, OCR, 인적사항 분리, 주입 문구 경고</td></tr>
+<tr><td><code>test_skills.py</code></td><td>18</td><td>표준 기술 연결·공고 기술(APP-36·36a~e, DOC-83~85, UI-226~229)</td></tr>
+<tr><td colspan="3"><b>S0</b></td></tr>
+<tr><td><code>test_s0.py</code></td><td>28</td><td>S0 전 구간: 요약·검색 단위, 하드 필터, 검색 짝, 평가 검사, 결정, 확정, handoff, 누출 0건(S0-01~61). 11-24: 재정렬 점수는 참고로만 붙고 RRF 순서를 바꾸지 않음, 실패하면 <code>rerank_skipped</code>(S0-13)</td></tr>
+<tr><td><code>test_s0_api.py</code></td><td>5</td><td>1차 결정 화면 API(ADM-040), T+7·T+14 신호</td></tr>
+<tr><td><code>test_real_llm_s0.py</code></td><td>1</td><td>실제 Anthropic으로 1차 평가(REAL_LLM)</td></tr>
+<tr><td colspan="3"><b>S1</b></td></tr>
+<tr><td><code>test_s1_session.py</code></td><td>13</td><td>응시 세션·제출·S1 그래프, 등급 구간·환산 점수(CT-S04·S05, CT-10·17·24·30·31)</td></tr>
+<tr><td><code>test_s1_agent.py</code></td><td>11</td><td>3번 준비 에이전트판·규칙판, 도구 순서 거절, 상한·시간, 대체(CT-A01~A05)</td></tr>
+<tr><td><code>test_s1_retrieve.py</code></td><td>2</td><td>관련 문서 따라가기가 직군·지원자 레벨로 거르고, 레벨을 모르면 레벨로 거르지 않음(07a 2.3, 11-24)</td></tr>
+<tr><td><code>test_s1_prepare.py</code></td><td>10</td><td>코드 정리, 유형·critic, 검증기 거절(CT-03·04·08·12·14·15·18, R7)</td></tr>
+<tr><td><code>test_grading_runner.py</code></td><td>3</td><td>서버 채점기: 정답 코드 100케이스, 무한 반복·오류, 결정성(CT-21·26)</td></tr>
+<tr><td><code>test_author.py</code></td><td>9</td><td>AI 문제 작성기(CT-09·09a)</td></tr>
+<tr><td><code>test_coding_screen.py</code></td><td>9</td><td>코딩 화면 데이터(UI-150~159). 11-24: 모범 답안 채우기는 시험 모드·시험 지원 건에서만, 버튼 동작, 코드 설명은 LLM이 씀(CT-34 시험 모드 예외)</td></tr>
+<tr><td><code>test_real_llm_s1.py</code> · <code>test_remeasure_s1.py</code></td><td>1·1</td><td>실제 LLM 3번 준비 / 13단계 재측정(REAL_LLM·REMEASURE)</td></tr>
+<tr><td colspan="3"><b>S2</b></td></tr>
+<tr><td><code>test_s2_graph.py</code></td><td>17</td><td>S2 그래프 통합(실제 PostgresSaver): 10문항 끝까지, 체크포인트 내용, 재시작 뒤 이어짐(LG-06·10, IV-88 등)</td></tr>
+<tr><td><code>test_s2_rule.py</code></td><td>19</td><td>규칙판 S2 통합(FR-70~)</td></tr>
+<tr><td><code>test_scoring.py</code></td><td>11</td><td>점수·분기 표 단위 시험(IV-20·21·24·50·57)</td></tr>
+<tr><td><code>test_checks.py</code> · <code>test_yes_no_rewrite.py</code></td><td>3·4</td><td>꼬리 질문 코드 점검, 예/아니오 끝말(FR-77, IV-12)</td></tr>
+<tr><td><code>test_tail_card.py</code></td><td>16</td><td>꼬리 상황 카드(계정주 11-19 결정, IV-12b)</td></tr>
+<tr><td><code>test_tail_fusion.py</code></td><td>16</td><td>꼬리 RAG-Fusion, 끄면 골든과 같음, 임베딩 모델 검사(RAG-20, RC-12, RC-47)</td></tr>
+<tr><td><code>test_search.py</code></td><td>5</td><td>검색 함수(LG-55, R11·IV-31, FR-79). 11-24: RRF 동점 순서가 프로세스마다 같음</td></tr>
+<tr><td><code>test_retrieval_eval.py</code></td><td>7</td><td>검색 평가 도구의 지표 계산(recall·hit@1·MRR·nDCG, k 자르기, 중복 제거)과 평가 묶음의 꼴(DB·Ollama 안 씀)</td></tr>
+<tr><td><code>test_affect.py</code></td><td>9</td><td>감정 참고 수치(FR-04b, IV-70~72, R6)</td></tr>
+<tr><td><code>test_summary_and_ops.py</code></td><td>5</td><td>총평, 결정 표현 차단, 지연 기록, leak_check(IV-59, R1, IV-N01, UI-274)</td></tr>
+<tr><td><code>test_sample_answer.py</code></td><td>2</td><td>시험 모드 화상 모범 답안이 질문·평가와 같은 근거를 쓰고, 3~10번도 외부 경로(min_tier 3)로 감(11-25, R4 예외 ④). 실제 지원 건이면 시험 모드여도 만들지 않음(회귀 시험, 11-25)</td></tr>
+<tr><td><code>test_step12_answer_source.py</code></td><td>3</td><td>답변 출처·수정률이 평가 입력에 0건(IV-87, R6)</td></tr>
+<tr><td><code>test_internal_ctx.py</code> · <code>test_local_models.py</code></td><td>2·2</td><td>사내 모델 <code>num_ctx</code>·<code>ContextOverflow</code> / NLI·CE(FR-77, FR-81)</td></tr>
+<tr><td><code>test_media_face.py</code> · <code>test_media_stt.py</code> · <code>test_media_webrtc.py</code></td><td>6·3·5</td><td>얼굴 워커(FR-01·04·07, IV-03·70), STT·VAD(IV-86), WebRTC 통합(IV-72·85·86, FR-76)</td></tr>
+<tr><td><code>test_api.py</code></td><td>13</td><td>지원자 화상 여정 전체를 HTTP로(IV-80~89, N21)</td></tr>
+<tr><td><code>test_real_llm.py</code> · <code>test_remeasure_s2.py</code></td><td>2·1</td><td>실제 LLM 화상(규칙판·에이전트판) / 13단계 재측정</td></tr>
+<tr><td colspan="3"><b>S3 · 결정 · 순위</b></td></tr>
+<tr><td><code>test_s3_report.py</code></td><td>18</td><td>judge → verify → report 전 구간(S3-01~32, V1~V10)</td></tr>
+<tr><td><code>test_s3_graph.py</code></td><td>6</td><td>S3 그래프 체크포인트·<code>hr_decide</code> ⏸·재시작·순위 그래프(LG-03·07·34·35·44·45)</td></tr>
+<tr><td><code>test_s3_rank.py</code></td><td>8</td><td>순위: 이진 삽입, 두 번 묻기, 대체, 확정 패스, 동시성(S3-50~68)</td></tr>
+<tr><td><code>test_s3_decide.py</code></td><td>7</td><td>최종 결정(S3-70~79)</td></tr>
+<tr><td><code>test_s3_api.py</code></td><td>3</td><td>최종 결정·종합 결과 화면 API(ADM-042·035)</td></tr>
+<tr><td colspan="3"><b>화면</b></td></tr>
+<tr><td><code>test_screens.py</code></td><td>14</td><td>화면 12개와 화면 API(CAN-007~009, ADM-001·025·030·033~035)</td></tr>
+<tr><td><code>test_home.py</code> · <code>test_can005_apply_page.py</code> · <code>test_can006_guide.py</code> · <code>test_can007_status.py</code></td><td>5·2·5·5</td><td>채용 홈(UI-101~104), 지원서 화면, 1차 결과·안내, 지원 현황</td></tr>
+<tr><td><code>test_adm030_applicants.py</code> · <code>test_adm035_summary.py</code></td><td>2·3</td><td>지원자 현황, 종합 결과</td></tr>
+<tr><td colspan="3"><b>규칙 · DB · 운영 · 전 구간</b></td></tr>
+<tr><td><code>test_r2_signals.py</code></td><td>9</td><td>예약 작업 코드에 상태 UPDATE 없음, 상태 변경은 그래프 코드 노드만(R2, LG-40, OP-02)</td></tr>
+<tr><td><code>test_db_rules.py</code></td><td>9</td><td>DB 트리거·제약이 규칙을 한 번 더 막음(DB-03·21·30·52, R10)</td></tr>
+<tr><td><code>test_r10_test_clock.py</code></td><td>20</td><td>0012·0013: 쌓기만 트리거, 게시 뒤 잠금, 청크 고정, 날짜 넘기기, 점검 뷰</td></tr>
+<tr><td><code>test_migrations.py</code></td><td>3</td><td>migration 왕복(임시 DB, DB-07, R9)</td></tr>
+<tr><td><code>test_notice_retention.py</code></td><td>11</td><td>안내 한 번만·시험 모드 우회·실패 재시도, 보관 기한 삭제(LG-44, DB-74), <code>daily_task</code></td></tr>
+<tr><td><code>test_owner_m_reqs.py</code></td><td>11</td><td>계정주가 11-22에 승인한 M 요구(UI-214·223·275, OP-08·15, NF-35, S3-24, RC-47)</td></tr>
+<tr><td><code>test_nf25_leak_reason.py</code></td><td>3</td><td>LeakError 문구에 걸린 낱말이 남지 않음(NF-25, LG-62)</td></tr>
+<tr><td><code>test_tracing.py</code></td><td>9</td><td>LangSmith 추적(가짜로 바꿔 무엇이 기록될지만 봄, LG-60~62, NF-52·53)</td></tr>
+<tr><td><code>test_studio.py</code></td><td>1</td><td><code>langgraph.json</code>의 그래프가 체크포인트 없이 컴파일됨</td></tr>
+<tr><td><code>test_e2e.py</code></td><td>6</td><td>문서 한 장에서 최종 발표·삭제까지(가짜 LLM, 날짜는 옮김)</td></tr>
+<tr><td><code>test_e2e_real.py</code> · <code>test_e2e_paper.py</code></td><td>1·1</td><td>실제 LLM 전 구간 / 논문 PDF로 D부터 끝까지(추적 켬)</td></tr>
+</table>
+
+<!-- ============================================================ 6 -->
+<h2>6. 부록: 읽으며 본 어긋남 (2026-11-25)</h2>
+<p class="small">"고침(11-25)"이라고 적은 줄은 계정주가 11-25에 고친 것이고, 나머지는 고치지 않고 적어 둔 것입니다.</p>
+<table>
+<tr><th style="width:30%">어디</th><th>무엇이 다른가</th></tr>
+<tr><td><code>app/ingest/resume_to_db.py</code>, <code>tools/seed_demo.py</code>, <code>app/service/screens.py</code> 설명</td><td>"S0·S1이 아직 없으므로"(앞 둘), "다른 단계(D·S0·S1·S3)가 아직 없어서"(셋째)라는 옛 문장이 남아 있습니다. 지금은 모든 단계가 있습니다.</td></tr>
+<tr><td><code>app/graph/s1_graph.py</code></td><td>상수 <code>GRAPH_VERSION = "s1-1"</code>은 쓰는 곳이 없습니다.</td></tr>
+<tr><td><code>app/grading/loader.py</code></td><td><code>app/</code>·<code>tools/</code>·<code>tests/</code>에서 이 모듈을 import하는 곳을 찾지 못했고 <code>__main__</code>도 없습니다. 문제 은행을 어떻게 적재하는지(손으로 부르는지) 코드만으로는 확인하지 못했습니다.</td></tr>
+<tr><td><code>app/service/orchestrator.py _sample_job</code> 범위</td><td>고침(11-25): 전에는 설정 <code>test_mode</code>만 보고 시작해, 시험 모드에서는 실제 지원 건의 꼬리 기밀 근거도 외부로 나갈 수 있었습니다. 이제 <code>test_mode</code>가 켜져 있고 <b>시험 지원 건</b>(<code>applications.is_test</code>)일 때만 만들고, 아니면 아무것도 하지 않고 모델도 부르지 않습니다. 회귀 시험 <code>tests/test_sample_answer.py::test_sample_answer_is_never_made_for_real_applications_even_in_test_mode</code>를 더했습니다(공용 시험 DB에서 전체 시험이 도는 중이라 아직 돌리지 않음).</td></tr>
+<tr><td><code>app/service/orchestrator.py _sample_job</code> 설명문</td><td>고침(11-25): "tier 1·2 답안은 사내 모델로만"이라던 옛 설명을 11-25 R4 예외(평가와 같은 근거, 3~10번도 외부 모델, 시험 모드·시험 지원 건 전용)로 다시 썼습니다.</td></tr>
+<tr><td>11-24 판에서 적었다가 고쳐진 것</td><td><code>app/s2/rule_runner.py</code> 모듈 설명(이제 설정 <code>agent.lead_s2</code>), <code>s1_graph.assign_slot3</code> 설명문(이제 에이전트판·규칙판), <code>app/jobs/signals.py</code> 모듈 설명(이제 "S0·S3 신호도 이곳에서 보낸다").</td></tr>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true, theme:'neutral', flowchart:{useMaxWidth:true}, sequence:{useMaxWidth:true}});</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "candidate_code": "N14",
+  "posting_code": "JP-BE-02",
+  "headline": "데이터를 모아 정리하는 일을 좋아하는 개발 입문자입니다.",
+  "pii": {
+    "name": "오세린",
+    "gender": "여",
+    "birth_date": "2003-01-20",
+    "phone": "010-0000-3014",
+    "email": "n14@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n14"
+  },
+  "educations": [
+    {
+      "start_ym": "2021-03-01",
+      "end_ym": "2026-02-01",
+      "school": "푸른숲대학교",
+      "major": "경영정보학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2024-11-01",
+      "name": "컴퓨터활용능력 1급",
+      "issuer": "대한상공회의소"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Python",
+      "description": "웹 페이지 수집 스크립트, 엑셀 정리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 저장",
+      "skill_text_raw": "CSV, Excel",
+      "description": "수집 결과를 CSV로 저장",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "",
+      "description": "기재사항 없음",
+      "is_empty": true
+    }
+  ],
+  "projects": [
+    {
+      "title": "중고 가격 모으기",
+      "topic": "중고 거래 가격 수집",
+      "url": "https://example.com/n14",
+      "start_date": "2025-10-01",
+      "end_date": "2025-11-30",
+      "team_size": 1,
+      "motivation": "관심 있는 노트북의 중고 가격을 매일 확인하려고, 게시글 가격을 모아 CSV로 저장하는 스크립트를 만들었습니다.",
+      "env_raw": "Python, requests, BeautifulSoup, CSV",
+      "role": "전체 구현. 수집 스크립트와 가격 정리 표를 만들었습니다.",
+      "process_result": "하루 한 번 게시글을 모아 모델명과 가격을 뽑아 CSV에 이어 붙였습니다. 같은 글이 다시 모이면 글 번호로 걸러 냈습니다. 결과는 파일로만 저장했고, 데이터베이스나 서버 API로 만들지는 않았습니다.",
+      "reflection": "자료를 모으기 전에 무엇을 같은 글로 볼지 정해야 한다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "자료를 모으고 정리하는 스크립트를 만들며 개발에 흥미가 생겼습니다. 서버 개발은 아직 배우는 중이지만, 정돌테크에서 실제 서비스를 만드는 방법을 배우고 싶어 지원했습니다.",
+    "기술수행경험": "중고 가격 수집 스크립트에서 같은 게시글이 여러 번 모이는 문제가 있었습니다. 글 번호를 기준으로 이미 저장한 글을 건너뛰게 했고, 일주일 동안 중복 줄이 생기지 않는 것을 확인했습니다. 관계형 데이터베이스를 써 본 경험은 없습니다.",
+    "입사후포부": "서버와 데이터베이스 기초부터 빠르게 익히겠습니다.",
+    "성격장단점": "장점은 정리 습관입니다. 단점은 새로운 도구를 시작할 때 오래 망설이는 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N14_synthetic.json",
+  "warnings": [],
+  "file_sha256": "82842f345d7c2a0407c6acb47c396dc6b62967edb4285a20a02f744d9a495312"
+}

@@ -1,0 +1,90 @@
+{
+  "candidate_code": "N17",
+  "posting_code": "JP-BE-03",
+  "headline": "자격증으로 기초를 다진 Java 개발 지망생입니다.",
+  "pii": {
+    "name": "남궁선",
+    "gender": "남",
+    "birth_date": "2002-03-03",
+    "phone": "010-0000-3017",
+    "email": "n17@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n17"
+  },
+  "educations": [
+    {
+      "start_ym": "2021-03-01",
+      "end_ym": "2026-02-01",
+      "school": "새솔대학교",
+      "major": "산업공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [],
+  "certs": [
+    {
+      "acquired_ym": "2025-06-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    },
+    {
+      "acquired_ym": "2025-09-01",
+      "name": "SQL 개발자(SQLD)",
+      "issuer": "한국데이터산업진흥원"
+    },
+    {
+      "acquired_ym": "2024-08-01",
+      "name": "컴퓨터활용능력 1급",
+      "issuer": "대한상공회의소"
+    },
+    {
+      "acquired_ym": "2025-03-01",
+      "name": "리눅스마스터 2급",
+      "issuer": "한국정보통신진흥협회"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Java",
+      "description": "수업 과제로 콘솔 계산기와 성적 처리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "SQL",
+      "description": "자격증 공부로 SELECT·JOIN 문법 학습, 프로젝트 적용은 없음",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "콘솔 성적 처리",
+      "topic": "수업 과제 성적 계산",
+      "url": "https://example.com/n17",
+      "start_date": "2025-04-01",
+      "end_date": "2025-05-31",
+      "team_size": 1,
+      "motivation": "프로그래밍 수업 과제로 학생 점수를 입력받아 평균과 등급을 계산하는 콘솔 프로그램을 만들었습니다.",
+      "env_raw": "Java, IntelliJ",
+      "role": "전체 구현. 입력 검증과 계산 기능을 만들었습니다.",
+      "process_result": "점수를 입력받아 평균과 등급을 계산하고 결과를 화면에 출력했습니다. 잘못된 점수는 다시 입력받게 했습니다. 결과는 저장하지 않았고 서버나 데이터베이스는 쓰지 않았습니다.",
+      "reflection": "입력 검증이 프로그램의 절반이라는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "정보처리기사, SQLD 등 자격증을 공부하며 소프트웨어 개발의 기초를 다졌습니다. 이제 실제 서비스를 만드는 일을 배우고 싶어 지원했습니다.",
+    "기술수행경험": "성적 처리 과제에서 음수 점수나 글자가 들어오면 프로그램이 멈추는 문제가 있었습니다. 입력을 숫자로 바꾸지 못하거나 범위를 벗어나면 다시 입력받게 고쳤고, 잘못된 입력 10가지로 직접 확인했습니다.",
+    "입사후포부": "자격증에서 배운 이론을 실제 코드로 옮기겠습니다.",
+    "성격장단점": "장점은 성실함입니다. 단점은 실전 경험이 부족한 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N17_synthetic.json",
+  "warnings": [],
+  "file_sha256": "a78459c7203fce6e614348c58b6f7cf858a93d613b2e6e98a3499c4683789cfb"
+}

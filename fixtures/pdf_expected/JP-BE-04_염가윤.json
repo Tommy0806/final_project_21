@@ -1,0 +1,167 @@
+{
+  "candidate_code": "P13",
+  "posting_code": "JP-BE-04",
+  "as_of": null,
+  "form_version": "v0.3",
+  "file_name": "JP-BE-04_염가윤.pdf",
+  "file_sha256": "39ac8d073952a1dd3ed99029c55b357148b2a35d9a72a82e446f07aa9d5d0ec3",
+  "headline": "의료 영상 플랫폼 백엔드 시니어 지원 문서 인식 작업 대기열과 외부 연동 재전송 구조를 7년 넘게 만들어 온 Python·Java 백엔드 개발자입니다.",
+  "pii": {
+    "name": "염가윤",
+    "gender": "여",
+    "birth_date": "1993-09-14",
+    "phone": "010-0000-3004",
+    "email": "gayun.yeom@example.com",
+    "address": "서울특별시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example"
+  },
+  "educations": [
+    {
+      "start_ym": "2012-03-01",
+      "end_ym": "2018-02-01",
+      "school": "새길대학교",
+      "major": "컴퓨터공학과",
+      "gpa": 3.51,
+      "gpa_scale": 4.5,
+      "status": "졸업"
+    }
+  ],
+  "awards": [
+    {
+      "award_ym": "2023-12-01",
+      "name": "사내 기술 공유 우수상",
+      "issuer": "한결인슈어테크",
+      "description": "문서 인식 작업 재시도 구조와 실패 대기열 운영 사례를 발표함"
+    }
+  ],
+  "careers": [
+    {
+      "company": "이음소프트",
+      "role": "서버 개발",
+      "start_ym": "2018-07-01",
+      "end_ym": "2020-02-01",
+      "months": 20,
+      "total_text": "총 1년 8개월",
+      "summary_line": "Java·Spring 기반 보험 청구 연계 API 개발, 전송 배치 운영",
+      "duty_detail": "Java·Spring Boot로 병원·약국에서 받은 보험 청구 자료를 보험사 형식으로 바꿔 전송하는 연계 API를 개발했습니다. 보험사 응답이 늦으면 같은 청구가 다시 전송되는 문제가 있어 청구 번호 기준 전송 이력 테이블과 고유 제약을 두고, 재전송 때 기존 응답을 돌려주도록 바꿨습니다. 야간 전송 배치의 실패 건을 다시 실행하는 절차를 문서로 정리했습니다.",
+      "is_relevant": null
+    },
+    {
+      "company": "한결인슈어테크",
+      "role": "백엔드 개발(시니어)",
+      "start_ym": "2020-03-01",
+      "end_ym": "2026-02-01",
+      "months": 72,
+      "total_text": "총 6년",
+      "summary_line": "청구 서류 문서 인식 작업 대기열 설계·운영, 외부 연동 재전송 처리, 조회 성능 개선",
+      "duty_detail": "Python·FastAPI로 청구 서류 이미지를 받아 문서 인식 작업을 대기열에 넣고 결과를 돌려주는 서비스를 설계·운영했습니다. 작업 상태를 대기·처리 중·완료·실패로 나누고 재시도 한도를 넘은 작업은 실패 대기열로 옮겼으며, 결과는 작업 번호 고유 제약으로 한 번만 남겼습니다. Java 정산 서비스 연동, PostgreSQL 조회 개선, 백엔드 4명의 코드 리뷰와 당번 순서 관리를 맡았습니다.",
+      "is_relevant": null
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2017-08-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    },
+    {
+      "acquired_ym": "2022-04-01",
+      "name": "AWS Certified Developer – Associate",
+      "issuer": "Amazon Web Services"
+    }
+  ],
+  "trainings": [
+    {
+      "start_ym": "2024-09-01",
+      "end_ym": "2024-11-01",
+      "institution": "새빛 IT교육센터",
+      "course": "관측 도구와 운영 자동화 과정 수료",
+      "detail": "Prometheus 지표 수집, Grafana 대시보드, 경보 규칙 작성, 장애 대응 모의 훈련 실습"
+    }
+  ],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Python, FastAPI",
+      "description": "문서 인식 요청 접수·결과 조회 API, 작업 상태 전이 구현",
+      "is_empty": false
+    },
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Java, Spring Boot",
+      "description": "보험 청구 연계 API 개발, 정산 서비스 연동 모듈 유지보수",
+      "is_empty": false
+    },
+    {
+      "field_raw": "작업 대기열",
+      "skill_text_raw": "RabbitMQ, Celery",
+      "description": "접수·처리 분리, 재시도 한도·간격 설정, 실패 대기열과 재처리 도구",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL, SQL",
+      "description": "실행 계획 비교, 부분·복합 인덱스, 트랜잭션과 고유 제약",
+      "is_empty": false
+    },
+    {
+      "field_raw": "저장소",
+      "skill_text_raw": "객체 저장소(S3 호환)",
+      "description": "원본 이미지와 인식 결과 파일 보관, 보관 기간 규칙 적용",
+      "is_empty": false
+    },
+    {
+      "field_raw": "외부 연동",
+      "skill_text_raw": "REST, 재전송 처리",
+      "description": "요청 번호 기준 중복 수신 판별, 응답 유실 시 상태 조회 후 처리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "관측",
+      "skill_text_raw": "Prometheus, Grafana",
+      "description": "대기열 길이·처리 시간·실패율 지표와 경보 규칙 작성",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "pytest, JUnit",
+      "description": "재시도·중복 수신·시간 초과 분기 회귀 테스트 자동화",
+      "is_empty": false
+    },
+    {
+      "field_raw": "개발환경",
+      "skill_text_raw": "Docker, GitHub Actions",
+      "description": "컨테이너 빌드와 배포 파이프라인 유지",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Git, Confluence",
+      "description": "설계 문서 리뷰, 장애 회고 타임라인 작성, 당번 인수인계 문서",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "서류 인식 처리 플랫폼",
+      "topic": "청구 서류 문서 인식 대기열 재설계",
+      "url": "https://example.com/projects/claim-ocr-queue",
+      "start_date": "2023-02-01",
+      "end_date": "2023-09-29",
+      "team_size": 5,
+      "motivation": "월초 청구 서류가 몰리면 인식 요청이 시간 초과로 실패하고, 재요청 때 결과가 중복 저장되던 문제를 줄이는 프로젝트입니다.",
+      "env_raw": "Python 3.10, FastAPI, Celery, RabbitMQ, PostgreSQL 14, 객체 저장소(S3 호환), Prometheus, Grafana, Java 11(정산 연동)",
+      "role": "백엔드 담당. 대기열 구조와 재시도 규칙 설계, 결과 저장 중복 방지, 조회 개선을 맡았습니다. 고객사별 데이터 분리 방식과 감사 기록 구조는 아키텍트가 결정했고, 저는 그 방식대로 구현했습니다.",
+      "process_result": "동기 호출로 처리하던 인식 작업을 접수와 처리로 나누고 RabbitMQ 대기열에 넣었습니다. 일시 오류는 1·5·15분 간격으로 3회까지 다시 시도하고, 한도를 넘은 작업은 실패 대기열로 옮겨 담당자가 재실행하게 했습니다. 결과 테이블에는 작업 번호 고유 제약을 두어 같은 작업이 두 번 처리돼도 결과는 하나만 남게 했습니다. 월초 하루 최대 4만 건 기준 시간 초과 실패율이 6.2%에서 0.4%로 줄었습니다. 목록 조회는 실행 계획을 보고 부분 인덱스를 추가해 20회 평균 1.9초에서 0.18초로 줄었습니다.",
+      "reflection": "재시도는 횟수보다 어떤 실패를 다시 시도하지 않을지 정하는 일이 더 중요하다는 점을 배웠습니다. 다만 고객사별 데이터 격리와 감사 기록은 직접 결정해 본 적이 없어, 구조를 고르는 근거를 설명하는 역량을 다음 목표로 두고 있습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "청구 서류 인식 결과가 늦어지면 심사 담당자가 하루 일을 미루는 모습을 보며, 대기열 설계 하나가 현장 업무 속도를 바꾼다는 것을 느꼈습니다. 루미스캔도 아침에 영상이 몰리고 병원마다 전송 방식이 다르다는 점에서 제가 다뤄 온 문제와 닮아 있습니다. 6년간 Python으로 작업 대기열과 재시도 구조를, Java로 외부 연동과 정산 연동을 운영했습니다. 의료 영상은 처음이지만 재전송과 중복을 다룬 경험으로 판독 결과가 제때 전달되도록 돕고자 지원했습니다.",
+    "기술수행경험": "월초 청구 서류가 몰린 날 인식 작업의 6%가 시간 초과로 실패했고, 재요청된 작업은 결과가 두 번 저장됐습니다. 저는 처리 로그와 결과 테이블의 저장 시각을 대조해, 첫 작업이 끝나기 전에 재요청이 들어올 때 중복이 생긴다는 것을 확인했습니다. 접수와 처리를 대기열로 나누고, 일시 오류만 간격을 늘려 3회 재시도하도록 규칙을 정했습니다. 결과는 작업 번호 고유 제약으로 한 번만 남겼고, 하루 4만 건 기준 실패율을 0.4%로 낮췄습니다. 재시도 분기 시험은 팀원 2명과 나눠 작성했고, 고객사 분리 방식은 아키텍트가 정한 대로 구현했습니다.",
+    "입사후포부": "초기에는 영상 수집기와 추론 작업 대기열의 상태 전이, 경보 기록, 장애 회고를 읽고 당번 절차부터 익히겠습니다. 중기에는 재시도와 중복 처리 지표를 정리해 사업부 공통 회귀 시험 자동화와 경보 정리 과제에 기여하겠습니다. 장기적으로는 병원별 데이터 격리와 감사 기록 구조를 고른 근거를 설명하고, 장애 회고를 이끄는 시니어로 성장하겠습니다.",
+    "성격장단점": "장점은 장애 상황에서도 사실과 추측을 나눠 기록하는 침착함입니다. 2024년 대기열 적체 장애 때 회고 문서의 타임라인을 맡아 경보 시각, 조치, 확인 결과를 분 단위로 정리했고 대응이 늦었던 부분도 그대로 적었습니다. 단점은 구조를 크게 바꾸는 결정 앞에서 다른 사람의 판단에 기대는 경향입니다. 지금은 설계 회의 전에 선택지 두 가지와 각각의 실패 조건을 직접 적어 가서 먼저 의견을 냅니다."
+  },
+  "warnings": [],
+  "note": null
+}

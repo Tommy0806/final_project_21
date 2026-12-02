@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평가 결과 ① 코딩 테스트 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>
+ .sq{display:grid;grid-template-columns:repeat(50,1fr);gap:3px;margin:10px 0 6px;max-width:760px}.sq i{display:block;aspect-ratio:1;border-radius:2px;background:#16a34a}
+ .sq i.wrong{background:#dc2626}.sq i.timeout{background:#f59e0b}.sq i.skipped{background:repeating-linear-gradient(45deg,#d1d5db,#d1d5db 3px,#f3f4f6 3px,#f3f4f6 6px)}.sq i.error,.sq i.compile_error{background:#7c3aed}
+ .gc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.gc div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}.gc .l{font-size:12px;color:var(--mut)}.gc .v{font-weight:800;font-size:16px}.gc i{display:block;height:5px;border-radius:3px;background:#16a34a;margin-top:6px}
+ .bigv{font-size:30px;font-weight:800}.why{border:2px solid #4338ca;border-radius:12px;padding:16px 20px;background:#fff;margin-bottom:16px}.why dl.kv{grid-template-columns:80px 1fr}.why dt{color:#4338ca;font-weight:700}
+ details.fold{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}details.fold summary{font-weight:700;cursor:pointer}
+ pre.code{background:#f3f4f6;border-radius:8px;padding:10px 12px;overflow:auto;font:12.5px/1.55 Consolas,monospace;white-space:pre-wrap;margin:8px 0}
+ .rub{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;margin:8px 0;font-size:13.5px}.rub b{color:#4338ca}
+ a.sel{cursor:pointer;color:#4338ca;text-decoration:underline;font-weight:700}
+ @media(max-width:900px){.sq{grid-template-columns:repeat(25,1fr)}.gc{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><div id="page" class="hidden">
+  <div style="margin-bottom:4px"><a href="/admin/results">← 평가 결과 목록</a></div>
+  <h1 class="pt" id="hd">지원 번호</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="note" id="warn" style="margin:8px 0"></div>
+  <div id="none" class="card hidden"><b>코딩 테스트를 아직 보지 않았습니다</b><div class="muted">응시하면 3번 환산 점수와 문항별 결과가 여기에 보입니다.</div></div>
+  <div id="body" class="hidden">
+    <div class="cards4">
+      <div class="card stat"><div class="l">3번 환산 점수 (화면 대표 점수)</div><div class="v"><span id="q3">-</span> <span class="muted" style="font-size:15px;font-weight:400">/ 100</span></div><div class="l" id="q3sub"></div></div>
+      <div class="card stat"><div class="l">AI 추천 기준 (코딩)</div><div class="v" id="gate">—</div><div class="l" id="gsub"></div></div>
+      <div class="card stat"><div class="l">1·2번 부분 점수 (상세)</div><div class="v" id="q12">—</div><div class="l" id="q12sub"></div></div>
+      <div class="card stat"><div class="l">화상 면접 시작 난이도</div><div class="v" id="band">-</div><div class="l" id="bsrc"></div></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">문항별 결과</h3><div style="overflow:auto"><table class="t" id="tbl"></table></div>
+      <div class="muted" style="font-size:12.5px;margin-top:6px">코드 리뷰와 코드 설명은 점수에 반영되지 않습니다. 3번 점수는 화상 점수와 합치지 않습니다.</div></div>
+    <div class="card" id="detail"></div>
+    <div class="why" id="whybox"><h3 style="margin:0 0 8px">3번 · 이 문제가 나온 이유</h3><div id="why" class="muted">-</div></div>
+    <div class="card" id="prep"></div>
+    <div class="card"><h3 style="margin-top:0">화상 면접으로 넘기는 값 <span class="muted" style="font-weight:400">(코딩 → 화상, 두 칸뿐)</span></h3>
+      <dl class="kv"><dt>시작 난이도</dt><dd id="h_band">-</dd><dt>약점 요약</dt><dd id="h_weak">-</dd></dl><div class="muted" id="h_note" style="margin-top:8px"></div></div>
+  </div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+const AIDV = pathId();
+let D = null, SEL = 1, TIMER = null;
+const f1 = (v) => (v === null || v === undefined ? "—" : v);
+const BANDSRC = { score_band: "환산 점수 구간", "score_band+llm": "환산 점수 구간 + LLM 조정(±5점)" };
+const VER = { pass: "맞음", wrong: "틀림", timeout: "시간 초과", skipped: "실행하지 않음", error: "오류", compile_error: "컴파일 오류" };
+const lines = (ls) => (ls && ls.length ? ` <span class="muted">(${ls.map((n) => "L" + n).join(", ")})</span>` : "");
+const qChip = (r) => r.quality_state === "ready" ? `<span class="chip ${r.quality === "상" ? "ok" : r.quality === "하" ? "bad" : "warn"}">${esc(r.quality || "—")}</span>` : r.quality_state === "pending" ? '<span class="chip">만드는 중</span>' : '<span class="chip bad">만들어지지 않음</span>';
+
+function cards(d) {
+  const gl = d.q3_grade_label ? `${d.q3_grade_label} (${d.q3_grade})` : "—";
+  $("q3").textContent = f1(d.q3_scaled); $("q3").classList.toggle("muted", d.q3_scaled == null);
+  const up = d.upgrade_reason ? `한 칸 상향 · 신호: ${(d.upgrade_reason.signals || []).map((x) => x.rule === "group1_only" ? "실패가 그룹 1에만 있음" : "사소한 실수 오답 하나만 걸림").join(", ")}` : "상향 없음";
+  $("q3sub").textContent = d.q3_grade ? `배정 등급 ${gl} · ${up}` : (d.finished ? "3번 기록 없음" : "응시 중");
+  const ok = d.gate != null && d.q3_scaled != null && d.q3_scaled >= d.gate;
+  $("gate").innerHTML = d.gate != null && d.q3_scaled != null ? `<span class="chip ${ok ? "ok" : "bad"}">${ok ? "충족" : "미달"}</span>` : "—";
+  $("gsub").textContent = d.gate != null ? `${d.q3_grade} 기준 ${d.gate}점 이상 (참고 값)` : "";
+  $("q12").textContent = d.q1 != null ? `${d.q1} · ${d.q2}` : "—"; $("q12sub").textContent = d.q1 != null ? `평균 ${d.avg} → 3번 등급 ${d.q3_grade_label || "—"}` : "";
+  $("band").textContent = d.band || "-"; $("bsrc").textContent = d.band ? `판정 출처 ${BANDSRC[d.band_source] || d.band_source}${d.solve_minutes != null ? " · 풀이 약 " + d.solve_minutes + "분" : ""}` : "";
+}
+function table(d) {
+  $("tbl").innerHTML = `<tr><th>문항</th><th>문제</th><th>등급 · 유형</th><th>언어</th><th>제출</th><th>통과</th><th>그룹 1~5 (각 20)</th><th>리뷰 품질</th><th>표시</th></tr>` +
+    d.table.map((r) => `<tr><td><b>${r.slot}번</b></td><td><a class="sel" data-s="${r.slot}">${esc(r.title)}</a></td><td>${esc(r.grade_label || "—")} · ${esc(r.type_name)}</td><td>${esc(r.language || "—")}</td><td>${r.submissions}</td>
+      <td><b>${r.passed} / ${r.total}</b></td><td>${(r.groups || []).map((g) => g.passed).join(" · ") || "—"}</td><td>${qChip(r)}</td><td>${r.marks.length ? r.marks.map((m) => `<span class="chip warn">${esc(m)}</span>`).join(" ") : "—"}</td></tr>`).join("");
+  document.querySelectorAll("a.sel").forEach((a) => (a.onclick = () => { SEL = Number(a.dataset.s); detail(D); }));
+}
+function detail(d) {
+  const s = d.slots.find((x) => x.slot === SEL) || d.slots[0]; if (!s) { $("detail").innerHTML = ""; return; } SEL = s.slot;
+  const last = s.last, c = (last && last.counts) || {}, total = last ? last.verdicts.length : 0;
+  const others = d.slots.filter((x) => x.slot !== s.slot).map((x) => `<a class="sel" data-s="${x.slot}">${x.slot}번</a>`).join(" · ");
+  const sq = last ? last.verdicts.map((v) => `<i class="${v}" title="${VER[v] || v}"></i>`).join("") : "";
+  const rub = (s.rubric || []).map((x) => `<b>${esc(x.item)}</b><div>${esc(x.opinion)}${lines(x.lines)}</div>`).join("");
+  const crit = (s.reviews || []).filter((r) => r.kind === "critic").map((r) => `<div class="muted" style="margin-top:6px">critic 보완(문서 근거 없음): ${(r.rubric || []).map((q) => esc(q.claim) + lines(q.lines)).join(" · ") || "없음"}</div>`).join("");
+  const warn = (s.review_summary && s.review_summary.warnings && s.review_summary.warnings.length) ? `<div class="chip warn" style="margin:6px 0">평가 지시로 보이는 문장이 있습니다: ${s.review_summary.warnings.map(esc).join(", ")}</div>` : "";
+  $("detail").innerHTML = `<div class="row"><h3 style="margin:0">${s.slot}번 · ${esc(s.title)}</h3> <span class="chip ok">${esc(s.grade_label || "")}</span> <span class="chip">${esc(s.type_name)}</span> <span class="chip">${esc(s.language || "—")}</span> <span class="chip">제출 ${s.submissions}회</span>
+      <span class="muted">문항 바꾸기: ${others || "—"}</span></div>
+    <div style="margin:10px 0"><span class="bigv">${s.passed} / ${s.total}</span> <span class="muted">부분 점수 ${last ? f1(last.score) : "—"} / 100</span></div>
+    <div class="gc">${(s.groups || []).map((g) => `<div><div class="l">그룹 ${g.group} · ${["최소·경계", "작음", "중간", "큼", "최대"][g.group - 1]}</div><div class="v">${g.passed}/${g.total}</div><i style="width:${g.total ? Math.round(g.passed / g.total * 100) : 0}%"></i></div>`).join("")}</div>
+    <div class="sq">${sq}</div><div class="muted" style="font-size:12.5px">■ 맞음 ${c.pass || 0} · 틀림 ${(c.wrong || 0) + (c.error || 0) + (c.compile_error || 0)} · 시간 초과 ${c.timeout || 0} · 실행하지 않음 ${c.skipped || 0}${last && last.elapsed_ms != null ? " · 채점 " + (last.elapsed_ms / 1000).toFixed(1) + "초" : ""}${last && last.auto ? " · 자동 제출" : ""}</div>
+    <details class="fold"><summary>지원자 코드${last ? " (" + esc(last.language) + ")" : ""}</summary><pre class="code">${esc(last ? last.code : "제출 없음")}</pre></details>
+    <details class="fold" ${s.note ? "open" : ""}><summary>지원자 코드 설명 <span class="muted" style="font-weight:400">(선택 입력 · 점수 미반영 · 화상 난이도 판정에만 참고)</span></summary>
+      ${s.note_suspect ? '<div class="chip warn" style="margin:6px 0">평가 지시로 보이는 문장이 있어 판정에서 무시합니다</div>' : ""}<pre class="code">${esc(s.note || "작성 안 함")}</pre></details>
+    <details class="fold" open><summary>코드 리뷰 의견 <span class="muted" style="font-weight:400">(점수 없음)</span></summary>${warn}
+      ${s.quality_state === "ready" ? `<div class="rub">${rub}<b>실력 수준</b><div>${qChip(s)} ${esc(s.quality_reason || "")} <span class="muted">(LLM 판정 · 참고)</span></div></div>${s.explain_opinion ? `<div class="muted">설명과 코드 일치: ${esc(s.explain_opinion)}</div>` : ""}${crit}`
+        : `<div class="muted">${s.quality_state === "pending" ? "리뷰를 만드는 중입니다. 끝나면 화면이 스스로 바뀝니다." : "리뷰가 만들어지지 않았습니다(응시가 리뷰 전에 닫혔습니다)."}</div>`}</details>
+    <details class="fold"><summary>문제 지문</summary><div style="white-space:pre-wrap;margin-top:8px">${esc(s.statement)}</div></details>
+    <details class="fold"><summary>정답 코드 보기 (Python · Java)</summary><div class="row" style="margin:8px 0"><select id="ansl"><option value="python">Python</option><option value="java">Java</option></select></div><pre class="code" id="ansc">${esc(s.answers.python || "")}</pre></details>`;
+  const sel = $("ansl"); if (sel) sel.onchange = () => ($("ansc").textContent = s.answers[sel.value] || "");
+  document.querySelectorAll("#detail a.sel").forEach((a) => (a.onclick = () => { SEL = Number(a.dataset.s); detail(D); }));
+}
+function why(d) {
+  const w = d.why, s3 = d.slots.find((x) => x.slot === 3);
+  if (!w) { $("why").textContent = s3 && /fallback/.test(s3.assigned_reason || "") ? "대체 문제를 썼습니다: 회사 맥락 없는 같은 등급의 미리 검증한 문제입니다." : "출제 이유 기록이 없습니다(3번 준비 전이거나 시험 데이터)."; return; }
+  const g = w.grade_calc || {}, row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`, j = (x) => esc(Array.isArray(x) ? x.join(", ") || "없음" : (x ?? "—"));
+  const tn = (k) => esc((D.table.find((t) => t.type === k) || {}).type_name || k), glabel = d.q3_grade_label || g.grade;
+  const weak = (w.weak_types || []).length;
+  const typeLine = weak ? `1·2번에서 ${(w.weak_types || []).map(tn).join(", ")} 약점 → ${j(w.reason)} → <b>${tn(w.chosen_type)}</b>`
+                        : `틀린 문제가 없어 약점 유형이 없습니다. 1·2번에서 쓴 유형(${(w.used_types || []).map(tn).join(", ")})을 빼고 ${esc(glabel)} 허용표에서 <b>${tn(w.chosen_type)}</b>을(를) 골랐습니다.`;
+  const fb = (w.fallback || []).length;
+  const gen = (w.llm_by_node || {}).generate || 0, fix = w.rewrites || 0;
+  $("why").classList.remove("muted");
+  $("why").innerHTML = `<dl class="kv">` + row("등급", `1·2번 평균 ${f1(g.avg)} → <b>${esc(glabel)}</b>. ${g.upgraded ? "한 칸 상향." : "상향 조정 없음."}`) + row("유형", typeLine) +
+    row("회사 맥락", `지문의 상황에 쓴 문서 ${(w.docs_in_prompt || []).length}개${(w.docs_in_prompt || []).length ? " — " + j([...new Set(w.docs_in_prompt.map((x) => x.doc_id))]) : ""}. 유형 선택에는 ${w.docs_used_for_type ? "썼습니다" : "쓰지 않았습니다"}.`) +
+    row("출제 경로", fb ? `<b>대체 문제</b>(회사 맥락 없음) — ${j(w.fallback)}` : `AI 출제 ${gen}회${fix ? " · 에디터 " + fix + "회" : " 만에 검증 통과"} · 대체 문제 아님 · 코드 검사(critic)는 ${w.critic_ran ? "실행" : "생략"}(${j(w.critic_reason)}) · 경로 ${j(w.path)}${(w.rejected || []).length ? " · 도구 거절 " + w.rejected.length + "회" : ""}`) + `</dl>` +
+    (w.band ? `<div class="muted" style="margin-top:8px">화상 난이도: 환산 ${j(w.band.base_score)} → LLM 조정 ${j(w.band.delta_applied)}${w.band.clamped ? "(상한 ±5로 잘림)" : ""} → ${j(w.band.final_score)} → <b>${j(w.band.band)}</b> ${esc(w.band.reason || "")}</div>` : "");
+}
+function prep(d) {
+  const p = d.prep; if (!p) { $("prep").innerHTML = '<h3 style="margin-top:0">3번 준비 기록</h3><div class="muted">기록이 없습니다.</div>'; return; }
+  const sums = (p.summaries || []).map((x) => `${x.slot}번: 사용 알고리즘 ${esc((x.algorithms || []).join(", ") || "없음")} · 실패 그룹 ${esc((x.failed_groups || []).join(", ") || "없음")} · 약점 태그 ${esc((x.weak_tags || []).join(", ") || "없음")}`).join("<br>");
+  const calls = d.llm_calls_table || [];
+  $("prep").innerHTML = `<h3 style="margin-top:0">3번 준비 기록 <span class="muted" style="font-weight:400">(2번이 끝난 뒤 3번을 내기까지 · 운영 확인용)</span></h3>
+    <dl class="kv" style="grid-template-columns:110px 1fr"><dt>리뷰 요약</dt><dd>${sums || "—"} <span class="muted">→ 3번 검색 질의와 화상 면접에 넘김</span></dd><dt>대기 시간</dt><dd>${p.elapsed_s != null ? "약 " + Math.max(1, Math.round(p.elapsed_s / 60)) + "분" : "—"} / 상한 ${Math.round(p.cap_s / 60)}분</dd></dl>
+    <table class="t"><tr><th>단계</th><th>모델</th><th>걸린 시간</th><th>실패 이력</th></tr>${calls.map((c) => `<tr><td>${esc(c.step)}</td><td>${esc(c.model)}</td><td><b>${c.ms != null ? (c.ms / 1000).toFixed(1) + "초" : "—"}</b></td><td>${c.fail ? esc(c.fail) : "—"}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">호출 기록 없음</td></tr>'}</table>
+    <div class="muted" style="font-size:12.5px;margin:6px 0">3번 준비 작업 호출 ${f1(p.llm_calls)}회(종료 단계 포함) · 준비 상한 ${p.llm_cap}회 · 경로 ${esc(p.path || "—")}</div>
+    <details class="fold"><summary>검색 결과 (상위 10 · 벡터 · BM25 · RRF 순위)</summary><table class="t"><tr><th>RRF</th><th>문서</th><th>제목</th><th>벡터</th><th>BM25</th><th>점수</th></tr>${(p.top10 || []).map((h) => `<tr><td>${h.rrf_rank}</td><td>${esc(h.doc_id)}</td><td>${esc(h.heading)}</td><td>${f1(h.vec_rank)}</td><td>${f1(h.bm25_rank)}</td><td>${h.rrf_score}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">없음</td></tr>'}</table></details>
+    <details class="fold"><summary>검색 질의 · HyDE 가상 설명서 원문</summary><div class="muted">벡터 질의</div><pre class="code">${esc((p.queries || {}).vector || "")}</pre><div class="muted">BM25 질의</div><pre class="code">${esc((p.queries || {}).bm25 || "")}</pre><div class="muted">가상 설명서(검색에만 쓰고 출제에는 쓰지 않음)</div><pre class="code">${esc(p.hyde_text || "")}</pre></details>
+    <details class="fold"><summary>화상 면접으로 넘기는 요약 원문</summary><pre class="code">${esc(JSON.stringify(d.weakness_summary || {}, null, 2))}</pre></details>`;
+}
+function renderCoding(d) {
+  $("warn").textContent = d.warning || "";
+  if (!d.recorded) { show("none", true); show("body", false); return; }
+  show("none", false); show("body", true); D = d;
+  cards(d); table(d); detail(d); why(d); prep(d);
+  const pend = d.table.some((r) => r.quality_state === "pending") && d.session_status !== "locked";              // CT-11b: 리뷰가 끝나면 화면이 스스로 바뀐다
+  clearTimeout(TIMER); if (pend || d.session_status === "active") TIMER = setTimeout(refresh, 5000);
+}
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+async function refresh() { const d = await admApi(`/api/admin/results/${AIDV}/coding-detail`); if (d.ok) renderCoding(d.data); }
+adminShell("results").then(async (m) => {
+  if (!m) return;
+  $("tabs").innerHTML = [["coding", "① 코딩 테스트"], ["interview", "② 화상 면접"], ["summary", "③ 종합 결과"]].map(([k, t]) => `<a href="/admin/results/${AIDV}/${k}" class="${k === "coding" ? "on" : ""}">${t}</a>`).join("");
+  const h = await admApi(`/api/admin/results/${AIDV}/header`);
+  if (h.ok) $("hd").innerHTML = `지원 번호 ${h.data.application_id} · ${esc(h.data.name)} <span class="chip">${esc(h.data.posting_code)}</span> ${h.data.is_test ? '<span class="chip warn">시험 지원자</span>' : ""}`;
+  await refresh();
+  const r = await admApi(`/api/admin/results/${AIDV}/coding`); const x = r.data.handoff_to_interview;
+  $("h_band").textContent = x.band ?? "-"; $("h_weak").textContent = x.weakness_summary ? JSON.stringify(x.weakness_summary) : "—";
+  $("h_note").textContent = (x.synthetic ? "시험용 고정 값입니다(코딩·1차 기록 없이 넣은 데모 지원 건). " : "") + (r.data.note || "");
+});
+</script></body></html>

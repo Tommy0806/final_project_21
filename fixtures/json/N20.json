@@ -1,0 +1,93 @@
+{
+  "candidate_code": "N20",
+  "posting_code": "JP-BE-01",
+  "headline": "사내 시스템을 안정적으로 운영해 온 개발자입니다.",
+  "pii": {
+    "name": "윤채원",
+    "gender": "여",
+    "birth_date": "1998-02-08",
+    "phone": "010-0000-3020",
+    "email": "n20@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n20"
+  },
+  "educations": [
+    {
+      "start_ym": "2016-03-01",
+      "end_ym": "2022-02-01",
+      "school": "새솔대학교",
+      "major": "정보통신공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "한결정보",
+      "role": "시스템 운영",
+      "start_ym": "2022-03-01",
+      "end_ym": "2024-07-01",
+      "months": 28,
+      "total_text": "총 2년 4개월",
+      "summary_line": "사내 그룹웨어 운영과 보고서 쿼리",
+      "duty_detail": "한결정보에서 사내 그룹웨어의 화면 문구 수정, 계정 문의 처리, 월간 보고서용 조회 쿼리 작성을 맡았습니다. 보고서 쿼리는 PostgreSQL에서 부서별 결재 건수를 조회하는 것이었고, 데이터를 저장하는 기능은 다른 팀이 개발했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2021-11-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Python",
+      "description": "운영용 간단한 스크립트",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL, SQL",
+      "description": "보고서용 조회 쿼리",
+      "is_empty": false
+    },
+    {
+      "field_raw": "협업",
+      "skill_text_raw": "Jira",
+      "description": "문의 처리 기록",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "결재 보고서 자동화",
+      "topic": "월간 결재 보고서 작성",
+      "url": "https://example.com/n20",
+      "start_date": "2023-05-01",
+      "end_date": "2023-07-31",
+      "team_size": 1,
+      "motivation": "매달 손으로 만들던 결재 건수 보고서를 조회 쿼리와 스크립트로 자동으로 만들었습니다.",
+      "env_raw": "Python, PostgreSQL, Excel",
+      "role": "전체 구현. 조회 쿼리와 엑셀 저장 스크립트를 만들었습니다.",
+      "process_result": "부서별 결재 건수를 조회하는 쿼리를 만들고, Python 스크립트로 결과를 엑셀 파일에 저장했습니다. 보고서 작성 시간이 하루에서 10분으로 줄었습니다. 트랜잭션이나 중복 요청을 다룬 일은 없었습니다.",
+      "reflection": "반복 업무는 작게라도 자동화하면 시간이 남는다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "사내 시스템을 운영하며 서비스가 멈추지 않게 하는 일의 중요성을 느꼈습니다. 이제 운영을 넘어 백엔드 개발을 맡아 보고 싶어 지원했습니다.",
+    "기술수행경험": "월간 보고서의 결재 건수가 실제와 다르다는 문의가 있었습니다. 조회 쿼리를 다시 보니 반려 건이 함께 세어지고 있어, 상태 조건을 추가해 숫자를 맞췄습니다.",
+    "입사후포부": "운영 경험을 살려 장애를 줄이는 개발자가 되겠습니다.",
+    "성격장단점": "장점은 친절한 응대입니다. 단점은 개발 경험이 적은 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N20_synthetic.json",
+  "warnings": [],
+  "file_sha256": "d8ce8269a0f7a69d0ca51495cf7f91cae50c25e0360f3f35bfc8b5dbd46b95c8"
+}

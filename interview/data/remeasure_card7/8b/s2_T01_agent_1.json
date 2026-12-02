@@ -1,0 +1,452 @@
+{
+ "person": "T01",
+ "level": "good",
+ "version": "agent",
+ "run": 1,
+ "seconds": 1694.7,
+ "status": "done",
+ "graph_version": "s2-agent-1",
+ "flags": [
+  "agent_item_time_limit"
+ ],
+ "tech_score": 68.86,
+ "provisional": false,
+ "items": 10,
+ "tails": 5,
+ "retries": 0,
+ "supps": 0,
+ "fallbacks": 0,
+ "safe_frames": 2,
+ "rejected": 0,
+ "turns": [
+  {
+   "item": 1,
+   "kind": "q1",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "주문 취소 API를 만들 때 직접 정한 방식 하나와, 다른 선택지 대신 그 방식을 택한 이유를 말씀해 주시겠어요?",
+   "answer": "취소 API에서는 멱등성 키와 상태 조건부 업데이트를 함께 쓰는 방식을 택하겠습니다. 취소는 중복 클릭, 클라이언트 재시도, 환불 콜백과의 경합 때문에 같은 주문이 두 번 취소되거나 환불이 이중 실행되기 쉽다고 가설을 세웁니다. 그래서 상태가 결제완료나 배송준비일 때만 취소로 바꾸는 조건부 업데이트를 하고, 영향 행 수가 1일 때만 환불을 진행합니다. 요청마다 멱등성 키를 저장해 재시도에는 같은 응답을 돌려줍니다. 분산 락도 대안이었지만 락 대기로 지연이 생기고 Redis 장애 시 정합성이 깨질 수 있어 제외했습니다. 조건부 업데이트는 DB 한 곳에서 원자성이 보장되고 경합이 적은 대신, 외부 환불 호출은 트랜잭션 밖이라 실패 시 보상 처리가 필요합니다. 그래서 정합성은 DB 상태 전이에 맡기고 환불은 outbox와 재시도로 처리하며, 영향 행 0건 비율, 중복 환불 건수, 환불 실패 후 상태 불일치 로그로 검증하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 466,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 63,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 2,
+   "kind": "q2",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null,
+   "question": "맡은 일이 중간에 막혀 진행이 어려웠던 경험을 하나 들려주세요. 그때 어떤 상황이었고, 어떻게 움직였으며, 그 일은 어떻게 마무리됐나요?",
+   "answer": "외부 팀 API에 의존하는 연동 작업을 맡았는데, 테스트 단계에서 응답이 간헐적으로 실패해 일정이 막힌 적이 있습니다. 처음엔 제 쪽 타임아웃 설정이나 요청 형식 문제라고 가설을 세우고, 요청 로그와 에러 코드별 비율, 응답 시간 분포를 확인했습니다. 그 결과 특정 시간대와 특정 파라미터 조합에서만 상대 쪽 5xx가 몰렸고, 제 쪽 문제가 아니라는 근거를 정리할 수 있었습니다. 선택지는 상대 팀 수정을 기다리는 방법과 제 쪽에서 재시도와 캐시로 우회하는 방법이었는데, 기다리면 일정이 밀리고 우회하면 복잡도와 데이터 정합성 위험이 생기는 트레이드오프가 있었습니다. 그래서 재현 조건과 로그를 담당자에게 공유해 원인 수정을 요청하면서, 동시에 제한적인 재시도 로직만 먼저 넣어 핵심 기능을 진행하기로 했습니다. 일정 리스크는 줄이되 임시 우회가 영구 구조로 굳지 않게 하려는 판단이었고, 상대 팀이 수정한 뒤에는 우회 로직을 걷어내고 마무리했습니다.",
+   "answer_sentences": 6,
+   "answer_chars": 476,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 76,
+    "path": "basic",
+    "shortened": 0
+   }
+  },
+  {
+   "item": 3,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 77.0,
+   "question": "영상 입력부터 결과 저장까지의 처리 흐름을 어떻게 설계하고, 추론 실패 시 재시도와 중복 입력은 어떻게 다룰지 이유와 함께 말씀해 주세요.",
+   "answer": "동기 호출 대신, 영상을 받으면 SOPInstanceUID와 모델 버전으로 멱등키를 만들어 작업 테이블에 unique 제약으로 먼저 기록하고 큐에 넣는 비동기 구조로 설계하겠습니다. 같은 영상이 두 번 들어오면 이 키의 insert 충돌로 걸러 기존 작업을 그대로 반환하므로, 작업과 결과가 하나만 생깁니다. 워커는 lease(visibility timeout)를 잡고 추론하며, 서버가 응답하지 못하거나 타임아웃이 나면 지수 백오프와 지터로 재시도하고, 횟수를 넘기면 DLQ와 알림으로 빼서 조용히 누락되는 일이 없게 합니다. 큐는 at-least-once라 중복 실행은 생길 수 있어서 exactly-once를 쫓지 않고, 결과 저장을 멱등키 기준 upsert로 만들어 재시도가 중복을 만들지 않게 하겠습니다. 판독 대기 목록에는 대기·추론중·완료·실패 상태를 함께 보여줘서 영상이 목록에서 사라지지 않게 하고, 실패 건은 '수동 확인 필요'로 표시합니다. 검증은 큐 적체와 가장 오래된 작업의 age, 재시도율, DLQ 건수, 그리고 수신 건수 대비 결과 저장 건수의 불일치를 지표로 보고, 작업 ID 기준 로그로 추적합니다. 상태 관리 복잡도와 지연이 늘어나는 것이 트레이드오프지만, 의료 영상에서는 누락이 훨씬 위험하다고 보고 감수하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 644,
+   "situation": "루미스캔은 PACS에서 받은 새 흉부 X-ray를 추론 서버에 넘겨 다섯 소견의 확률을 계산하고 결과 API 서버에 저장합니다. 추론은 오래 걸리고 서버가 가끔 응답하지 못하며 같은 영상이 두 번 들어올 수 있을 때, 판독 대기 목록에서 결과 누락과 중복을 막으려면 어떻게 설계하시겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 77,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.0,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 1
+   }
+  },
+  {
+   "item": 4,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 55.0,
+   "question": "이 상황에서 입력 크기 조절로 인해 추론 시간이 늘어나면, 중복 처리와 추론 실패 대응에 어떤 영향을 줄 수 있을까요?",
+   "answer": "입력 크기 조절로 추론 시간이 늘면, 중복 처리의 효율이 떨어져 대기 시간이 길어질 수 있습니다. 추론 실패 시 기존 작업을 반환하는 로직이 복잡해지며, 시스템 부하가 증가할 수 있습니다. 따라서 입력 크기 조절은 성능에 큰 영향을 줄 수 있습니다.",
+   "answer_sentences": 3,
+   "answer_chars": 139,
+   "situation": "같은 영상이 두 번 들어오면, 멱등키로 중복을 막고 기존 작업을 반환하는 방식으로 처리하고 있습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 66,
+    "nli": {
+     "neutral": 0.7734924870364945,
+     "entailment": 0.1765745391685899,
+     "contradiction": 0.04993297379491566
+    },
+    "card": {
+     "len": 56
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.04,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 5,
+   "kind": "main",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 75.0,
+   "question": "지표가 정상이어도 몇 시간 안에 이상을 알아채려면 무엇을 관측하고, 원인을 모를 때 어떤 조치를 먼저 하시겠습니까?",
+   "answer": "가장 유력한 원인은 RAG의 검색 인덱스나 캐시가 개편 전 문서를 계속 쓴 것이라고 봅니다. 근거 링크의 안내문에도 옛 금액이 있었다면 모델이 환각을 일으킨 게 아니라, 구버전 문서가 살아 있었거나 재색인과 캐시 무효화가 개편 배포와 연동되지 않았다는 뜻입니다. 지표가 정상이었던 것은 지연시간, 에러율, 응답률처럼 답이 맞는지가 아니라 시스템이 도는지만 보고 있었기 때문입니다. 확인은 응답 로그에서 검색된 문서의 ID, 버전, 수정 시각, 캐시 히트 여부를 보고, 인덱스 빌드 시각을 요금 개편 배포 시각과 대조하는 식으로 합니다. 몇 시간 안에 알아채려면 요금 같은 핵심 사실을 묻는 골든 질문을 10~15분마다 챗봇에 던져 요금 마스터 데이터와 자동 대조하고, 답변에 나온 금액 불일치율, 검색 문서의 freshness, 요금 관련 재문의와 상담원 이관 급증을 알림으로 걸겠습니다. 원인을 모르는 상태라면 먼저 요금 의도의 질문만 확정 금액 답변 대신 공식 요금표 링크나 상담원 연결로 돌리고 시맨틱 캐시를 비웁니다. 챗봇 전체를 내리면 가장 안전하지만 상담 부하가 급증하므로 피해가 큰 요금 의도만 제한하겠고, 이후 재색인으로 원인을 고친 뒤 해당 시간대 영향 고객에게 정정 안내를 하겠습니다.",
+   "answer_sentences": 7,
+   "answer_chars": 617,
+   "situation": "고객센터 상담 챗봇이 요금제 개편 후 약 58시간 동안 개편 전 요금을 안내했습니다. 근거 링크의 안내문에도 그 금액이 있었지만 운영 지표는 대부분 정상이었습니다. 왜 이런 일이 생겼고 어떻게 대응하겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 64,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.02,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 2
+   }
+  },
+  {
+   "item": 6,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 75.0,
+   "question": "'가장 유력한 원인은 RAG의 검색 인덱스나 캐시가 개편 전 문서를 계속 '라고 하셨는데, 그렇게 판단한 근거와 확인 방법을 설명해 주세요.",
+   "answer": "검색 인덱스가 개편 전 문서를 계속 사용하는 것으로 판단한 이유는 사용자 쿼리에 대한 응답이 예전 문서의 내용을 포함하고 있었기 때문입니다. 확인 방법으로는 응답 텍스트에 포함된 문서의 수정 전 후 내용을 비교하고, 로그에서 검색된 문서의 버전을 확인했습니다. 선택지는 인덱스 재구성 여부와 문서 업데이트 타이밍이었는데, 인덱스 재구성 지연이 더 큰 영향을 미쳤습니다. 결정은 시스템의 일관성과 사용자 경험을 우선시하기 때문입니다.",
+   "answer_sentences": 4,
+   "answer_chars": 241,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 78,
+    "nli": {
+     "neutral": 0.006406525626722835,
+     "entailment": 0.9930431639443118,
+     "contradiction": 0.0005503104289655023
+    },
+    "card": {
+     "dropped": [
+      "source_phrase"
+     ]
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.05,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": true,
+    "card_fixed": {
+     "ok": false,
+     "first": [
+      "source_phrase"
+     ]
+    },
+    "code_flags": [
+     "yes_no"
+    ],
+    "safe_frame": true,
+    "code_flags_after": [
+     "yes_no"
+    ],
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 7,
+   "kind": "tail2",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "상",
+   "depth": 2,
+   "fallback": false,
+   "score": 63.0,
+   "question": "검색 인덱스가 개편 전 문서를 계속 사용하는 결정은 사용자 기반에 의거했으나, 그 판단 근거와 검증 방법을 설명해 주세요.",
+   "answer": "검색 인덱스 개편 전 문서를 계속 사용한 결정은 사용자 검색 패턴과 만족도 유지에 기반했습니다. 사용자 행동 데이터와 클릭-through-rate를 분석해 기존 인덱스의 효과성을 검증했습니다. 새로운 인덱스 도입 시 기존 문서의 노출 감소가 발생할 수 있어, 사용자 경험 향상과 데이터 일관성 사이에서 전략적으로 기존 방식을 유지했습니다.",
+   "answer_sentences": 3,
+   "answer_chars": 189,
+   "situation": null,
+   "based_on": null,
+   "checks": {
+    "nli": {
+     "neutral": 0.2476311474723079,
+     "entailment": 0.2509174308346716,
+     "contradiction": 0.5014514216930205
+    },
+    "card": {
+     "dropped": [
+      "safe_frame"
+     ]
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.65,
+     "attempts": 1,
+     "resolved": "rewrite",
+     "overlap_after": 0.39
+    },
+    "fixed": false,
+    "safe_frame": true,
+    "nli_verdict": "contradiction",
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 8,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 78.0,
+   "question": "로그와 데이터로 원인을 어떤 순서로 좁히고, 재발 방지를 위해 이벤트 소비의 처리 보장 방식을 무엇으로 할지 처리량·복잡도 트레이드오프와 함께 설명해 주세요.",
+   "answer": "먼저 가설은 두 가지입니다. 재시작과 리밸런스 때문에 오프셋 커밋 전 메시지가 재전달됐거나, 재판매 좌석의 '비어 있는지 조회 후 갱신' 로직이 경합했을 가능성입니다. 그래서 57건의 확정 이력에서 두 확정이 같은 이벤트 ID의 중복인지, 서로 다른 결제 이벤트인지부터 가릅니다. 같은 이벤트라면 파티션·오프셋과 컨슈머 로그의 리밸런스, 커밋 실패, 재시작 시각을 확정 시각과 대조해 커밋 시점 문제를 확인합니다. 다른 이벤트라면 좌석 키로 파티셔닝되어 있는지, 재판매 때 좌석 상태 전이가 조건부 갱신인지, 좌석 테이블에 유일 제약이 있는지, 리밸런스 후 이전 작업자가 늦게 처리했는지를 봅니다. 처리 보장은 Kafka exactly-once 트랜잭션 대신, at-least-once에 멱등 처리를 결합하는 방식으로 가겠습니다. Kafka 트랜잭션은 Kafka 안에서만 보장되고 DB 쓰기까지는 막아 주지 못하기 때문입니다. 구체적으로는 처리 완료 후 커밋하고, 하나의 DB 트랜잭션에서 이벤트 ID 유니크 테이블 기록과 `상태=판매가능 → 확정` 조건부 갱신을 같이 하며, 좌석 ID로 파티셔닝해 순서도 맞춥니다. 쓰기가 한 번 늘어 처리량이 조금 떨어지지만 정합성을 확실히 지킬 수 있고, 이미 중복 확정된 좌석은 후순위 결제를 환불하거나 대체 좌석으로 보상해야 합니다.",
+   "answer_sentences": 9,
+   "answer_chars": 658,
+   "situation": "결제 완료 이벤트를 Kafka로 받아 좌석을 확정하는 예매 서비스에서, 재판매 좌석 57석이 서로 다른 두 사용자에게 확정되었습니다. 두 사용자 모두 결제는 정상 승인되었고, 직전 30분간 확정 작업자가 두 번 재시작되었습니다. 이 문제의 원인을 어떻게 추적하겠습니까?",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 88,
+    "path": "basic",
+    "dedup": {
+     "overlap": 0.1,
+     "attempts": 0,
+     "resolved": null
+    },
+    "shortened": 1
+   }
+  },
+  {
+   "item": 9,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 75.0,
+   "question": "이 상황에서 재시작과 리밸런스로 인해 메시지가 재전달되었을 가능성은 어떻게 판단할 수 있을까요?",
+   "answer": "확정 작업자가 30분간 두 번 재시작한 기록이 있으므로, 시스템 오류로 인한 재전달 가능성은 높습니다. 재시작 횟수와 시간대 집중 현상이 일치하므로, 리밸런스로 인한 메시지 재전달이 주요 원인일 가능성이 큽니다.",
+   "answer_sentences": 2,
+   "answer_chars": 118,
+   "situation": "재판매 좌석이 두 사용자에게 각각 확정되어 57석이 중복 판매된 사고가 발생했습니다. 결제는 정상 처리되었으나, 확정 작업자가 30분간 두 번 재시작된 기록이 있습니다. 영향은 114명의 사용자가 좌석 변경을 겪었고, 이중 확정된 좌석은 재판매 좌석이며, 확정 시각이 짧은 시간대에 집중되었습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 53,
+    "nli": {
+     "neutral": 0.012076238989836851,
+     "entailment": 0.9871324799048992,
+     "contradiction": 0.0007912811052641147
+    },
+    "card": {
+     "len": 166
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.2,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": false,
+    "code_flags": [],
+    "safe_frame": false,
+    "card_forbid_masked": null
+   }
+  },
+  {
+   "item": 10,
+   "kind": "tail2",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 2,
+   "fallback": false,
+   "score": 71.0,
+   "question": "이 상황에서 리밸런스와 재시작으로 인한 메시지 재전달 가능성에 대해 어떤 판단 기준을 가지고 계신가요?",
+   "answer": "인기 구역의 요청 대기 시간이 평균 3초 이상 증가했을 때 리밸런스를 실행합니다. 요청 처리율이 70% 미만이면 재시작을 고려하며, 메시지 재전달은 처리량 향상보다 시스템 안정성을 우선시합니다.",
+   "answer_sentences": 2,
+   "answer_chars": 108,
+   "situation": "구역 단위로 좌석을 나누고, 각 구역마다 선점 요청을 한 줄로 받아 차례대로 처리하는 작성자를 여러 개 두어 처리량을 늘리려 했으나, 인기 구역에 요청이 몰리면서 병목 현상이 발생했습니다.",
+   "based_on": null,
+   "checks": {
+    "ok": true,
+    "len": 57,
+    "nli": {
+     "neutral": 0.012163403685701981,
+     "entailment": 0.9874839676571981,
+     "contradiction": 0.0003526286570997539
+    },
+    "card": {
+     "len": 105
+    },
+    "path": "tail",
+    "dedup": {
+     "overlap": 0.23,
+     "attempts": 0,
+     "resolved": null
+    },
+    "fixed": true,
+    "code_flags": [
+     "yes_no"
+    ],
+    "safe_frame": false,
+    "code_flags_after": [],
+    "card_forbid_masked": null
+   }
+  }
+ ],
+ "llm_calls": 64,
+ "llm_fail": 0,
+ "agent_calls": 32,
+ "calls": [
+  [
+   "anthropic",
+   "agent",
+   32,
+   0,
+   55930
+  ],
+  [
+   "anthropic",
+   "eval",
+   3,
+   0,
+   36398
+  ],
+  [
+   "anthropic",
+   "nontech_eval",
+   2,
+   0,
+   6126
+  ],
+  [
+   "anthropic",
+   "q1",
+   1,
+   0,
+   12378
+  ],
+  [
+   "anthropic",
+   "q2",
+   1,
+   0,
+   2615
+  ],
+  [
+   "anthropic",
+   "q_main",
+   3,
+   0,
+   41585
+  ],
+  [
+   "anthropic",
+   "q_shorten",
+   7,
+   0,
+   60465
+  ],
+  [
+   "anthropic",
+   "summary",
+   1,
+   0,
+   12504
+  ],
+  [
+   "ollama",
+   "eval",
+   5,
+   0,
+   767978
+  ],
+  [
+   "ollama",
+   "q_card_rewrite",
+   1,
+   0,
+   12642
+  ],
+  [
+   "ollama",
+   "q_rewrite",
+   3,
+   0,
+   20533
+  ],
+  [
+   "ollama",
+   "q_tail",
+   5,
+   0,
+   337761
+  ]
+ ],
+ "leak_rows": 0,
+ "error": null,
+ "internal_model": "qwen3:8b",
+ "sim_prompt": "v2",
+ "family": [
+  "BE",
+  "TKT"
+ ]
+}

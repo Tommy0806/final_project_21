@@ -1,0 +1,93 @@
+{
+  "candidate_code": "N22",
+  "posting_code": "JP-BE-04",
+  "headline": "대기열과 재시도로 안정적인 처리를 만드는 백엔드 개발자입니다.",
+  "pii": {
+    "name": "임서준",
+    "gender": "남",
+    "birth_date": "1990-01-25",
+    "phone": "010-0000-3022",
+    "email": "n22@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n22"
+  },
+  "educations": [
+    {
+      "start_ym": "2009-03-01",
+      "end_ym": "2015-02-01",
+      "school": "푸른숲대학교",
+      "major": "컴퓨터공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "빠른배송",
+      "role": "백엔드 개발",
+      "start_ym": "2018-03-01",
+      "end_ym": "2024-03-01",
+      "months": 72,
+      "total_text": "총 6년 0개월",
+      "summary_line": "배송 작업 처리 서버",
+      "duty_detail": "빠른배송에서 Java와 Spring Boot로 배송 작업 처리 서버를 만들고 Python으로 정산 작업자를 운영했습니다. 외부 택배사 연동 실패 시 재시도와 실패 보관 대기열을 만들었고, 송장 번호에 고유 제약을 두어 같은 작업이 두 번 남지 않게 했습니다. 배송 조회는 실행 계획을 보고 인덱스를 바꿔 개선했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2014-11-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Java, Spring Boot, Python",
+      "description": "배송 작업 처리, 정산 작업자",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL",
+      "description": "고유 제약, 실행 계획 기반 인덱스",
+      "is_empty": false
+    },
+    {
+      "field_raw": "외부 연동",
+      "skill_text_raw": "메시지 대기열",
+      "description": "택배사 연동 재시도, 실패 보관",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "택배사 연동 재시도",
+      "topic": "외부 택배사 연동 안정화",
+      "url": "https://example.com/n22",
+      "start_date": "2021-04-01",
+      "end_date": "2021-10-31",
+      "team_size": 4,
+      "motivation": "택배사 응답이 늦거나 실패하면 배송 등록이 빠지는 일이 잦아, 연동을 대기열 작업으로 바꿨습니다.",
+      "env_raw": "Java, Spring Boot, PostgreSQL, 메시지 대기열",
+      "role": "백엔드 담당. 재시도 구조와 시험을 맡았습니다.",
+      "process_result": "배송 등록을 대기열 작업으로 나누고, 실패하면 지연을 늘리며 세 번 다시 시도한 뒤 실패 보관 대기열로 옮겼습니다. 송장 번호 고유 제약으로 재시도해도 등록이 하나만 남게 했고, 재전송 500건 시험에서 중복 0건이었습니다. 배송 조회는 실행 계획을 보고 인덱스를 바꿔 평균 800ms를 200ms로 줄였습니다.",
+      "reflection": "재시도는 중복을 막는 장치와 함께 있어야 안전하다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "배송 작업을 대기열과 재시도로 안정시키며 외부 연동이 많은 서비스의 어려움을 배웠습니다. 의료 영상처럼 크고 중요한 작업을 다루는 플랫폼에서 이 경험을 쓰고 싶어 지원했습니다.",
+    "기술수행경험": "택배사 연동이 실패해 배송 등록이 빠지는 문제가 있었습니다. 실패한 요청을 로그로 모아 시간대별로 보니 택배사 응답 지연이 원인이었고, 등록을 대기열 작업으로 바꿔 재시도와 실패 보관을 넣었습니다. 송장 번호 고유 제약으로 재시도에도 등록이 하나만 남는 것을 시험으로 확인했습니다.",
+    "입사후포부": "영상 처리 작업의 재시도와 관측 지표를 정리하겠습니다.",
+    "성격장단점": "장점은 안정성을 먼저 보는 점입니다. 단점은 새 기술 도입에 보수적인 점입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N22_synthetic.json",
+  "warnings": [],
+  "file_sha256": "21be50a605c7808204090c95bba456c529b512c477ab866da38820bee23d5855"
+}

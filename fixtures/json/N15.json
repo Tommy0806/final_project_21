@@ -1,0 +1,93 @@
+{
+  "candidate_code": "N15",
+  "posting_code": "JP-BE-03",
+  "headline": "Java와 Spring Boot로 예매 취소까지 한 번만 처리되게 만드는 개발자입니다.",
+  "pii": {
+    "name": "백지훈",
+    "gender": "남",
+    "birth_date": "2001-12-05",
+    "phone": "010-0000-3015",
+    "email": "n15@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n15"
+  },
+  "educations": [
+    {
+      "start_ym": "2020-03-01",
+      "end_ym": "2026-02-01",
+      "school": "가람대학교",
+      "major": "컴퓨터공학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "나래소프트",
+      "role": "백엔드 인턴",
+      "start_ym": "2025-06-01",
+      "end_ym": "2025-11-01",
+      "months": 6,
+      "total_text": "6개월",
+      "summary_line": "사내 교육 신청 API 인턴",
+      "duty_detail": "나래소프트에서 Spring Boot로 만든 사내 교육 신청 API의 신청 내역 조회와 취소 기능을 고쳤습니다. 취소가 두 번 눌리면 정원이 두 번 늘어나는 문제를 신청 상태 조건부 갱신으로 막고, 시험 9개를 추가했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2025-08-01",
+      "name": "정보처리기사",
+      "issuer": "한국산업인력공단"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "백엔드 개발",
+      "skill_text_raw": "Java, Spring Boot",
+      "description": "예매·예매 내역 조회·취소 API",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "MySQL, JPA",
+      "description": "예매와 좌석 상태 저장, 상태 조건부 갱신",
+      "is_empty": false
+    },
+    {
+      "field_raw": "테스트",
+      "skill_text_raw": "JUnit",
+      "description": "취소 중복 요청·결제 취소 실패 시험",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "소극장 예매",
+      "topic": "소극장 공연 예매와 취소",
+      "url": "https://example.com/n15",
+      "start_date": "2025-09-01",
+      "end_date": "2025-12-15",
+      "team_size": 3,
+      "motivation": "동아리 공연 예매를 단체 대화방으로 받다 보니 취소와 좌석 반환이 엉켜, 예매 내역을 보고 공연 전날까지 취소할 수 있는 서비스를 만들었습니다.",
+      "env_raw": "Java 17, Spring Boot, MySQL, JPA, JUnit, Docker",
+      "role": "서버 담당. 예매·취소 API, 데이터 모델, 시험을 맡았습니다. 화면은 다른 팀원이 만들었습니다.",
+      "process_result": "취소 요청을 받으면 결제 취소, 좌석 반환, 예매 상태 변경을 하나의 흐름으로 처리했습니다. 가짜 결제 모듈에서 결제 취소가 실패하면 좌석과 상태를 바꾸지 않고 취소 대기 상태로 남겨 다시 시도할 수 있게 했습니다. 취소 버튼을 연속으로 눌러도 상태가 예매 완료일 때만 바뀌도록 조건부 갱신을 써서, 10번 연속 요청 시험에서 좌석 반환이 1번만 일어났습니다.",
+      "reflection": "여러 저장이 함께 바뀌어야 할 때는 실패한 경우의 상태를 먼저 정해 두어야 한다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "소극장 예매 서비스에서 예매 취소가 결제 취소, 좌석 반환, 상태 변경을 함께 맞춰야 한다는 것을 배웠습니다. 수십만 명이 쓰는 예매 서비스에서 같은 문제를 더 큰 규모로 풀어 보고 싶어 예매 서버 개발에 지원했습니다.",
+    "기술수행경험": "소극장 예매에서 취소 버튼을 여러 번 누르면 좌석이 두 번 반환되는 문제가 있었습니다. 연속 요청 시험으로 문제를 다시 만들고, 예매 상태가 완료일 때만 취소로 바꾸는 조건부 갱신으로 고쳤습니다. 결제 취소가 실패하면 나머지를 바꾸지 않고 취소 대기로 남겨 다시 시도하게 했고, 10번 연속 요청 시험에서 반환이 1번만 되는 것을 확인했습니다.",
+    "입사후포부": "예매 내역과 취소 흐름의 시험을 늘리는 일부터 맡겠습니다.",
+    "성격장단점": "장점은 실패 경우를 먼저 적어 보는 습관입니다. 단점은 문서가 길어지는 편이라 요약을 붙입니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N15_synthetic.json",
+  "warnings": [],
+  "file_sha256": "1f3fbe2f52e6ab211887fe163b6547fb1f7b803f8626fdb2a5a26ae4e2e12970"
+}

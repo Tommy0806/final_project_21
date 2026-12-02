@@ -1,0 +1,272 @@
+[PDF에서 글만 뽑은 것. 표의 칸이 줄바꿈으로 흩어져 있을 수 있다. 그림은 없다.]
+
+코퍼스 메타데이터 가이드
+코퍼스 메타데이터 가이드
+ ​Nov 12, 2026 · ​@YOUNGCHAN
+정돌테크 corpus_v3 문서의 META 주석이 무엇을 뜻하고 면접 시스템과 DB가 그 값을 어떻게 쓰는지
+를 한 장에 정리한다. 문서를 고치거나 추가할 때 이 파일을 기준으로 본다.
+1. 한눈에 보기
+문서 한 편은 # 제목 바로 아래 문서 META 한 줄, 그 안의 ## 섹션 마다 섹션 META 한 줄로 이뤄진다.
+기밀 문서(tier 1·2)는 섹션마다 forbid 줄이 하나 더 붙는다. META는 HTML 주석이라 사람 눈에는 안
+보이고, 검색·DB·LLM 경로 판정이 이 값으로 문서를 고른다.
+ # 루미스캔 상세 설계 급 사내 기밀
+ — (2 , )
+ <!--meta: doc=PRJ-MED-2; doc_type=project; tier=2; topic=MED;
+ disclosure=abstract; status=ongoing; stages=2 --> 차
+ ## 루미스캔 상세 1. — 학습 배경과 요구사항
+ <!--meta: sec=s1; dept=AI; level= 주니어 시니어
+ | 중
+ ; ct_band= ; related=PRJ-MED-
+ 3|RES-MED-01-->
+ <!--forbid: 한빛대학병원
+ |LS-Infer|PRJ-MED|RES-MED-->
+ 본문 …
+ 줄 단위 무엇을 정하나
+ 문서 문서( # ) 한 편 이 문서가 무엇이고(doc, doc_type), 어느 제품이며
+ META (topic), 누가 볼 수 있고(tier, disclosure), 어느 면접 단
+ 계에 쓰는지(stages)
+ 섹션 섹션( ## ) 하나 = 검색 청크 하 어느 직군·레벨·난이도 지원자에게 맞는지(dept, level,
+ META 나 ct_band), 다른 문서와 어떻게 이어지는지(related)
+ forbid 기밀 섹션 이 섹션을 질문으로 바꿀 때 밖으로 나가면 안 되는 낱말
+ (고객사, 내부 시스템, 문서 ID)
+섹션이 검색의 단위다. 벡터 DB에는 문서가 아니라 섹션이 한 행씩 들어가고, 섹션 META가 그 행의 필터
+칸이 된다. 13·14·15·16번 파일은 항목 하나가 문서이자 섹션이라 META 한 줄에 두 종류 칸이 같이 들어
+있다(형식 B).
+2. 문서 META 칸
+ 이 문서의 이름이고 tier 가 문서의 운명을 가른다. 나머지는 검색 필터다. 모든 값은 DB CHECK
+doc
+제약으로 막혀 있어 목록 밖 값은 적재가 거부된다.
+코퍼스 메타데이터 가이드
+ 칸 값 뜻 어디서 쓰나
+ doc PRJ-MED-2, RES- 문서 ID. 접두어가 종류, 가 모든 기록의 근거 포인터. 한
+ MED-01, INC-MED-01, 운데가 제품, 끝이 등급·번 번 DB에 들어가면 바꾸지 않
+ ISS-TKT-02 … 호 는다
+ doc_type project, research, 문서 종류 검색 짝(retrieval_pairs)이
+ incident, open_issue, 대상 종류를 고른다. 섹션 제목
+ test_result, unit_code, 규칙도 종류마다 다르다
+ criteria, talent, notice
+ tier 0, 1, 2, 3 공개 등급(4절) 외부 API로 보낼 수 있는지, 어
+ 느 면접 단계가 검색하는지
+ topic MED, DRN, TKT, PAY, 제품 코드(COMMON은 공고의 제품과 맞춰 화상 질문
+ FAC, CSB, COMMON 공통) 문서를 고른다. 새 제품은 DB
+ CHECK에 등록돼야 한다
+ disclosure public, abstract, 공개 범위. tier 0·3은 tier와 쌍으로 검사된다
+ internal public, tier 1·2는
+ abstract(요약만 밖으로),
+ internal은 검색 제외
+ status done, ongoing, 진행 상태. incident는 표시용. 검색 필터는 아님
+ resolved, unresolved resolved, open_issue
+ 는 unresolved만 허용.
+ tier 0은 없음
+ stages 차 차 차 차
+ 1 , 2 , 1 |2 어느 면접 단계가 쓰나. 1차 서류는 stages에 1차가 있
+ tier 1·2는 1차 불가 는 청크만, 화상은 2차가 있는
+ 청크만
+ paired_doc INC-MED-01 장애 회고 공개판(tier 3) 화상에서 같은 사건을 두 번 묻
+ 에만. 같은 사건의 상세판 지 않게, 코딩 3번에서 상세판
+ ID 대신 공개판을 넣게
+ algo impl, hash, dp … (18개 단위 코드(14)에만. 알고리 코딩 3번이 틀린 유형과 비교
+ 키 ) 즘 유형 (DB algo_type)
+문서 ID 접두어: PRJ 프로젝트, PUB 공개 프로젝트, RES 연구, INC 장애 회고(-P는 공개판), ISS 미해결
+과제, TST 테스트 결과, UNT 단위 코드, CRT 기준(JDC 체크리스트, CARD 기술 카드), HRQ 인력 요청
+서, GDE 가이드, TAL 인재상, NTC 공지. PRJ 끝의 -3/-2/-1은 tier와 같다(새 제품은 3A~3D로 4개).
+코퍼스 메타데이터 가이드
+3. 섹션 META 칸
+섹션 META는 "이 글이 어떤 지원자에게 맞는가"를 정한다. 공고의 직군·레벨과 지원자의 코딩 결과가 이
+칸과 맞아야 검색에 잡힌다.
+ 칸 값 뜻 어디서 쓰나
+ sec s1, s2 … 문서 안 섹션 번호. 청크 ID = 기록이 (코퍼스 판, 청크)로 근거
+ 문서 ID + sec 를 가리킨다. 인력 요청서의 s2
+ 는 1차 검색에서 빠지므로 비워
+ 둔다
+ dept AI, BE, FE, EMB, 이 섹션이 맞는 직군 공고 직군으로 거른다. 화상 본
+ 로 여러 개
+ DATA (│ ) 질문·꼬리 1, 코딩 3번
+ level 신입, 주니어, 시니어 (│ 맞는 레벨 1차 요건(신입·주니어 공고는 필
+ 로 여러 개) 수만, 시니어는 필수+우대), 화
+ 상 문서 고르기
+ ct_band 하, 중, 상 난이도. 코딩 결과의 화상 본 질문 시작 난이도, 답변
+ interview_band와 맞춘다 점수에 따라 한 단계씩 이동. 칸
+ 이 비면 다른 난이도로 대체
+ related PRJ-MED-3|RES- 이 섹션과 이어진 다른 문서 화상 꼬리 2는 꼬리 1 문서의
+ MED-01|INC-MED- related(tier 1)를 먼저 본다. 코
+ 01-P 딩 3번은 단위 코드
+ related(tier 3)를 출제 배경으
+ 로. 대상이 없으면 검증 실패
+ algo 형식 B 파일에서만)
+ ( 위 문서 META와 같음
+섹션 제목도 규칙이 있다. 2급·연구·장애 회고·과제·테스트 결과는 제목이 정해진 낱말(개요, 현상, 원인,
+가설 …)이고, 그 낱말로 상황 섹션(화상 질문 만들기에 넘김)과 숨김 섹션(답변 평가에만 넘김, 회사가 얻
+은 답·수치)을 가른다. 상황 섹션에 답이 적혀 있으면 지원자가 질문에서 답을 보게 된다.
+4. tier 등급
+ 는 "어느 LLM으로 보낼 수 있나"와 "어느 단계가 쓰나"를 동시에 정한다. 숫자가 작을수록 기밀이 아
+tier
+니라, 0과 3이 공개이고 1·2가 기밀이다. 판정식은 tier IN (1, 2) 이면 온프레미스만이다.
+ tier 문서 공개 LLM경로 쓰는 단계
+ 0 기준 문서: JD 체크리스트, 단위 코 public 외부 API 키 조회·지정 검색만. 화상 본·꼬
+ 드, 기술 카드, 인재상, 인력 요청서, 가능 리 검색에서는 빠짐
+ 가이드, 공지
+코퍼스 메타데이터 가이드
+ tier 문서 공개 LLM 경로 쓰는 단계
+ 3 공개 회사 문서: 3급 프로젝트, 공개 public 외부 API 1차 서류 비교, 화상 본 질문, 코
+ 프로젝트, 장애 회고 공개판 가능 딩 3번 출제 배경
+ 2 기밀 운영 문서: 2급 프로젝트, 장애 abstract 온프레미 화상 꼬리 1
+ 회고 상세판, 미해결 과제, 테스트 결 스만
+ 과
+ 1 기밀 연구·난제: 1급 프로젝트, 연구 abstract 온프레미 화상 꼬리 2
+ 논문 스만
+기밀 문서의 네 가지 보호 장치: ① stages 에 1차를 넣을 수 없다(DB CHECK). ② 1차 기록 표는 tier
+1·2 청크를 근거로 받지 않는다(트리거). ③ 섹션마다 forbid 줄이 있어야 하고, 본문의 고유 이름이
+forbid에 빠지면 적재 거부. ④ 외부 API 호출 기록을 뷰로 점검해 tier 1·2가 섮인 호출은 항상 0건이어야
+한다.
+장애 회고는 한 사건이 두 판이다. 상세판(tier 2, 이름·수치·내부 설계)은 꼬리 1에, 공개판(tier 3, 일반 명
+칭·연월까지만)은 1차와 본 질문에 쓴다. 두 판은 paired_doc으로 잇고 날짜·원인·조치가 같아야 한다.
+5. 파일 19개
+판 1110b 기준 366문서·2,154섹션이다. "역할" 칸이 면접 시스템에서 이 파일이 어디에 쓰이는지이고,
+"변경" 칸이 문서 편입 에이전트가 어떻게 다루는지다.
+ 파일 문서 ID 종류 tier 역할 변경
+ 01_3 급프로젝 PRJ-{T}-3, 3A~3D project 3 1차 프로젝트 비교, 화상 본 질문, 코딩 3 자동
+ 트 번 배경
+ 01b_ 공개프로 PUB-NN project 3 1차 프로젝트 비교 없음
+ 젝트
+ 02_2 급프로젝 PRJ-{T}-2 project 2 화상 꼬리 1 (상황/숨김 섹션) 자동
+ 트
+ 03_1 급프로젝 PRJ-{T}-1 project 1 화상 꼬리 2 자동
+ 트
+ 04_연구항목 RES-{T}-NN research 1 화상 꼬리 2 자동
+ 논문
+ 05_테스트결 TST-{T}-NN test_result 2 화상 꼬리 1 없음(검토
+ 과 중)
+ 06_장애회고 INC-{T}-NN incident 2 화상 꼬리 1 사후 분석 문
+ 서일 때만
+ 06b_ 공개장애 INC-{T}-NN-P incident 3 차 장애 비교, 화상 본 질문, 단위 코드
+ 1 06과 쌍
+ 회고 related
+코퍼스 메타데이터 가이드
+ 파일 문서 ID 종류 tier 역할 변경
+ 07_장애해결 ISS-{T}-NN open_issue 2 화상 꼬리 1 자동
+ 필요과제
+ 08_기본단위 UNT-{T}-NN unit_code 0 쓰지 않음(실험용 방해 문서) 없음
+ 코드
+ 09_인재상 TAL-01 talent 0 보관만(기준은 16번) 승인
+ 10_11_기준문 CRT-01, JD-01, criteria 0 우대 항목·루브릭·용어, 1차 프롬프트 직 없음
+ 서 RUB-01, GLS-01·02 접 읽기
+ 12_사내공지 NTC-NN notice 0 실험용 잡음 없음
+ 13_JD요구역 CRT-JDC-{직군} / 항 criteria 0 1차 기술 강점, 코딩 3번 검색·유형, 화상 승인
+ 량체크리스트 목 JDC-{직군}-NN 문항 역량 ID
+ 14_단위코드설 UNT-ANN unit_code 0 코딩 3번 검색·critic·출제 입력 자동
+ 명서
+ 15_기술카드 CRT-CARD-{직군}- criteria 0 화상 답변 평가 근거 승인(JD에
+ NN 의존)
+ 16_인재상_행 TAL-02 / 항목 3글자 talent 0 차 합격 후 HyDE, 화상 2번, S3 judge
+ 1 승인
+ 동지표 코드
+ 17_부서인력요 HRQ-{직군}-{T} / 요 criteria 0 1차 요건(v_posting_requirements), 승인 → 공고
+ 청서 건 -R n> 공고 hrq_doc
+ 18_서류전형가 GDE-01 criteria 0 1차 절차·경력 인정·수상 해석 승인
+ 이드
+제품 코드 {T}: MED 루미스캔(의료 영상), DRN 스카이패스(창고 드론), TKT 줄서기(예매), PAY 페이
+쉐(결제), FAC 팩토리워치(설비 모니터링), CSB 말동무(상담 챗봇). 코퍼스 밖의 00_프롬프트_회사개
+요.md는 모든 프롬프트에 고정으로 들어가는 회사 소개다.
+6. 문서 사이 연결
+문서는 네 가지 칸으로 서로 가리킨다. 이 고리가 끊기면 검색은 되는데 다음 단계가 빈다(카드 없는 평가,
+배경 없는 출제, 상세판 없는 꼬리 질문).
+코퍼스 메타데이터 가이드
+문서 사이 연결 · 세 등급 레인, 네 가지 연결 칸
+위 레인은 사람이 승인해야 바뀜는 평가 기준, 가운데는 외부 API로 보낼 수 있는 공개 문서, 아래는 온프
+레미스만 쓰는 기밀 문서다. 단위 코드와 JD 항목은 정해진 유형 이름과 약점 태그를 같이 써서 이어지고,
+나머지는 related·paired_doc에 적은 ID로 이어진다.
+7. 면접 단계별 필터
+검색은 한 엔진(메타 필터 → BM25 + 벡터 → RRF)이고, 단계마다 필터 값만 다르다. 아래가 각 단계가
+META로 어떻게 문서를 고르는지다.
+ 단계 검색 대상(doc_type, tier) 필터 칸 무엇을 찾나
+ 1차 서 project tier 3, incident 공 차
+ stages∋1 , 이력서 항목 ↔ HRQ 요건(지정),
+ 류 개판 tier 3, criteria·talent 트리거가
+ dept·level, JD 강점, 비슷한 프로젝트·장애 경
+ tier 0 지정 조회 거부
+ tier 1·2 험
+ 1차 합 TAL-02 (tier 0) 지정 HyDE로 근거가 가장 부족한 가치
+ 격후 → 화상 2번
+코퍼스 메타데이터 가이드
+ 단계 검색 대상(doc_type, tier) 필터 칸 무엇을 찾나
+ 코딩 3 unit_code tier 0(14번), dept(지원 직군), algo 틀린 유형과 맞는 단위 코드 Top 3
+ 번 JDC tier 0 키 + JD 연결 유형, 약점 → related(tier 3)에서 출제 배경
+ 태그
+ 화상 project·incident tier 3 stages∋2차, topic(공 지원자 약점
+ 본질 고 제품), dept, (weakness_summary)과 가까
+ 문 ct_band(시작 난이도) 운 문서
+ 화상 project tier 2, test_result, topic, dept, 상황 섹션 본 질문 사건의 상세판 우선
+ 꼬리 1 open_issue, incident 상세 만 질문에
+ 판 tier 2
+ 화상 research·project tier 1 topic, 꼬리 1 문서의 연구·난제
+ 꼬리 2 related 우선
+ 화상 CRT-CARD(tier 0) related = 문항이 고른 답변 기술 정확성 근거
+ 평가 JDC ID
+코딩 3번은 제품(topic)을 보지 않고 약점으로 고른다. 그래서 새 제품 공고 지원자도 다른 제품 맥락의
+문제를 받을 수 있고, 이것은 정상이다. 화상은 topic으로 거르므로 새 제품은 직군×난이도 칸마다 문서
+가 있어야 한다(3급은 난이도별 2, 2급 4, 1급 2 섹션이 기준).
+8. DB 에 들어가면
+load_docs --corpus-version < > 판 이 파일을 읽어 META를 칸으로 풀고 섹션마다 임베딩을 넣는
+다. 판 이름은 필수이고 중복할 수 없다. 적재 뒤 청크는 판 보관 표에 쌓이고, 그 뒤로는 고칠 수 없다.
+ META DB 표·칸 비고
+ doc, doc_type, tier, company_docs ( 문서 1행) CHECK 제약 : tier 0 ↔ doc_type
+ topic, disclosure, criteria/talent/unit_code/notice, tier
+ status, stages, 0·3 ↔ public, incident ↔ resolved,
+ paired_doc open_issue ↔ unresolved·tier 1·2, 공
+ 개판 는
+ incident paired_doc 필수 , tier
+ 는
+ 1·2 stages 1에 차 불가
+ sec, heading, dept, doc_chunks ( 섹션 1행, 활성 판 은배
+ chunk_id = doc + sec. dept·level
+ level, ct_band, =검색 대상 ) 열 . forbid누락은 트리거가 거부 는 . algo
+ related, forbid, algo + algo_type FK
+ 본문 임베딩
+ ·
+코퍼스 메타데이터 가이드
+ META DB 표·칸 비고
+ 같은 칸 + 판 이름 chunk_versions ( 판별 보관, 1차·화상·종합 기록이 (판, 청크)로 근거를
+ 고칠 수 없음 ) 가리킨다. 문서를 다시 적재해도 옛 기록은
+ 옛 판의 글을 그대로 보여 준다
+ HRQ 요건 항목(제목 v_posting_requirements 공고의 hrq_doc으로 연결. 신입·주니어 공
+ 구분 줄, level)
+ ID, 뷰
+ ( ) 고는 필수만, 시니어는 필수+우대
+ JDC 항목 '연결 알고리 뷰
+ v_jdc_algo ( ) 유형 이름 → algo 키
+ 즘 유형'
+ 카드 related v_card_unknown_jdc (점검 가 없으면 여기 나타나야 하고, 0건
+ JDC ID
+ 뷰 ) 이어야 정상
+두 가지만 기억하면 된다. 첫째, 코퍼스 파일이 원본이고 DB는 그 파일을 한 번에 적재한 결과다. DB를 직
+접 고치지 않는다. 둘째, 한 번 적재된 문서 ID는 고정이다. 평가 기록이 그 ID를 가리키고 있어서, 번호를
+다시 매기거나 다른 문서에 재사용하면 기록이 엉뚱한 글을 가리킨다.
+9. 문서를 고칠 때 지킬 것
+검사는 두 겹이다. verify_1110.py 가 형식(META 칸, 섹션 제목, tier·forbid, 짝, 길이)을 보고, 에이
+전트의 check_links 가 어휘와 참조(related·paired_doc 대상, 알고리즘 유형 이름, 약점 태그, 카드
+related, HRQ 레벨별 필수 요건)를 본다. load_docs --check 는 DB CHECK까지 미리 돌려 본다.
+ 문서 ID가 접두어·제품·등급 규칙에 맞고 중복이 없다
+ tier와 doc_type·disclosure·stages가 4절 표와 맞는다(기밀에 1차 금지)
+ topic이 등록된 제품 코드다
+ 섹션마다 META가 있고 dept·level·ct_band 값이 목록 안이다
+ tier 1·2 섹션마다 forbid 줄이 있고, 본문의 고객사·내부 시스템 이름·문서 ID가 모두 들어 있다
+ tier 3 본문에 고유 이름·내부 ID·일 단위 날짜가 없다
+ related·paired_doc이 가리키는 문서가 실제로 있다
+ 2급·연구·장애·과제·테스트 결과의 섹션 제목이 정해진 낱말이고, 상황 섹션에 답·수치가 없다
+ tier 1·2 섹션 본문이 300~800자다
+ 13·14의 알고리즘 유형 이름과 약점 태그가 정해진 어휘(18개·13개)다
+ 카드 related가 실제 JDC ID다
+ 인력 요청서의 요청 레벨마다 필수 요건이 1개 이상이고, 요건은 s5부터다
+ DB에 이미 들어간 문서 ID를 고치거나 재사용하지 않았다
+자주 틀리는 예
+코퍼스 메타데이터 가이드
+ 틀린 것 일어나는 일
+ 기밀 문서에 stages=1차|2차 DB가 적재 거부. 통과했다면 기밀이 외부 API로 나감
+ 상황 섹션(배경·제약)에 회사가 얻은 수치 화상 질문에 답이 들어감
+ forbid에 고객사 이름 누락 꼬리 질문에 고객사 이름이 나갈 수 있음. 검증기가 잡음
+ 새 제품 코드를 등록 없이 쓰기
+ 인력 요청서 요건을 s2에 1차 검색이 s2를 빼서 요건이 조용히 사라짐
+ 코딩 약점 태그를 새 말로 단위 코드와 JD가 서로 못 찾음. 에이전트는 어휘로 맞추거
+ 나 거부
+ 같은 제목 섹션을 한 문서에 두 번 연구 문서는 제목 중복 불가. 검증기가 잡음

@@ -1,0 +1,349 @@
+{
+ "case": "h02",
+ "family": "BE",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "impl",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "impl"
+   ],
+   "failed_groups": []
+  },
+  {
+   "slot": 2,
+   "type": "shortest",
+   "partial": 40.0,
+   "quality": "하",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "최단 경로",
+    "그래프 탐색"
+   ],
+   "algorithms": [
+    "bfsdfs"
+   ],
+   "failed_groups": [
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "summary_text": "1번(구현/시뮬레이션): 점수 100, 사용 알고리즘 ['구현/시뮬레이션'], 약점 태그 없음, 실패 그룹 없음\n2번(최단 경로(다익스트라)): 점수 40, 사용 알고리즘 ['DFS/BFS'], 약점 태그 ['최단 경로', '그래프 탐색'], 실패 그룹 [3, 4, 5]",
+ "needed": [
+  "shortest"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "types": [
+     "heap",
+     "shortest"
+    ],
+    "related": [
+     "PRJ-DRN-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 가중치가 있는 지도에서 최단 경로를 계산하는 서비스를 설계하고 구현할 수 있는 분.\n- 역량 키워드: 최단 경로, shortest path, 다익스트라, Dijkstra, 우선순위 큐, 가중치 그래프\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과 또는 오답, 접근 오류(BFS로 가중치 처리). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 최단 경로\n- 연결 알고리즘 유형: 최단 경로(다익스트라), 우선순위 큐/힙\n- 화상 면접 질문 방향: 가중치가 있을 때 BFS가 틀리는 이유와 다익스트라의 전제 조건을 설명하는지 확인한다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "types": [
+     "bfsdfs",
+     "unionfind"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 격자 지도 위에서 이동 가능한 영역을 탐색하는 로직을 구현할 수 있는 분.\n- 역량 키워드: 그래프 탐색, graph traversal, BFS, DFS, 격자, grid, 방문 처리\n- 코딩 테스트 증거: 그룹3 장애물이 많은 입력에서 오답, 사소한 실수(방문 표시 누락). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색, 경계값 처리\n- 연결 알고리즘 유형: DFS/BFS, Union Find\n- 화상 면접 질문 방향: 방문 표시를 언제 하는지, 큐에 넣을 때와 꺼낼 때의 차이를 이해하는지 본다."
+   },
+   {
+    "chunk_id": "UNT-A36#s1",
+    "doc_id": "UNT-A36",
+    "heading": "UNT-A36 출입구에서 좌석 구역까지 최소 시간 (최단 경로(다익스트라))",
+    "types": [
+     "shortest"
+    ],
+    "related": [
+     "PRJ-TKT-3",
+     "PUB-03"
+    ],
+    "text": "### 설명서\n줄서기 모바일 티켓 화면은 관객에게 가장 빨리 좌석 구역에 닿는 출입구를 안내한다. 공연장은 출입구, 로비, 계단, 좌석 구역을 노드로 둔 그래프이고, 통로는 양방향이며 걸리는 초가 적혀 있다. 계단 통로는 초가 크게 잡혀 있다. 입력은 통로 목록, 출입구 목록, 목표 구역이다. 출력은 (최소 초, 이용할 출입구)이며, 닿을 수 없으면 (-1, None)이다.\n통로마다 시간이 다르므로 다익스트라를 쓰되, 출입구마다 따로 돌리지 않고 모든 출입구를 0초로 힙에 함께 넣는 다중 출발점 방식을 쓴다. 출발점을 함께 들고 다니면 어느 출입구에서 왔는지도 알 수 있다. 노드 V가 최대 3천일 때 O(E log V) 한 번이면 된다. 출입구별로 따로 계산하면 출입구 수만큼 느려진다. 시간이 같으면 목록에서 앞선 출입구를 고른다. 출입구 목록이 비면 (-1, None)이다. 이 코드는 통로를 한 방향만 넣어 반대쪽 이동을 놓치는 실수를 막는다.\n연결 약점 태그: 최단 경로, 그래프 탐색\n\n### 코드\n```python\nimport heapq\nfrom collections import defaultdict\n\n\ndef nearest_gate(passages, gates, target):\n    \"\"\"모든 출입구에서 동시에 출발해 목표 구역까지 (최소 초, 출입구).\"\"\"\n    graph = defaultdict(list)\n    for a, b, sec in passages:\n        graph[a].append((b, sec))\n        graph[b].append((a, sec))  # 통로는 양방향\n    best = {}\n    heap = [(0, i, g, g) for i, g in enumerate(gates)]  # (시간, 출입구 순번, 노드, 출입구)\n    heapq.heapify(heap)\n    while heap:\n        t, order, node, gate = heapq.heappop(heap)\n        if node in best:\n            continue  # 이미 더 빠르게 도착함\n        best[node] = (t, gate)\n        if node == target:\n            return t, gate\n        for nxt, sec in graph[node]:\n            if nxt not in best:\n                heapq.heappush(heap, (t + sec, order, nxt, gate))\n    return -1, None\n\n\nif __name__ == \"__main__\":\n    ps = [(\"G1\", \"lobby\", 30), (\"G2\", \"lobby\", 10), (\"lobby\", \"stairA\", 20),\n          (\"stairA\", \"Z3\", 60), (\"G1\", \"Z3\", 120)]\n    print(nearest_gate(ps, [\"G1\", \"G2\"], \"Z3\"))  # (90, 'G2')\n    print(nearest_gate(ps, [], \"Z3\"))            # (-1, None)\n```"
+   }
+  ],
+  "queries": {
+   "vector": "그래프 탐색 최단 경로 DFS/BFS 구현/시뮬레이션 최단 경로(다익스트라)",
+   "bm25": "그래프 탐색 최단 경로 DFS/BFS 구현/시뮬레이션 그룹3 그룹4 그룹5 최단 경로(다익스트라) 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 2,
+    "rrf_score": 0.03175,
+    "bm25_rank": 4,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "UNT-A36#s1",
+    "doc_id": "UNT-A36",
+    "heading": "UNT-A36 출입구에서 좌석 구역까지 최소 시간 (최단 경로(다익스트라))",
+    "rrf_rank": 3,
+    "rrf_score": 0.03151,
+    "bm25_rank": 2,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "UNT-A10#s1",
+    "doc_id": "UNT-A10",
+    "heading": "UNT-A10 격자 경로 계획 (최단 경로(다익스트라))",
+    "rrf_rank": 4,
+    "rrf_score": 0.0315,
+    "bm25_rank": 3,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "UNT-A35#s1",
+    "doc_id": "UNT-A35",
+    "heading": "UNT-A35 알림 전달 최소 지연 (최단 경로(다익스트라))",
+    "rrf_rank": 5,
+    "rrf_score": 0.03126,
+    "bm25_rank": 5,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "UNT-A19#s1",
+    "doc_id": "UNT-A19",
+    "heading": "UNT-A19 장애 영향 범위 찾기 (DFS/BFS)",
+    "rrf_rank": 6,
+    "rrf_score": 0.02924,
+    "bm25_rank": 11,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-21",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-21 배포 작업 순서와 순환 검사",
+    "rrf_rank": 7,
+    "rrf_score": 0.02859,
+    "bm25_rank": 8,
+    "vec_rank": 12
+   },
+   {
+    "chunk_id": "UNT-A02#s1",
+    "doc_id": "UNT-A02",
+    "heading": "UNT-A02 히트맵 영역 묶기 (DFS/BFS)",
+    "rrf_rank": 8,
+    "rrf_score": 0.02817,
+    "bm25_rank": 12,
+    "vec_rank": 10
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-14",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-14 인덱스 설계와 쿼리 튜닝",
+    "rrf_rank": 9,
+    "rrf_score": 0.02765,
+    "bm25_rank": 16,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "rrf_rank": 10,
+    "rrf_score": 0.02743,
+    "bm25_rank": 20,
+    "vec_rank": 7
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 가중치 경로 최소 비용 계산 단위 설명서\n업무 상황: 물류 거점들이 도로로 연결되어 있고 구간마다 이동 시간이나 요금이 다릅니다. 출발 거점에서 모든 거점까지의 최소 총비용을 구해 배차 기준표를 만들어야 합니다. 구간 비용은 음수가 아닙니다.\n쓰는 알고리즘: 다익스트라. 우선순위 큐에서 누적 비용이 가장 작은 거점부터 꺼내고, 더 짧은 경로가 나오면 거리 표를 갱신합니다.\n흔한 실수: 가중치 그래프에 BFS/DFS를 써서 간선 수만 최소화하기, 처음 도달한 경로를 최단으로 확정하기, 오래된 큐 항목 무시 누락, 도달 불가 거점 초기값 처리 누락.",
+  "hyde_s": 7.7,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "types": [
+     "heap",
+     "shortest"
+    ],
+    "related": [
+     "PRJ-DRN-3"
+    ],
+    "text": "- 구분: 우대\n- JD 문구: 가중치가 있는 지도에서 최단 경로를 계산하는 서비스를 설계하고 구현할 수 있는 분.\n- 역량 키워드: 최단 경로, shortest path, 다익스트라, Dijkstra, 우선순위 큐, 가중치 그래프\n- 코딩 테스트 증거: 그룹4·5에서 시간 초과 또는 오답, 접근 오류(BFS로 가중치 처리). 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 최단 경로\n- 연결 알고리즘 유형: 최단 경로(다익스트라), 우선순위 큐/힙\n- 화상 면접 질문 방향: 가중치가 있을 때 BFS가 틀리는 이유와 다익스트라의 전제 조건을 설명하는지 확인한다."
+   },
+   {
+    "chunk_id": "UNT-A10#s1",
+    "doc_id": "UNT-A10",
+    "heading": "UNT-A10 격자 경로 계획 (최단 경로(다익스트라))",
+    "types": [
+     "shortest"
+    ],
+    "related": [
+     "PRJ-DRN-3",
+     "INC-DRN-08-P",
+     "PUB-06"
+    ],
+    "text": "### 설명서\n스카이패스 경로 계획 서비스는 시설 격자 지도 위에서 출발 칸부터 목표 칸까지 비행 경로를 짠다. 각 칸에는 통과 비용이 정수로 적혀 있다. 좁은 통로나 사람이 많은 구역은 비용이 크고, 0은 들어갈 수 없는 칸이다. 상하좌우로만 움직이며, 경로 비용은 들어간 칸들의 비용 합이다. 출력은 최소 비용이고, 갈 수 없으면 -1이다.\n칸마다 비용이 달라 BFS로는 최단을 보장하지 못하므로 다익스트라를 쓴다. 비용이 모두 양수라 음수 간선 문제는 없다. 칸 수 V가 최대 25만일 때 힙을 써서 O(V log V)다. 힙에서 꺼낸 값이 이미 기록한 거리보다 크면 오래된 항목이라 건너뛴다. 출발 칸이 막혀 있으면 바로 -1을 돌려주고, 출발과 목표가 같으면 0이다. 이 코드는 출발 칸 비용을 합에 넣는 실수와 오래된 힙 항목을 다시 펼치는 실수를 막는다.\n연결 약점 태그: 최단 경로, 시간 복잡도\n\n### 코드\n```python\nimport heapq\n\n\ndef plan_route(cost, start, goal):\n    \"\"\"통과 비용 격자에서 start→goal 최소 비용, 불가능하면 -1.\"\"\"\n    h, w = len(cost), len(cost[0])\n    sr, sc = start\n    if cost[sr][sc] == 0 or cost[goal[0]][goal[1]] == 0:\n        return -1\n    dist = [[float(\"inf\")] * w for _ in range(h)]\n    dist[sr][sc] = 0  # 출발 칸 비용은 넣지 않는다\n    heap = [(0, sr, sc)]\n    while heap:\n        d, r, c = heapq.heappop(heap)\n        if d > dist[r][c]:\n            continue  # 오래된 항목\n        if (r, c) == goal:\n            return d\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < h and 0 <= nc < w and cost[nr][nc] > 0:\n                nd = d + cost[nr][nc]\n                if nd < dist[nr][nc]:\n                    dist[nr][nc] = nd\n                    heapq.heappush(heap, (nd, nr, nc))\n    return -1\n\n\nif __name__ == \"__main__\":\n    grid = [[1, 9, 1], [1, 0, 1], [1, 1, 1]]\n    print(plan_route(grid, (0, 0), (0, 2)))  # 6\n    print(plan_route([[1, 0, 1]], (0, 0), (0, 2)))  # -1\n```"
+   },
+   {
+    "chunk_id": "UNT-A36#s1",
+    "doc_id": "UNT-A36",
+    "heading": "UNT-A36 출입구에서 좌석 구역까지 최소 시간 (최단 경로(다익스트라))",
+    "types": [
+     "shortest"
+    ],
+    "related": [
+     "PRJ-TKT-3",
+     "PUB-03"
+    ],
+    "text": "### 설명서\n줄서기 모바일 티켓 화면은 관객에게 가장 빨리 좌석 구역에 닿는 출입구를 안내한다. 공연장은 출입구, 로비, 계단, 좌석 구역을 노드로 둔 그래프이고, 통로는 양방향이며 걸리는 초가 적혀 있다. 계단 통로는 초가 크게 잡혀 있다. 입력은 통로 목록, 출입구 목록, 목표 구역이다. 출력은 (최소 초, 이용할 출입구)이며, 닿을 수 없으면 (-1, None)이다.\n통로마다 시간이 다르므로 다익스트라를 쓰되, 출입구마다 따로 돌리지 않고 모든 출입구를 0초로 힙에 함께 넣는 다중 출발점 방식을 쓴다. 출발점을 함께 들고 다니면 어느 출입구에서 왔는지도 알 수 있다. 노드 V가 최대 3천일 때 O(E log V) 한 번이면 된다. 출입구별로 따로 계산하면 출입구 수만큼 느려진다. 시간이 같으면 목록에서 앞선 출입구를 고른다. 출입구 목록이 비면 (-1, None)이다. 이 코드는 통로를 한 방향만 넣어 반대쪽 이동을 놓치는 실수를 막는다.\n연결 약점 태그: 최단 경로, 그래프 탐색\n\n### 코드\n```python\nimport heapq\nfrom collections import defaultdict\n\n\ndef nearest_gate(passages, gates, target):\n    \"\"\"모든 출입구에서 동시에 출발해 목표 구역까지 (최소 초, 출입구).\"\"\"\n    graph = defaultdict(list)\n    for a, b, sec in passages:\n        graph[a].append((b, sec))\n        graph[b].append((a, sec))  # 통로는 양방향\n    best = {}\n    heap = [(0, i, g, g) for i, g in enumerate(gates)]  # (시간, 출입구 순번, 노드, 출입구)\n    heapq.heapify(heap)\n    while heap:\n        t, order, node, gate = heapq.heappop(heap)\n        if node in best:\n            continue  # 이미 더 빠르게 도착함\n        best[node] = (t, gate)\n        if node == target:\n            return t, gate\n        for nxt, sec in graph[node]:\n            if nxt not in best:\n                heapq.heappush(heap, (t + sec, order, nxt, gate))\n    return -1, None\n\n\nif __name__ == \"__main__\":\n    ps = [(\"G1\", \"lobby\", 30), (\"G2\", \"lobby\", 10), (\"lobby\", \"stairA\", 20),\n          (\"stairA\", \"Z3\", 60), (\"G1\", \"Z3\", 120)]\n    print(nearest_gate(ps, [\"G1\", \"G2\"], \"Z3\"))  # (90, 'G2')\n    print(nearest_gate(ps, [], \"Z3\"))            # (-1, None)\n```"
+   }
+  ],
+  "queries": {
+   "vector": "제목: 가중치 경로 최소 비용 계산 단위 설명서\n업무 상황: 물류 거점들이 도로로 연결되어 있고 구간마다 이동 시간이나 요금이 다릅니다. 출발 거점에서 모든 거점까지의 최소 총비용을 구해 배차 기준표를 만들어야 합니다. 구간 비용은 음수가 아닙니다.\n쓰는 알고리즘: 다익스트라. 우선순위 큐에서 누적 비용이 가장 작은 거점부터 꺼내고, 더 짧은 경로가 나오면 거리 표를 갱신합니다.\n흔한 실수: 가중치 그래프에 BFS/DFS를 써서 간선 수만 최소화하기, 처음 도달한 경로를 최단으로 확정하기, 오래된 큐 항목 무시 누락, 도달 불가 거점 초기값 처리 누락. 그래프 탐색 최단 경로 DFS/BFS 구현/시뮬레이션 최단 경로(다익스트라)",
+   "bm25": "그래프 탐색 최단 경로 DFS/BFS 구현/시뮬레이션 그룹3 그룹4 그룹5 최단 경로(다익스트라) 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "UNT-A10#s1",
+    "doc_id": "UNT-A10",
+    "heading": "UNT-A10 격자 경로 계획 (최단 경로(다익스트라))",
+    "rrf_rank": 2,
+    "rrf_score": 0.032,
+    "bm25_rank": 3,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "UNT-A36#s1",
+    "doc_id": "UNT-A36",
+    "heading": "UNT-A36 출입구에서 좌석 구역까지 최소 시간 (최단 경로(다익스트라))",
+    "rrf_rank": 3,
+    "rrf_score": 0.03151,
+    "bm25_rank": 2,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "UNT-A35#s1",
+    "doc_id": "UNT-A35",
+    "heading": "UNT-A35 알림 전달 최소 지연 (최단 경로(다익스트라))",
+    "rrf_rank": 4,
+    "rrf_score": 0.03126,
+    "bm25_rank": 5,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 5,
+    "rrf_score": 0.03125,
+    "bm25_rank": 4,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "UNT-A19#s1",
+    "doc_id": "UNT-A19",
+    "heading": "UNT-A19 장애 영향 범위 찾기 (DFS/BFS)",
+    "rrf_rank": 6,
+    "rrf_score": 0.02924,
+    "bm25_rank": 11,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-02",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-02 자료구조 선택",
+    "rrf_rank": 7,
+    "rrf_score": 0.02814,
+    "bm25_rank": 6,
+    "vec_rank": 17
+   },
+   {
+    "chunk_id": "UNT-A02#s1",
+    "doc_id": "UNT-A02",
+    "heading": "UNT-A02 히트맵 영역 묶기 (DFS/BFS)",
+    "rrf_rank": 8,
+    "rrf_score": 0.02778,
+    "bm25_rank": 12,
+    "vec_rank": 12
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "rrf_rank": 9,
+    "rrf_score": 0.02743,
+    "bm25_rank": 20,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "UNT-A20#s1",
+    "doc_id": "UNT-A20",
+    "heading": "UNT-A20 빈 좌석 구역 크기 (DFS/BFS)",
+    "rrf_rank": 10,
+    "rrf_score": 0.0274,
+    "bm25_rank": 13,
+    "vec_rank": 13
+   }
+  ]
+ },
+ "judge": {
+  "UNT-A36#s1": 2,
+  "UNT-A10#s1": 2,
+  "CRT-JDC-BE#JDC-BE-04": 2,
+  "CRT-JDC-BE#JDC-BE-03": 2
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": true,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 1
+  },
+  "on": {
+   "type_hit": 1.0,
+   "unit_hit": true,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 2
+  }
+ }
+}

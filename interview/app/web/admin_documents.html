@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1차 서류 결정 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css">
+<style>
+.dbar{border:2px solid var(--pri);border-radius:10px;padding:14px 18px;background:#eef2ff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:800;font-size:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{appearance:none;border:0;background:#fff;padding:6px 10px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:13px}.seg button:last-child{border-right:0}
+.seg button.on.pass{background:var(--pri);color:#fff}.seg button.on.fail{background:#dc2626;color:#fff}.seg button.on.hold{background:#d97706;color:#fff}.seg button:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--bad);font-weight:700;margin:8px 0}.crit li{margin:2px 0}.dim{opacity:.45}.emph{font-weight:800}
+.warnbox{border:2px dashed #f97316;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:600}
+.ev{font-size:13px;margin:2px 0}.ev .q{color:#374151}
+.seg button{white-space:nowrap}.seg{flex-wrap:nowrap;white-space:nowrap}table.t td,table.t th{word-break:keep-all}table.t td:nth-child(1),table.t td:nth-child(2){white-space:nowrap}
+</style></head>
+<body><div id="page" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 class="pt">1차 서류 결정</h1><select id="sel" class="btn" style="min-width:260px"></select></div>
+  <div id="bar"></div><div id="err" class="err"></div>
+  <div class="card" id="crit"></div>
+  <div style="display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap"><div id="tot" style="font-weight:800"></div><span style="flex:1"></span>
+    <label class="muted">정렬 <select id="srt"><option value="id">지원 번호순</option><option value="ai">AI 결론순</option><option value="dec">결정순</option></select></label>
+    <label class="muted">거르기 <select id="flt"><option value="">전체</option><option value="recommend">AI 추천</option><option value="not_recommend">AI 비추천</option><option value="blank">AI 빈칸</option><option value="undecided">미결정</option></select></label></div>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>번호</th><th>이름</th><th>AI 결론(참고)</th><th>근거 (요건 · 이력서 원문)</th><th>비고</th><th>결정</th><th>사유</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="warnbox">① 기한과 남은 인원이 항상 맨 위에 보입니다. ② 결정은 누를 때마다 저장되고 기한까지 몇 번이든 바뀔 수 있습니다. "결정 확인" 버튼과 "보류 3일 뒤 자동 불합격"은 없습니다. 보류·미결정은 기한에 불합격으로 확정됩니다. AI 결론과 상관없이 누구든 고를 수 있습니다.</div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => { $("srt").onchange = drawRows; $("flt").onchange = drawRows; });
+const D = { pass: "합격", fail: "불합격", hold: "보류" };
+const MSG = { DECISION_WINDOW_CLOSED: "결정 기간이 끝났습니다", SCREEN_NOT_OPEN: "아직 1차 평가가 시작되지 않았습니다", SCREEN_ALREADY_FINAL: "이미 확정된 지원 건입니다" };
+const md = (s) => (s ? `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일` : "");
+const CL = { recommend: "ok", not_recommend: "bad" };
+function render(b) {
+  $("err").textContent = "";
+  const c = b.counts, due = b.due_at ? Math.ceil((new Date(b.due_at) - Date.now()) / 86400000) : null;
+  const undec = c.undecided + 0;
+  $("bar").innerHTML = b.state === "before" ? `<div class="dbar"><span>1차 평가는 ${md(b.start_at)}에 시작합니다</span></div>`
+    : `<div class="dbar"><span>${b.state === "closed" ? "기한이 지났습니다 · 읽기 전용" : "기한까지 " + (due ?? "-") + "일"} · 미결정 ${undec}명 · 보류 ${c.hold}명</span><span class="muted" style="font-weight:400">${b.due_at ? md(b.due_at) + "에 지금 결정으로 확정됩니다. 보류·미결정은 불합격으로 확정됩니다." : ""}</span></div>`;
+  $("crit").innerHTML = `<b>평가 기준 (${esc(b.levels.join("·"))} · 필수 요건)</b><ul class="crit">` + b.criteria.map((r) => `<li class="${r.emphasis ? "emph" : "dim"}">${esc(r.level)} · ${r.kind === "required" ? "필수" : "우대"} · ${esc(r.title)}: ${esc(r.text)}</li>`).join("") + "</ul>";
+  $("tot").textContent = `합격 ${c.pass} · 불합격 ${c.fail} · 보류 ${c.hold} · 미결정 ${c.undecided}`;
+  window.LAST = b; drawRows();
+}
+function drawRows() {                                                                          // 정렬·거르기는 화면에서만 한다(결정·순서를 바꾸지 않는다). 성별·나이는 조건으로 쓰지 않는다
+  const b = window.LAST; if (!b) return;
+  const f = $("flt").value, srt = $("srt").value;
+  const AIO = { recommend: 0, hold: 1, not_recommend: 2 }, DECO = { pass: 0, hold: 1, fail: 2 };
+  let rows = b.items.filter((i) => !f || (f === "undecided" ? !(i.final || i.decision) : f === "blank" ? (i.failed || !i.conclusion || i.conclusion === "hold") : i.conclusion === f));
+  rows = rows.slice().sort((x, y) => srt === "ai" ? ((AIO[x.conclusion] ?? 3) - (AIO[y.conclusion] ?? 3)) || x.application_id - y.application_id
+    : srt === "dec" ? ((DECO[x.final || x.decision] ?? 3) - (DECO[y.final || y.decision] ?? 3)) || x.application_id - y.application_id : x.application_id - y.application_id);
+  $("tb").innerHTML = rows.map(rowHtml).join("") || `<tr><td colspan="7" class="muted">${b.items.length ? "조건에 맞는 지원자가 없습니다" : "지원자가 없습니다"}</td></tr>`;
+}
+function rowHtml(i) {
+  const open = (window.B && window.B.state === "open");
+  const lab = i.failed ? '<span class="chip">빈칸</span><div class="muted" style="font-size:12px">자동 정리 실패</div>'
+    : i.conclusion === "recommend" ? '<span class="chip ok">추천</span>' : i.conclusion === "not_recommend" ? '<span class="chip bad">비추천</span>' : i.ai_label === "평가 전" ? '<span class="muted">평가 전</span>' : '<span class="chip">빈칸</span>';
+  const ev = i.failed ? '<span class="muted">AI 정리가 실패했습니다. 이력서 원문으로 판단해 주세요.</span>'
+    : (i.evidence || []).map((e) => `<div class="ev"><b>${esc(e.requirement)}</b> · ${esc(e.label)}${e.quote ? ` · <span class="q">"${esc(e.quote)}"</span>` : ""}</div>`).join("") + (i.detail ? `<a href="#" onclick="det(${i.application_id});return false">상세 열기</a><div id="d${i.application_id}" class="hidden muted" style="font-size:12px"></div>` : "");
+  const seg = ["pass", "fail", "hold"].map((d) => `<button class="${(i.final || i.decision) === d ? "on " + d : ""}" ${open ? "" : "disabled"} onclick="decide(${i.application_id},'${d}')">${D[d]}</button>`).join("");
+  return `<tr><td>${i.application_id}</td><td><a href="/admin/applicants/${i.application_id}">${esc(i.name)}</a></td><td>${lab}</td><td>${ev}</td>
+    <td>${(i.notes || []).map((n) => `<span class="chip warn">${esc(n)}</span>`).join(" ") || "—"}</td><td style="white-space:nowrap"><div class="seg">${seg}</div></td><td class="muted">${esc(i.reason || (i.final ? "확정" : "미결정"))}</td></tr>`;
+}
+function det(aid) {
+  const i = window.B.items.find((x) => x.application_id === aid), box = $("d" + aid); box.classList.toggle("hidden");
+  const d = i.detail; if (!d) return;
+  box.innerHTML = d.labels.map((l) => `${esc(l.requirement_id)} · ${esc(l.label)} · ${esc(l.reason || "")}`).join("<br>") + "<br>" +
+    d.evidence.slice(0, 12).map((e) => `${esc(e.query_kind)} ${esc(e.chunk_id)} BM25 ${e.bm25_rank ?? "-"}위 · 벡터 ${e.vec_rank ?? "-"}위 · RRF ${e.rrf_score?.toFixed(4)} · 재정렬 ${e.rerank_score ?? "없음"}`).join("<br>") +
+    `<br><i>재정렬 점수: ${esc(d.rerank_warning)}</i>`;
+}
+async function load(code) {
+  if (!$("sel").options.length) { const l = await admApi("/api/admin/documents"); l.data.postings.forEach((p) => $("sel").add(new Option(`${p.code} · ${p.title} (${p.n}명)`, p.code))); if (!l.data.postings.length) { $("bar").innerHTML = '<div class="card">지원자가 있는 공고가 없습니다</div>'; return; } }
+  const c = code || $("sel").value;
+  const r = await admApi(`/api/admin/postings/${encodeURIComponent(c)}/document`); window.B = r.data; $("sel").value = c; render(r.data);
+}
+async function decide(aid, d) {
+  const reason = d === "pass" ? null : (prompt("사유(선택)") || null);
+  const code = $("sel").value;
+  const r = await admApi(`/api/admin/postings/${encodeURIComponent(code)}/screen`, { method: "POST", body: { application_id: aid, decision: d, reason } });
+  if (r.ok) { window.B = r.data.board; render(r.data.board); return; }
+  const c = r.data && r.data.detail && r.data.detail.code; $("err").textContent = MSG[c] || "저장하지 못했습니다. 다시 눌러 주세요"; load(code);
+}
+$("sel").onchange = () => load();
+adminShell("documents").then((m) => { if (m) load(); });
+</script></body></html>

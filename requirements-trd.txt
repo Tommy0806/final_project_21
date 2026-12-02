@@ -1,0 +1,92 @@
+# 정돌테크 면접 시스템 — 통합 TRD가 필요로 하는 Python 라이브러리
+#
+# 기준 환경: Python 3.12
+#
+# 쓰는 법 (둘 중 하나)
+#   pip install -r requirements-trd.lock-py312-win.txt     ← 권장. 버전이 고정돼 있어 언제 설치해도 같다 (Linux는 -linux 파일)
+#   pip install -r requirements-trd.txt                     ← 그때그때 최신 버전이 설치된다 (고정 목록을 다시 만들 때만)
+#   Windows용과 Linux용 고정 목록은 OS에 맞는 하나만 설치한다. 둘 다 설치하지 않는다.
+#
+# 주의
+# - 새 폴더에서 만드는 프로젝트의 기준 목록이다. 라이브러리를 더하거나 빼려면 먼저 계정주에게 보고한다.
+# - 이 파일은 버전을 고정하지 않은 목록이다. 줄 끝의 숫자는 2026-11-15에 확인한 버전이다.
+#   고정된 버전은 requirements-trd.lock-py312-*.txt에 있다(Python 3.12에서 충돌 없이 풀리는 것까지 확인).
+#   실제로 설치해 돌려 본 것은 아니므로, 0단계에서 설치가 되는지 확인한다.
+# - 화면 쪽(vitest 등)은 Node 패키지라 package.json에 있다. 이 파일의 범위가 아니다.
+
+# ── 그래프와 LLM ──────────────────────────────────────────────
+langgraph                      # 1.2.22  StateGraph, ToolNode, interrupt
+langgraph-checkpoint-postgres  # 3.2.1   PostgresSaver (thread 재개)
+langchain-core                 # 1.8.0
+langchain-anthropic            # 1.7.10  외부 LLM은 Anthropic만 (N43·N67)
+anthropic                      # 2.8.0
+langsmith                      # 0.14.17 시험 판 전체 추적 (N49, tracing.langsmith_full)
+ollama                         # 0.6.3   사내 모델 호출 (기밀 tier 1·2는 사내 모델만, R4)
+
+# ── API 서버 ──────────────────────────────────────────────────
+fastapi                        # 0.162.7
+uvicorn[standard]              # 0.54.0
+python-multipart               # 0.0.33  PDF·증명사진 올리기
+pydantic                       # 2.14.3
+pydantic-settings              # 2.16.3
+pyyaml                         # 6.0.3   config/settings.yaml (R8)
+httpx                          # 0.28.1
+
+# ── DB ────────────────────────────────────────────────────────
+sqlalchemy                     # 2.1.8
+alembic                        # 1.20.1  migration은 1단계(DB 단계)에서만 만든다 (R9)
+psycopg[binary]                # 3.3.9
+psycopg-pool                   # 3.3.3
+pgvector                       # 0.5.1
+
+# ── 검색(RAG) ─────────────────────────────────────────────────
+torch                          # 2.15.0  GPU가 없으면 CPU 판을 따로 설치한다(아래 참고)
+transformers                   # 5.23.0
+sentence-transformers          # 6.3.0   CE(꼬리 기준 0.4), NLI
+FlagEmbedding                  # 1.4.2   bge-m3 임베딩
+rank-bm25                      # 0.2.2   BM25
+kiwipiepy                      # 0.24.1  한국어 형태소 (BM25 토큰화)
+numpy                          # 2.5.4
+
+# ── 지원서 PDF ────────────────────────────────────────────────
+pymupdf                        # 2.1     글자 층 추출, 쪽 수 확인(최대 50쪽)
+pypdf                          # 7.1.0
+
+# ── 화상 면접 ─────────────────────────────────────────────────
+deepface                       # 0.0.105 본인 확인, 응시 감독 로그 4종 (N57)
+opencv-python-headless         # 5.0.0.93
+tensorflow                     #         deepface가 쓴다
+tf-keras                       # 2.21.0  deepface가 쓴다
+elevenlabs                     # 2.78.0  면접관 음성 (N63, 무료 요금제)
+
+# ── 일정과 계정 ───────────────────────────────────────────────
+celery                         #         날짜 신호(T+7, T+14, T+35, T+42, T+43)·삭제 작업·채점 작업. beat로 예약 (N75)
+redis                          #         Celery 브로커, 화상 실시간 전달. 체크포인트에는 쓰지 않는다 (LG-18)
+authlib                        #         OAuth 2.0 / OpenID Connect — Google 로그인 (N79)
+itsdangerous                   #         OAuth state를 담는 서명 쿠키
+aiosmtplib                     #         안내 메일 실제 발송 (N81, 시험 판은 Gmail SMTP + 앱 비밀번호)
+argon2-cffi                    # 25.1.0  비밀번호 해시
+pyjwt                          # 2.15.1  지원자·관리자 세션 분리
+
+# ── 시험 ──────────────────────────────────────────────────────
+pytest                         # 9.2.0
+pytest-asyncio                 # 1.5.0
+playwright==1.65.1             #         시연 영상 녹화 도구(interview/tools/demo_record.py) 전용. 서버는 쓰지 않는다. 1.65.1 = Chromium 1254·ffmpeg 1013
+
+# ── 아직 정하지 않은 것 (정해지면 주석을 푼다) ────────────────
+# OCR 엔진 (3단계에서 계정주가 정함). 후보:
+# paddleocr
+# pytesseract        # 시스템에 tesseract와 한국어 데이터가 따로 있어야 한다
+# 음성 인식(STT). 저장소에 이미 쓰는 것이 있으면 그것을 쓴다. 후보:
+# faster-whisper
+
+# ── 참고: pip 밖에서 준비할 것 ────────────────────────────────
+# - PostgreSQL + pgvector 확장 (포트는 계정주가 정한다. DATABASE_URL로만 읽고 코드·설정 파일에 포트를 적지 않는다, N80)
+# - Redis (Celery 브로커)
+# - Ollama와 사내 모델
+# - Java(JDK): 코딩 테스트 Java 채점
+# - 모델 내려받기: bge-m3, CE·NLI 모델, DeepFace 가중치(처음 실행 때 내려받는다)
+# - torch CPU 판: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# - 환경 변수: ANTHROPIC_API_KEY, LANGSMITH_API_KEY, ELEVENLABS_API_KEY, DATABASE_URL, REDIS_URL,
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, OAUTH_REDIRECT_BASE_URL,
+#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, MAIL_REDIRECT_TO(시험 모드에서 돌려 받을 주소)

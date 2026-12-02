@@ -1,0 +1,338 @@
+{
+ "case": "h04",
+ "family": "FE",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "string",
+   "partial": 65.0,
+   "quality": "중",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "입출력 처리",
+    "예외 입력 처리"
+   ],
+   "algorithms": [
+    "string"
+   ],
+   "failed_groups": [
+    2,
+    5
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "tree",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "tree",
+    "bfsdfs"
+   ],
+   "failed_groups": []
+  }
+ ],
+ "summary_text": "1번(문자열): 점수 65, 사용 알고리즘 ['문자열'], 약점 태그 ['입출력 처리', '예외 입력 처리'], 실패 그룹 [2, 5]\n2번(트리): 점수 100, 사용 알고리즘 ['트리', 'DFS/BFS'], 약점 태그 없음, 실패 그룹 없음",
+ "needed": [
+  "string"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-03 트리 구조 순회",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 메뉴, 댓글처럼 중첩된 트리 데이터를 재귀나 반복으로 순회할 수 있는 분.\n- 역량 키워드: 트리, tree, 재귀, recursion, DFS, BFS, 중첩 데이터\n- 코딩 테스트 증거: 그룹5 깊은 트리에서 호출 스택 초과, 접근 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 깊이를 알 수 없는 트리를 재귀로 그릴 때의 위험과 반복 방식으로 바꾸는 방법을 아는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-04 문자열과 응답 파싱",
+    "types": [
+     "impl",
+     "string"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 서버 응답이나 사용자 입력 문자열을 정확히 나누고 변환할 수 있는 분.\n- 역량 키워드: 문자열, string, 파싱, parsing, 정규식, regex, 입출력\n- 코딩 테스트 증거: 그룹2 일반 입력에서 오답, 사소한 실수(공백·구분자 처리). 코드 리뷰 '가독성' 항목 감점.\n- 약점 태그: 입출력 처리\n- 연결 알고리즘 유형: 문자열, 구현/시뮬레이션\n- 화상 면접 질문 방향: 사용자 입력을 그대로 화면에 넣을 때 생기는 문제와 변환 위치를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-23",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-23 컴포넌트 트리 공통 조상",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 두 컴포넌트가 함께 쓰는 상태를 어느 부모에 둘지 컴포넌트 트리에서 공통 조상을 찾아 정할 수 있는 분.\n- 역량 키워드: 트리, tree, 공통 조상, lowest common ancestor, 상태 끌어올리기\n- 코딩 테스트 증거: 그룹4 깊은 트리에서 오답, 사소한 실수(한쪽이 다른 쪽의 조상인 경우 누락). 그룹5에서 시간 초과. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색, 경계값 처리\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 상태를 너무 높은 부모에 두었을 때 생기는 다시 그리기 비용을 함께 따지는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "예외 입력 처리 입출력 처리 DFS/BFS 문자열 트리 문자열",
+   "bm25": "예외 입력 처리 입출력 처리 DFS/BFS 문자열 트리 그룹2 그룹5 문자열 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-03 트리 구조 순회",
+    "rrf_rank": 1,
+    "rrf_score": 0.03279,
+    "bm25_rank": 1,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-04 문자열과 응답 파싱",
+    "rrf_rank": 2,
+    "rrf_score": 0.032,
+    "bm25_rank": 2,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-23",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-23 컴포넌트 트리 공통 조상",
+    "rrf_rank": 3,
+    "rrf_score": 0.03102,
+    "bm25_rank": 3,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-24",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-24 검색어 강조 표시",
+    "rrf_rank": 4,
+    "rrf_score": 0.03054,
+    "bm25_rank": 6,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-27",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-27 입력 폼 검증",
+    "rrf_rank": 5,
+    "rrf_score": 0.02991,
+    "bm25_rank": 10,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-22",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-22 디자인 토큰 관리",
+    "rrf_rank": 6,
+    "rrf_score": 0.02963,
+    "bm25_rank": 8,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-18 TypeScript 타입 설계",
+    "rrf_rank": 7,
+    "rrf_score": 0.02879,
+    "bm25_rank": 11,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-06",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-06 화면 경계값 처리",
+    "rrf_rank": 8,
+    "rrf_score": 0.02879,
+    "bm25_rank": 19,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-01 렌더링 연산량 관리",
+    "rrf_rank": 9,
+    "rrf_score": 0.02854,
+    "bm25_rank": 5,
+    "vec_rank": 16
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+    "rrf_rank": 10,
+    "rrf_score": 0.02845,
+    "bm25_rank": 4,
+    "vec_rank": 18
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 접수 문자열 정제 단위\n업무 상황: 여러 창구에서 접수된 이름과 주소 문자열을 한 줄씩 읽어 공백과 형식을 정리한 뒤 다음 단계로 넘깁니다. 빈 줄, 앞뒤 공백, 예상보다 긴 입력이 섞여 들어옵니다. 결과는 정해진 출력 형식에 맞춰 내보냅니다.\n쓰는 알고리즘: 문자열 순회, 분리·결합, 조건 분기\n흔한 실수: 빈 입력이나 공백만 있는 입력을 가정하지 않음, 줄바꿈 문자 제거 누락, 마지막 줄의 공백·개행 형식 불일치, 한 글자 입력 같은 경계값 누락.",
+  "hyde_s": 6.78,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-04 문자열과 응답 파싱",
+    "types": [
+     "impl",
+     "string"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 서버 응답이나 사용자 입력 문자열을 정확히 나누고 변환할 수 있는 분.\n- 역량 키워드: 문자열, string, 파싱, parsing, 정규식, regex, 입출력\n- 코딩 테스트 증거: 그룹2 일반 입력에서 오답, 사소한 실수(공백·구분자 처리). 코드 리뷰 '가독성' 항목 감점.\n- 약점 태그: 입출력 처리\n- 연결 알고리즘 유형: 문자열, 구현/시뮬레이션\n- 화상 면접 질문 방향: 사용자 입력을 그대로 화면에 넣을 때 생기는 문제와 변환 위치를 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-03 트리 구조 순회",
+    "types": [
+     "bfsdfs",
+     "tree"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 메뉴, 댓글처럼 중첩된 트리 데이터를 재귀나 반복으로 순회할 수 있는 분.\n- 역량 키워드: 트리, tree, 재귀, recursion, DFS, BFS, 중첩 데이터\n- 코딩 테스트 증거: 그룹5 깊은 트리에서 호출 스택 초과, 접근 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 그래프 탐색\n- 연결 알고리즘 유형: 트리, DFS/BFS\n- 화상 면접 질문 방향: 깊이를 알 수 없는 트리를 재귀로 그릴 때의 위험과 반복 방식으로 바꾸는 방법을 아는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-24",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-24 검색어 강조 표시",
+    "types": [
+     "sort",
+     "string"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 검색 결과에서 사용자가 입력한 단어를 안전하게 강조하고, 겹치는 강조 구간을 깔끔하게 합칠 수 있는 분.\n- 역량 키워드: 문자열, string, 부분 문자열 검색, substring, 구간 병합, 하이라이트\n- 코딩 테스트 증거: 그룹2 일반 입력에서 오답, 사소한 실수(겹치는 구간을 두 번 감쌈). 그룹1 빈 검색어에서 런타임 오류. 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 입출력 처리, 경계값 처리\n- 연결 알고리즘 유형: 문자열, 정렬\n- 화상 면접 질문 방향: 사용자 입력으로 강조 태그를 만들 때 특수 문자를 어디서 이스케이프할지 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 접수 문자열 정제 단위\n업무 상황: 여러 창구에서 접수된 이름과 주소 문자열을 한 줄씩 읽어 공백과 형식을 정리한 뒤 다음 단계로 넘깁니다. 빈 줄, 앞뒤 공백, 예상보다 긴 입력이 섞여 들어옵니다. 결과는 정해진 출력 형식에 맞춰 내보냅니다.\n쓰는 알고리즘: 문자열 순회, 분리·결합, 조건 분기\n흔한 실수: 빈 입력이나 공백만 있는 입력을 가정하지 않음, 줄바꿈 문자 제거 누락, 마지막 줄의 공백·개행 형식 불일치, 한 글자 입력 같은 경계값 누락. 예외 입력 처리 입출력 처리 DFS/BFS 문자열 트리 문자열",
+   "bm25": "예외 입력 처리 입출력 처리 DFS/BFS 문자열 트리 그룹2 그룹5 문자열 시간 복잡도 time complexity 렌더링 자료구조 data structure Map 트리 tree 재귀 문자열 string 파싱"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-04 문자열과 응답 파싱",
+    "rrf_rank": 1,
+    "rrf_score": 0.03252,
+    "bm25_rank": 2,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-03 트리 구조 순회",
+    "rrf_rank": 2,
+    "rrf_score": 0.03202,
+    "bm25_rank": 1,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-24",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-24 검색어 강조 표시",
+    "rrf_rank": 3,
+    "rrf_score": 0.03054,
+    "bm25_rank": 6,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-27",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-27 입력 폼 검증",
+    "rrf_rank": 4,
+    "rrf_score": 0.03041,
+    "bm25_rank": 10,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-01 렌더링 연산량 관리",
+    "rrf_rank": 5,
+    "rrf_score": 0.03031,
+    "bm25_rank": 5,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+    "rrf_rank": 6,
+    "rrf_score": 0.02991,
+    "bm25_rank": 4,
+    "vec_rank": 10
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-18 TypeScript 타입 설계",
+    "rrf_rank": 7,
+    "rrf_score": 0.02858,
+    "bm25_rank": 11,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-29",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-29 관제 실시간 차트 갱신",
+    "rrf_rank": 8,
+    "rrf_score": 0.02858,
+    "bm25_rank": 9,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-06",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-06 화면 경계값 처리",
+    "rrf_rank": 9,
+    "rrf_score": 0.02781,
+    "bm25_rank": 19,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-FE#JDC-FE-26",
+    "doc_id": "CRT-JDC-FE",
+    "heading": "JDC-FE-26 화면 모듈 로딩 순서",
+    "rrf_rank": 10,
+    "rrf_score": 0.0265,
+    "bm25_rank": 17,
+    "vec_rank": 14
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-FE#JDC-FE-23": 1,
+  "CRT-JDC-FE#JDC-FE-03": 1,
+  "CRT-JDC-FE#JDC-FE-04": 2,
+  "CRT-JDC-FE#JDC-FE-24": 2
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.3333333333333333,
+   "unit_hit": false,
+   "judge_mean": 1.3333333333333333,
+   "judge2_rate": 0.3333333333333333,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": false,
+   "judge_mean": 1.6666666666666667,
+   "judge2_rate": 0.6666666666666666,
+   "n_unit": 0
+  }
+ }
+}

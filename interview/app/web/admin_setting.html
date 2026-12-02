@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 화상면접 설정 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">AI 화상면접 설정 <span class="lock">🔒 잠김 · 읽기 전용</span></h1>
+  <p class="muted">면접 기준값을 확인합니다. 바꿀 수 없습니다. 값은 설정 파일(config/settings.yaml)에서 읽고, 바꾸려면 계정주 결정이 필요합니다.</p>
+  <div class="cols2" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h3>질문 구성</h3><dl class="kv" id="q"></dl></div>
+    <div class="card"><h3>시간(초)</h3><dl class="kv" id="t"></dl></div>
+    <div class="card"><h3>분기 기준</h3><dl class="kv" id="b"></dl></div>
+  </div>
+  <div class="cols2">
+    <div class="card"><h3>에이전트 상한</h3><dl class="kv" id="l"></dl></div>
+    <div class="card"><h3>모델</h3><dl class="kv" id="m"></dl><div class="muted" id="rule" style="margin-top:8px"></div></div>
+  </div>
+  <div class="muted">질문은 응시마다 이력서·인계 데이터·코딩 약점·회사 문서로 만들어서 질문 목록은 따로 관리하지 않습니다. 기술 점수는 식 하나(답변 점수 × 난이도 × 깊이)로 코드가 계산하며 배점 설정이 없습니다. 비기술 침묵은 6초입니다.</div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+const kv = (o) => o.map(([k, v]) => `<dt>${k}</dt><dd><b>${esc(v)}</b></dd>`).join("");
+adminShell("setting").then(async (m) => {
+  if (!m) return;
+  const code = decodeURIComponent(location.pathname.split("/")[3] || "");
+  const r = await admApi(`/api/admin/postings/${encodeURIComponent(code)}/interview-setting`); const s = r.data;
+  $("q").innerHTML = kv([["총 문항", s.questions.total], ["기술 문항", s.questions.technical], ["꼬리 최대 깊이", s.questions.max_tail_depth], ["재질문", `주제당 ${s.questions.retry_per_topic}번`]]);
+  $("t").innerHTML = kv([["생각 시간 (1·2번)", s.time.think_nontech], ["생각 시간 (3번~)", s.time.think_tech], ["답변 최대", s.time.answer], ["침묵 넘김 (비기술)", s.time.silent_nontech]]);
+  $("b").innerHTML = kv([["꼬리 질문 기준(이상)", s.branch.pass + "점"], ["재질문 기준(미만)", s.branch.fail + "점"], ["기준선 근처 표시", s.branch.near_line.join(" ~ ") + "점"], ["답변 관련성(이상)", s.branch.ce_min], ["NLI 모순/함의", `${s.branch.nli.contradict} / ${s.branch.nli.entail}`]]);
+  $("l").innerHTML = kv([["문항당 에이전트 호출", s.limits.agent_calls_per_item], ["면접 전체 호출", s.limits.agent_calls_total], ["문항당 처리 시간(초)", s.limits.item_seconds], ["도구 미호출 재촉", s.limits.nudges]]);
+  $("m").innerHTML = kv([["외부 LLM", `${s.models.external.provider} · ${s.models.external.model}`], ["사내 LLM", `${s.models.internal.provider} · ${s.models.internal.model}`], ["음성 인식", s.models.stt], ["음성 합성", s.models.tts], ["임베딩", s.models.embed], ["본인 확인", s.models.face]]);
+  $("rule").textContent = s.rule;
+});
+</script></body></html>

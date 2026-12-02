@@ -1,0 +1,1914 @@
+{
+ "summary": {
+  "meta": {
+   "started": "20261124-213336",
+   "eval_set": "data\\retrieval_eval\\eval_set_v1.json",
+   "set_status": "draft-needs-owner-review",
+   "fusion": "on",
+   "exact_vector": true,
+   "embed_model": "bge-m3",
+   "rrf_k": 60,
+   "candidates_per_arm": 20,
+   "tail_fusion": {
+    "enabled": true,
+    "min_concepts": 2,
+    "max_concepts": 4,
+    "per_concept_k": 5,
+    "concept_min_chars": 4,
+    "concept_max_tokens": 500
+   },
+   "scopes": [
+    "s2_tail1",
+    "s2_tail2"
+   ]
+  },
+  "overall": {
+   "n": 26,
+   "recall": 0.823,
+   "success": 0.846,
+   "hit1": 0.692,
+   "mrr": 0.769,
+   "ndcg": 0.789,
+   "precision": 0.442
+  },
+  "overall_real": {
+   "n": 4,
+   "recall": 0.6,
+   "success": 0.75,
+   "hit1": 0.5,
+   "mrr": 0.625,
+   "ndcg": 0.658,
+   "precision": 0.5
+  },
+  "overall_synthetic": {
+   "n": 22,
+   "recall": 0.864,
+   "success": 0.864,
+   "hit1": 0.727,
+   "mrr": 0.795,
+   "ndcg": 0.813,
+   "precision": 0.432
+  },
+  "macro_over_scopes": {
+   "recall": 0.823,
+   "success": 0.846,
+   "hit1": 0.692,
+   "mrr": 0.77,
+   "ndcg": 0.789,
+   "precision": 0.443
+  },
+  "by_scope": {
+   "s2_tail1": {
+    "n": 13,
+    "recall": 0.923,
+    "success": 0.923,
+    "hit1": 0.692,
+    "mrr": 0.808,
+    "ndcg": 0.838,
+    "precision": 0.462
+   },
+   "s2_tail2": {
+    "n": 13,
+    "recall": 0.723,
+    "success": 0.769,
+    "hit1": 0.692,
+    "mrr": 0.731,
+    "ndcg": 0.741,
+    "precision": 0.423
+   }
+  },
+  "by_scope_source": {
+   "s2_tail1|real": {
+    "n": 3,
+    "recall": 0.667,
+    "success": 0.667,
+    "hit1": 0.333,
+    "mrr": 0.5,
+    "ndcg": 0.544,
+    "precision": 0.333
+   },
+   "s2_tail1|synthetic": {
+    "n": 10,
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.8,
+    "mrr": 0.9,
+    "ndcg": 0.926,
+    "precision": 0.5
+   },
+   "s2_tail2|real": {
+    "n": 1,
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "s2_tail2|synthetic": {
+    "n": 12,
+    "recall": 0.75,
+    "success": 0.75,
+    "hit1": 0.667,
+    "mrr": 0.708,
+    "ndcg": 0.719,
+    "precision": 0.375
+   }
+  },
+  "gold_not_in_pool": [],
+  "replay_order_mismatch": [],
+  "replay_set_mismatch": [],
+  "tie_at_cut": [],
+  "cases_with_ties_in_topk": [
+   "t1r-s1-i7",
+   "t1S-PAY-FE",
+   "t1S-PAY-BE"
+  ],
+  "pythonhashseed": "0",
+  "embed_mismatch_total": 0
+ },
+ "cases": [
+  {
+   "id": "t1r-s1-i3",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=3).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 4126,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 49,
+   "pool_docs": 7,
+   "gold_docs": [
+    "PRJ-TKT-2"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-2"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-10#s9",
+     "doc_id": "INC-TKT-10",
+     "heading": "후속 조치",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.04918,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-10#s7",
+     "doc_id": "INC-TKT-10",
+     "heading": "원인",
+     "bm25_rank": 4,
+     "vec_rank": 10,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "t1r-s1-i5",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=5).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 936,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 61,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-MED-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-02#s8",
+     "doc_id": "INC-MED-02",
+     "heading": "즉시 조치",
+     "bm25_rank": 7,
+     "vec_rank": 5,
+     "rrf": 0.06378,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-02#s7",
+     "doc_id": "INC-MED-02",
+     "heading": "원인",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1r-s1-i7",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=7).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 840,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 51,
+   "pool_docs": 5,
+   "gold_docs": [
+    "PRJ-DRN-2"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-2"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-DRN-02#s6",
+     "doc_id": "INC-DRN-02",
+     "heading": "처음 세운 가설과 확인",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.03252,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-DRN-2#s13",
+     "doc_id": "PRJ-DRN-2",
+     "heading": "스카이패스 상세 3.2. 다중 드론 화면 성능 — 현재 방식",
+     "bm25_rank": 2,
+     "vec_rank": 8,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2r-s1-i8",
+   "scope": "s2_tail2",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=8).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 782,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "PRJ-DRN-1",
+    "RES-DRN-04",
+    "RES-DRN-05",
+    "RES-DRN-06",
+    "RES-DRN-07"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-1",
+    "RES-DRN-04",
+    "RES-DRN-05",
+    "RES-DRN-06",
+    "RES-DRN-07"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-DRN-06#s9",
+     "doc_id": "RES-DRN-06",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 15,
+     "vec_rank": 4,
+     "rrf": 0.04763,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-04#s4",
+     "doc_id": "RES-DRN-04",
+     "heading": "막힌 지점",
+     "bm25_rank": 5,
+     "vec_rank": 10,
+     "rrf": 0.04688,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "primary": {
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   }
+  },
+  {
+   "id": "t1S-CSB-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-CSB-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 301,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 36,
+   "pool_docs": 6,
+   "gold_docs": [
+    "INC-CSB-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-CSB-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-CSB-02#s2",
+     "doc_id": "INC-CSB-02",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "TST-CSB-02#s1",
+     "doc_id": "TST-CSB-02",
+     "heading": "개요",
+     "bm25_rank": 1,
+     "vec_rank": 5,
+     "rrf": 0.03178,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-CSB-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-CSB-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 392,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 68,
+   "pool_docs": 11,
+   "gold_docs": [
+    "INC-CSB-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-CSB-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-CSB-01#s1",
+     "doc_id": "INC-CSB-01",
+     "heading": "개요",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-CSB-01#s3",
+     "doc_id": "INC-CSB-01",
+     "heading": "영향 범위",
+     "bm25_rank": 1,
+     "vec_rank": 4,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-DRN-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-DRN-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 91,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 51,
+   "pool_docs": 5,
+   "gold_docs": [
+    "INC-DRN-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-DRN-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-DRN-02#s2",
+     "doc_id": "INC-DRN-02",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-02#s10",
+     "doc_id": "INC-DRN-02",
+     "heading": "선택하지 않은 대안",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-DRN-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-DRN-04-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 268,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 72,
+   "pool_docs": 8,
+   "gold_docs": [
+    "INC-DRN-04"
+   ],
+   "gold_docs_in_pool": [
+    "INC-DRN-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-DRN-04#s6",
+     "doc_id": "INC-DRN-04",
+     "heading": "처음 세운 가설과 확인",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-04#s7",
+     "doc_id": "INC-DRN-04",
+     "heading": "원인",
+     "bm25_rank": 1,
+     "vec_rank": 4,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-MED-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-MED-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 87,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 61,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-MED-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-02#s9",
+     "doc_id": "INC-MED-02",
+     "heading": "후속 조치",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-02#s8",
+     "doc_id": "INC-MED-02",
+     "heading": "즉시 조치",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-MED-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-MED-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 535,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 124,
+   "pool_docs": 13,
+   "gold_docs": [
+    "INC-MED-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-01#s1",
+     "doc_id": "INC-MED-01",
+     "heading": "개요",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-01#s4",
+     "doc_id": "INC-MED-01",
+     "heading": "탐지 경위",
+     "bm25_rank": 6,
+     "vec_rank": 1,
+     "rrf": 0.03154,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-PAY-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-PAY-04-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 210,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 20,
+   "pool_docs": 3,
+   "gold_docs": [
+    "INC-PAY-04"
+   ],
+   "gold_docs_in_pool": [
+    "INC-PAY-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "ISS-PAY-03#s1",
+     "doc_id": "ISS-PAY-03",
+     "heading": "현상",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-PAY-04#s1",
+     "doc_id": "INC-PAY-04",
+     "heading": "개요",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-PAY-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-PAY-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 420,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 72,
+   "pool_docs": 9,
+   "gold_docs": [
+    "INC-PAY-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-PAY-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-PAY-01#s5",
+     "doc_id": "INC-PAY-01",
+     "heading": "경과",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-PAY-01#s8",
+     "doc_id": "INC-PAY-01",
+     "heading": "즉시 조치",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-TKT-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-TKT-03-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 118,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 49,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-TKT-03"
+   ],
+   "gold_docs_in_pool": [
+    "INC-TKT-03"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-07#s5",
+     "doc_id": "INC-TKT-07",
+     "heading": "경과",
+     "bm25_rank": 6,
+     "vec_rank": 2,
+     "rrf": 0.03128,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-03#s5",
+     "doc_id": "INC-TKT-03",
+     "heading": "경과",
+     "bm25_rank": 8,
+     "vec_rank": 1,
+     "rrf": 0.0311,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-TKT-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-TKT-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 701,
+   "fusion": {
+    "concepts": 1,
+    "used": false,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 159,
+   "pool_docs": 16,
+   "gold_docs": [
+    "INC-TKT-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-TKT-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-01#s7",
+     "doc_id": "INC-TKT-01",
+     "heading": "원인",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-01#s10",
+     "doc_id": "INC-TKT-01",
+     "heading": "선택하지 않은 대안",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-CSB-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 966,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-CSB-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-CSB-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-CSB-01#s2",
+     "doc_id": "RES-CSB-01",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.06454,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-CSB-01#s9",
+     "doc_id": "RES-CSB-01",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 7,
+     "vec_rank": 3,
+     "rrf": 0.06402,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-CSB-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 521,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-CSB-03"
+   ],
+   "gold_docs_in_pool": [
+    "RES-CSB-03"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-CSB-03#s8",
+     "doc_id": "RES-CSB-03",
+     "heading": "막힌 지점",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.06352,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-CSB-03#s9",
+     "doc_id": "RES-CSB-03",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.04918,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-DRN-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-01#s1)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 538,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "PRJ-DRN-1",
+    "RES-DRN-01"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-1",
+    "RES-DRN-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-DRN-06#s6",
+     "doc_id": "RES-DRN-06",
+     "heading": "진행한 실험",
+     "bm25_rank": 6,
+     "vec_rank": 6,
+     "rrf": 0.03227,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-03#s2",
+     "doc_id": "RES-DRN-03",
+     "heading": "진행한 실험",
+     "bm25_rank": 7,
+     "vec_rank": 4,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "t2S-DRN-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 593,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "RES-DRN-07"
+   ],
+   "gold_docs_in_pool": [
+    "RES-DRN-07"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-DRN-07#s2",
+     "doc_id": "RES-DRN-07",
+     "heading": "문제 정의",
+     "bm25_rank": 5,
+     "vec_rank": 3,
+     "rrf": 0.06452,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-07#s9",
+     "doc_id": "RES-DRN-07",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 1,
+     "vec_rank": 5,
+     "rrf": 0.04791,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-FAC-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 766,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-FAC-04"
+   ],
+   "gold_docs_in_pool": [
+    "RES-FAC-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-FAC-04#s2",
+     "doc_id": "RES-FAC-04",
+     "heading": "문제 정의",
+     "bm25_rank": 4,
+     "vec_rank": 1,
+     "rrf": 0.06376,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-FAC-04#s4",
+     "doc_id": "RES-FAC-04",
+     "heading": "가설",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.04918,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-FAC-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 571,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-FAC-02"
+   ],
+   "gold_docs_in_pool": [
+    "RES-FAC-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-FAC-02#s8",
+     "doc_id": "RES-FAC-02",
+     "heading": "막힌 지점",
+     "bm25_rank": 3,
+     "vec_rank": 3,
+     "rrf": 0.0643,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-FAC-02#s2",
+     "doc_id": "RES-FAC-02",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.04892,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-MED-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 687,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 43,
+   "pool_docs": 7,
+   "gold_docs": [
+    "RES-MED-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-MED-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-MED-06#s9",
+     "doc_id": "RES-MED-06",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 7,
+     "vec_rank": 4,
+     "rrf": 0.04762,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-MED-01#s1",
+     "doc_id": "RES-MED-01",
+     "heading": "가설",
+     "bm25_rank": 4,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-MED-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-03#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 531,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 43,
+   "pool_docs": 7,
+   "gold_docs": [
+    "RES-MED-01",
+    "RES-MED-04"
+   ],
+   "gold_docs_in_pool": [
+    "RES-MED-01",
+    "RES-MED-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-MED-1#s1",
+     "doc_id": "PRJ-MED-1",
+     "heading": "루미스캔 난제 A: 하나의 모델로 여러 병원 장비에 버티기",
+     "bm25_rank": 5,
+     "vec_rank": 3,
+     "rrf": 0.04814,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-MED-03#s3",
+     "doc_id": "RES-MED-03",
+     "heading": "사내 기술 보고서",
+     "bm25_rank": 4,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "t2S-PAY-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 768,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-PAY-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-PAY-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-PAY-01#s9",
+     "doc_id": "RES-PAY-01",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.06479,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-PAY-01#s2",
+     "doc_id": "RES-PAY-01",
+     "heading": "문제 정의",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.04813,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-PAY-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 571,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-PAY-02"
+   ],
+   "gold_docs_in_pool": [
+    "RES-PAY-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-PAY-02#s2",
+     "doc_id": "RES-PAY-02",
+     "heading": "문제 정의",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.04865,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-PAY-02#s8",
+     "doc_id": "RES-PAY-02",
+     "heading": "막힌 지점",
+     "bm25_rank": 3,
+     "vec_rank": 4,
+     "rrf": 0.04841,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-TKT-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 888,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 76,
+   "pool_docs": 10,
+   "gold_docs": [
+    "RES-TKT-06"
+   ],
+   "gold_docs_in_pool": [
+    "RES-TKT-06"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-TKT-06#s2",
+     "doc_id": "RES-TKT-06",
+     "heading": "문제 정의",
+     "bm25_rank": 10,
+     "vec_rank": 1,
+     "rrf": 0.04892,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-TKT-06#s1",
+     "doc_id": "RES-TKT-06",
+     "heading": "초록",
+     "bm25_rank": 2,
+     "vec_rank": 7,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-TKT-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-02#s1)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 585,
+   "fusion": {
+    "concepts": 4,
+    "used": true,
+    "split": "sentence(no LLM)"
+   },
+   "pool_chunks": 76,
+   "pool_docs": 10,
+   "gold_docs": [
+    "PRJ-TKT-1",
+    "RES-TKT-02"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-1",
+    "RES-TKT-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-TKT-09#s2",
+     "doc_id": "RES-TKT-09",
+     "heading": "문제 정의",
+     "bm25_rank": 6,
+     "vec_rank": 6,
+     "rrf": 0.04763,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-TKT-07#s8",
+     "doc_id": "RES-TKT-07",
+     "heading": "막힌 지점",
+     "bm25_rank": 4,
+     "vec_rank": 10,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,337 @@
+{
+ "case": "h10",
+ "family": "DATA",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "hash",
+   "partial": 60.0,
+   "quality": "중",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "자료구조 선택"
+   ],
+   "algorithms": [
+    "sort"
+   ],
+   "failed_groups": [
+    4
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "prefix",
+   "partial": 75.0,
+   "quality": "중",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "경계값 처리",
+    "오버플로·정밀도"
+   ],
+   "algorithms": [
+    "prefix"
+   ],
+   "failed_groups": [
+    1,
+    5
+   ]
+  }
+ ],
+ "summary_text": "1번(해시): 점수 60, 사용 알고리즘 ['정렬'], 약점 태그 ['자료구조 선택'], 실패 그룹 [4]\n2번(누적 합): 점수 75, 사용 알고리즘 ['누적 합'], 약점 태그 ['경계값 처리', '오버플로·정밀도'], 실패 그룹 [1, 5]",
+ "needed": [
+  "hash",
+  "prefix"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-05",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-05 구간 집계와 누적 합",
+    "types": [
+     "prefix"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 날짜 구간별 합계 질의가 많을 때 누적 합을 미리 만들어 빠르게 답할 수 있는 분.\n- 역량 키워드: 누적 합, prefix sum, 구간 합, range sum, 일별 집계, 사전 계산\n- 코딩 테스트 증거: 그룹5 질의가 많은 입력에서 시간 초과, 접근 오류(질의마다 다시 합산). 그룹1 시작일 경계 오답. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도, 경계값 처리\n- 연결 알고리즘 유형: 누적 합\n- 화상 면접 질문 방향: 구간의 시작과 끝을 포함할지 정하는 기준과, 과거 값이 고쳐졌을 때 누적 합을 다시 만드는 범위를 묻는다."
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-04",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-04 정렬 병합 대조",
+    "types": [
+     "sort",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 정렬된 두 정산 목록을 한 번씩만 훑어 서로 빠진 거래와 금액이 다른 거래를 찾을 수 있는 분.\n- 역량 키워드: 투 포인터, two pointers, 병합, merge, 정렬, 대조, reconciliation\n- 코딩 테스트 증거: 그룹1 한쪽 목록이 빈 입력에서 오답, 사소한 실수(남은 원소 처리 누락). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 경계값 처리\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 정렬\n- 화상 면접 질문 방향: 한쪽 목록을 다 읽은 뒤 남은 거래를 어떻게 처리하는지, 같은 키가 여러 번 나올 때를 정하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-02",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-02 조인 키와 중복 제거",
+    "types": [
+     "hash"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 두 데이터를 이을 키를 정하고, 같은 거래가 두 번 들어온 행을 해시로 빠르게 걸러낼 수 있는 분.\n- 역량 키워드: 해시, hash, 조인 키, join key, 중복 제거, deduplication, 딕셔너리, HashMap\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(이중 반복문 대조). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 자료구조 선택\n- 연결 알고리즘 유형: 해시\n- 화상 면접 질문 방향: 거래 번호만으로 중복을 판단하면 틀리는 경우와 복합 키를 어떻게 만들지 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "경계값 처리 오버플로·정밀도 자료구조 선택 누적 합 정렬 해시 누적 합",
+   "bm25": "경계값 처리 오버플로·정밀도 자료구조 선택 누적 합 정렬 그룹4 그룹1 그룹5 해시 누적 합 시간 복잡도 time complexity 대용량 파일 해시 hash 조인 키 날짜 파싱 date parsing 시간대 투 포인터 two pointers 병합"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-05",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-05 구간 집계와 누적 합",
+    "rrf_rank": 1,
+    "rrf_score": 0.03202,
+    "bm25_rank": 4,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-04",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-04 정렬 병합 대조",
+    "rrf_rank": 2,
+    "rrf_score": 0.03178,
+    "bm25_rank": 1,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-02",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-02 조인 키와 중복 제거",
+    "rrf_rank": 3,
+    "rrf_score": 0.03175,
+    "bm25_rank": 2,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-06",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-06 금액 합산 정밀도",
+    "rrf_rank": 4,
+    "rrf_score": 0.03151,
+    "bm25_rank": 5,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-01",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-01 대용량 파일 처리 복잡도",
+    "rrf_rank": 5,
+    "rrf_score": 0.0308,
+    "bm25_rank": 3,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "UNT-A41#s1",
+    "doc_id": "UNT-A41",
+    "heading": "UNT-A41 정산 기간 합 질의 (누적 합)",
+    "rrf_rank": 6,
+    "rrf_score": 0.03058,
+    "bm25_rank": 8,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "UNT-A14#s1",
+    "doc_id": "UNT-A14",
+    "heading": "UNT-A14 매크로 의심 요청 창 (누적 합)",
+    "rrf_rank": 7,
+    "rrf_score": 0.02964,
+    "bm25_rank": 9,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-03",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-03 날짜·시간대 정규화",
+    "rrf_rank": 8,
+    "rrf_score": 0.02901,
+    "bm25_rank": 7,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "UNT-A29#s1",
+    "doc_id": "UNT-A29",
+    "heading": "UNT-A29 정산 파일 병합 대조 (투 포인터/슬라이딩 윈도우)",
+    "rrf_rank": 9,
+    "rrf_score": 0.02878,
+    "bm25_rank": 10,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "UNT-A37#s1",
+    "doc_id": "UNT-A37",
+    "heading": "UNT-A37 가맹점 별칭 묶기 (Union Find)",
+    "rrf_rank": 10,
+    "rrf_score": 0.02686,
+    "bm25_rank": 16,
+    "vec_rank": 13
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 기간별 거래액 합계 조회 단위\n업무 상황: 일별 거래 내역이 수십만 건 쌓여 있고, 담당자가 임의의 기간 합계를 반복해서 묻는다. 같은 거래번호가 중복 입력됐는지도 먼저 걸러야 한다.\n쓰는 알고리즘: 해시 집합으로 중복 거래번호를 한 번에 확인하고, 누적 합 배열로 구간 합을 상수 시간에 구한다.\n흔한 실수: 중복 확인에 정렬을 써서 느려지고 원래 순서도 잃는다. 구간이 첫날부터일 때 앞 칸을 빼다 경계를 벗어난다. 누적 합을 작은 정수형이나 부동소수로 담아 오버플로·오차가 생긴다.",
+  "hyde_s": 7.84,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-04",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-04 정렬 병합 대조",
+    "types": [
+     "sort",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 정렬된 두 정산 목록을 한 번씩만 훑어 서로 빠진 거래와 금액이 다른 거래를 찾을 수 있는 분.\n- 역량 키워드: 투 포인터, two pointers, 병합, merge, 정렬, 대조, reconciliation\n- 코딩 테스트 증거: 그룹1 한쪽 목록이 빈 입력에서 오답, 사소한 실수(남은 원소 처리 누락). 코드 리뷰 '경계 처리' 항목 감점.\n- 약점 태그: 경계값 처리\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 정렬\n- 화상 면접 질문 방향: 한쪽 목록을 다 읽은 뒤 남은 거래를 어떻게 처리하는지, 같은 키가 여러 번 나올 때를 정하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-05",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-05 구간 집계와 누적 합",
+    "types": [
+     "prefix"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 날짜 구간별 합계 질의가 많을 때 누적 합을 미리 만들어 빠르게 답할 수 있는 분.\n- 역량 키워드: 누적 합, prefix sum, 구간 합, range sum, 일별 집계, 사전 계산\n- 코딩 테스트 증거: 그룹5 질의가 많은 입력에서 시간 초과, 접근 오류(질의마다 다시 합산). 그룹1 시작일 경계 오답. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도, 경계값 처리\n- 연결 알고리즘 유형: 누적 합\n- 화상 면접 질문 방향: 구간의 시작과 끝을 포함할지 정하는 기준과, 과거 값이 고쳐졌을 때 누적 합을 다시 만드는 범위를 묻는다."
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-02",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-02 조인 키와 중복 제거",
+    "types": [
+     "hash"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 두 데이터를 이을 키를 정하고, 같은 거래가 두 번 들어온 행을 해시로 빠르게 걸러낼 수 있는 분.\n- 역량 키워드: 해시, hash, 조인 키, join key, 중복 제거, deduplication, 딕셔너리, HashMap\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(이중 반복문 대조). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 자료구조 선택\n- 연결 알고리즘 유형: 해시\n- 화상 면접 질문 방향: 거래 번호만으로 중복을 판단하면 틀리는 경우와 복합 키를 어떻게 만들지 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 기간별 거래액 합계 조회 단위\n업무 상황: 일별 거래 내역이 수십만 건 쌓여 있고, 담당자가 임의의 기간 합계를 반복해서 묻는다. 같은 거래번호가 중복 입력됐는지도 먼저 걸러야 한다.\n쓰는 알고리즘: 해시 집합으로 중복 거래번호를 한 번에 확인하고, 누적 합 배열로 구간 합을 상수 시간에 구한다.\n흔한 실수: 중복 확인에 정렬을 써서 느려지고 원래 순서도 잃는다. 구간이 첫날부터일 때 앞 칸을 빼다 경계를 벗어난다. 누적 합을 작은 정수형이나 부동소수로 담아 오버플로·오차가 생긴다. 경계값 처리 오버플로·정밀도 자료구조 선택 누적 합 정렬 해시 누적 합",
+   "bm25": "경계값 처리 오버플로·정밀도 자료구조 선택 누적 합 정렬 그룹4 그룹1 그룹5 해시 누적 합 시간 복잡도 time complexity 대용량 파일 해시 hash 조인 키 날짜 파싱 date parsing 시간대 투 포인터 two pointers 병합"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-04",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-04 정렬 병합 대조",
+    "rrf_rank": 1,
+    "rrf_score": 0.03202,
+    "bm25_rank": 1,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-05",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-05 구간 집계와 누적 합",
+    "rrf_rank": 2,
+    "rrf_score": 0.03202,
+    "bm25_rank": 4,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-02",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-02 조인 키와 중복 제거",
+    "rrf_rank": 3,
+    "rrf_score": 0.03128,
+    "bm25_rank": 2,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "UNT-A41#s1",
+    "doc_id": "UNT-A41",
+    "heading": "UNT-A41 정산 기간 합 질의 (누적 합)",
+    "rrf_rank": 4,
+    "rrf_score": 0.03083,
+    "bm25_rank": 8,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-01",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-01 대용량 파일 처리 복잡도",
+    "rrf_rank": 5,
+    "rrf_score": 0.03058,
+    "bm25_rank": 3,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "UNT-A14#s1",
+    "doc_id": "UNT-A14",
+    "heading": "UNT-A14 매크로 의심 요청 창 (누적 합)",
+    "rrf_rank": 6,
+    "rrf_score": 0.03037,
+    "bm25_rank": 9,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-06",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-06 금액 합산 정밀도",
+    "rrf_rank": 7,
+    "rrf_score": 0.02988,
+    "bm25_rank": 5,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-03",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-03 날짜·시간대 정규화",
+    "rrf_rank": 8,
+    "rrf_score": 0.02985,
+    "bm25_rank": 7,
+    "vec_rank": 7
+   },
+   {
+    "chunk_id": "UNT-A29#s1",
+    "doc_id": "UNT-A29",
+    "heading": "UNT-A29 정산 파일 병합 대조 (투 포인터/슬라이딩 윈도우)",
+    "rrf_rank": 9,
+    "rrf_score": 0.02967,
+    "bm25_rank": 10,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-DATA#JDC-DATA-16",
+    "doc_id": "CRT-JDC-DATA",
+    "heading": "JDC-DATA-16 예매 이벤트 시간 창 집계",
+    "rrf_rank": 10,
+    "rrf_score": 0.02781,
+    "bm25_rank": 6,
+    "vec_rank": 19
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-DATA#JDC-DATA-02": 2,
+  "CRT-JDC-DATA#JDC-DATA-04": 2,
+  "CRT-JDC-DATA#JDC-DATA-05": 2
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": false,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": false,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 0
+  }
+ }
+}

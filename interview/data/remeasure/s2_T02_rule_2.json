@@ -1,0 +1,205 @@
+{
+ "person": "T02",
+ "level": "normal",
+ "version": "rule",
+ "run": 2,
+ "seconds": 489.8,
+ "status": "done",
+ "graph_version": "s2-rule-1",
+ "flags": [],
+ "tech_score": 45.8,
+ "provisional": false,
+ "items": 10,
+ "tails": 2,
+ "retries": 0,
+ "supps": 0,
+ "fallbacks": 0,
+ "no_answer": 0,
+ "rejected": 0,
+ "turns": [
+  {
+   "item": 1,
+   "kind": "q1",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null
+  },
+  {
+   "item": 2,
+   "kind": "q2",
+   "track": "nontech",
+   "topic": null,
+   "band": null,
+   "depth": null,
+   "fallback": false,
+   "score": null
+  },
+  {
+   "item": 3,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "중",
+   "depth": 0,
+   "fallback": false,
+   "score": 72.0
+  },
+  {
+   "item": 4,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 22.0
+  },
+  {
+   "item": 5,
+   "kind": "main",
+   "track": "tech",
+   "topic": "CSB",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 61.0
+  },
+  {
+   "item": 6,
+   "kind": "main",
+   "track": "tech",
+   "topic": "TKT",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 68.0
+  },
+  {
+   "item": 7,
+   "kind": "main",
+   "track": "tech",
+   "topic": "PAY",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 64.0
+  },
+  {
+   "item": 8,
+   "kind": "main",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 71.0
+  },
+  {
+   "item": 9,
+   "kind": "tail1",
+   "track": "tech",
+   "topic": "DRN",
+   "band": "상",
+   "depth": 1,
+   "fallback": false,
+   "score": 38.0
+  },
+  {
+   "item": 10,
+   "kind": "main",
+   "track": "tech",
+   "topic": "MED",
+   "band": "상",
+   "depth": 0,
+   "fallback": false,
+   "score": 63.0
+  }
+ ],
+ "llm_calls": 34,
+ "llm_fail": 0,
+ "agent_calls": 0,
+ "calls": [
+  [
+   "anthropic",
+   "eval",
+   6,
+   0,
+   56997
+  ],
+  [
+   "anthropic",
+   "nontech_eval",
+   2,
+   0,
+   7428
+  ],
+  [
+   "anthropic",
+   "q1",
+   1,
+   0,
+   6255
+  ],
+  [
+   "anthropic",
+   "q2",
+   1,
+   0,
+   1916
+  ],
+  [
+   "anthropic",
+   "q_main",
+   6,
+   0,
+   81774
+  ],
+  [
+   "anthropic",
+   "q_shorten",
+   10,
+   0,
+   82439
+  ],
+  [
+   "anthropic",
+   "summary",
+   1,
+   0,
+   11639
+  ],
+  [
+   "ollama",
+   "eval",
+   2,
+   0,
+   44740
+  ],
+  [
+   "ollama",
+   "q_rewrite",
+   1,
+   0,
+   1192
+  ],
+  [
+   "ollama",
+   "q_shorten",
+   2,
+   0,
+   3717
+  ],
+  [
+   "ollama",
+   "q_tail",
+   2,
+   0,
+   22643
+  ]
+ ],
+ "leak_rows": 0,
+ "error": null
+}

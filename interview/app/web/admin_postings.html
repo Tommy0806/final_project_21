@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채용 공고 · 정돌테크</title><link rel="stylesheet" href="/static/admin.css"></head>
+<body><div id="page" class="hidden">
+  <h1 class="pt">채용 공고</h1>
+  <div class="muted" style="margin-bottom:8px">공고는 문서에서만 생깁니다. 공고 초안을 확인하고 게시하세요.</div>
+  <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>공고</th><th>제목</th><th>상태</th><th>레벨·인원</th><th>1차 확인 기한</th><th>출처</th><th>표시</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script src="/static/admin.js"></script>
+<script>
+const md = (s) => (s ? `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일` : "—");
+adminShell("postings").then(async (m) => { if (!m) return; const r = await admApi("/api/admin/job-postings");
+  $("tb").innerHTML = r.data.items.map((x) => `<tr class="click" onclick="location.href='/admin/job-postings/${x.code}'"><td>${esc(x.code)}</td><td>${esc(x.title)}</td>
+    <td><span class="chip ${x.status === "게시 대기" ? "warn" : x.status === "접수 중" ? "ok" : x.status === "닫힘" ? "" : "blue"}">${x.status}</span></td><td>${esc(x.levels.join("·"))} · ${x.headcount ?? "-"}명</td><td>${md(x.screen_due_at)}</td>
+    <td class="muted">${x.run_id ? "문서 편입 " + x.run_id + (x.source ? " · " + esc(x.source) : "") : "—"}</td><td>${x.ai ? '<span class="chip">AI 작성</span>' : ""} ${x.edited ? '<span class="chip warn">수정됨</span>' : ""} ${x.check === "blocked" ? '<span class="chip bad">검사 막힘</span>' : ""} ${x.delay ? `<span class="chip bad" title="${esc(x.delay.text)}">${esc(x.delay.label)}</span> <span class="muted" style="font-size:12px">${esc(x.delay.text)}</span>` : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">공고가 없습니다</td></tr>'; });
+</script></body></html>

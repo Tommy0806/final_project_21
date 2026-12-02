@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 정보 · 정돌테크</title><link rel="stylesheet" href="/static/light.css">
+<style>.f{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px;margin:6px 0 4px}.fe{color:var(--bad);font-size:13px;min-height:18px}.ok{color:var(--ok);font-weight:700}</style></head>
+<body>
+<div class="wrap" style="max-width:640px">
+  <div class="row" style="align-items:baseline"><h1 class="t">내 정보</h1><span class="sp"></span><a href="/me/applications">지원 현황 보기 →</a></div>
+  <div class="card"><h2 class="t">계정 정보</h2>
+    <label>이름<input class="f" id="name"></label>
+    <label>이메일(고칠 수 없습니다)<input class="f" id="email" readonly style="background:#f3f4f6"></label>
+    <label>휴대폰<input class="f" id="phone" inputmode="numeric"></label><div class="fe" id="e_acc"></div>
+    <div class="row"><button class="btn pri" id="save">저장</button><span id="saved" class="ok"></span></div>
+    <p class="muted">이미 낸 지원서의 인적사항은 지원서에서 따로 고칩니다.</p></div>
+  <div class="card" id="gcard"><h2 class="t">Google 연결</h2><div id="gstate" class="muted"></div><div class="row" style="margin-top:8px"><a class="btn" id="glink" href="/api/auth/social/google/start?link=true">Google 연결</a><button class="btn" id="gunlink">Google 연결 해제</button></div><div class="fe" id="e_g"></div></div>
+  <div class="card"><h2 class="t" id="pwtitle">비밀번호 변경</h2>
+    <div id="curbox"><label>지금 비밀번호<input class="f" id="cur" type="password"></label><div class="fe" id="e_current"></div></div>
+    <label>새 비밀번호(8자 이상, 영문·숫자)<input class="f" id="npw" type="password"></label><div class="fe" id="e_password"></div>
+    <button class="btn" id="pw">변경</button> <span id="pwok" class="ok"></span></div>
+  <div class="card"><h2 class="t">지원 철회 · 회원 탈퇴</h2><div id="wd" class="muted">진행 중인 지원이 없습니다</div>
+    <div class="row" style="margin-top:10px"><button class="btn danger" id="wbtn" disabled>지원 철회</button><button class="btn danger" id="leave">회원 탈퇴</button></div><div class="fe" id="e_w"></div></div>
+</div>
+<script src="/static/site.js"></script>
+<script>
+let ACTIVE = null;
+async function load() {
+  const me = await header(); if (!me) { location.href = "/login?next=/me"; return; }
+  $("name").value = me.name; $("email").value = me.email; $("phone").value = me.phone || "";
+  $("curbox").classList.toggle("hidden", !me.has_password); $("pwtitle").textContent = me.has_password ? "비밀번호 변경" : "비밀번호 만들기";   // Google 전용 계정은 만들기
+  $("gcard").classList.toggle("hidden", !me.google_enabled && !me.google_linked);
+  $("gstate").textContent = me.google_linked ? "Google 계정이 연결되어 있습니다" : "연결되지 않았습니다";
+  $("glink").classList.toggle("hidden", me.google_linked); $("gunlink").classList.toggle("hidden", !me.google_linked); $("gunlink").disabled = !me.has_password;
+  const a = await api("/api/me/applications"); ACTIVE = (a.data.items || []).find((x) => x.active) || null;                  // 진행 중 여부는 서버가 정한다(불참·최종 결과도 끝난 지원)
+  if (ACTIVE) { $("wd").textContent = `${ACTIVE.title} · ${ACTIVE.status_label}`; $("wbtn").disabled = false; }
+  const m = new URLSearchParams(location.search).get("msg"); if (m === "google_linked") $("e_g").textContent = "Google 계정을 연결했습니다";
+}
+$("phone").oninput = () => ($("phone").value = phoneFmt($("phone").value));
+$("save").onclick = async () => { $("e_acc").textContent = ""; const r = await api("/api/me", { method: "PUT", body: { name: $("name").value, phone: $("phone").value } });
+  if (r.ok) { $("saved").textContent = "저장했습니다"; $("phone").value = r.data.phone || ""; } else $("e_acc").textContent = detail(r); };
+$("pw").onclick = async () => { document.querySelectorAll(".fe").forEach((x) => (x.textContent = "")); const r = await api("/api/me/password", { method: "POST", body: { current: $("cur").value || null, new: $("npw").value } });
+  if (r.ok) { $("pwok").textContent = "변경했습니다"; } else { const d = r.data && r.data.detail; ($("e_" + (d && d.field)) || $("e_password")).textContent = detail(r); } };
+$("gunlink").onclick = async () => { const r = await api("/api/me/google/unlink", { method: "POST" }); if (r.ok) location.reload(); else $("e_g").textContent = detail(r); };
+const ymd = (iso) => (iso ? new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric" }) : "보관 기한 뒤");
+$("wbtn").onclick = async () => { if (!ACTIVE || !confirm(`철회하면 되돌릴 수 없습니다. 자료는 ${ymd(ACTIVE.purge_on_withdraw)}에 삭제됩니다. 철회할까요?`)) return;
+  const r = await api(`/api/site/applications/${ACTIVE.application_id}/withdraw`, { method: "POST" }); if (r.ok) location.reload(); else $("e_w").textContent = detail(r); };
+$("leave").onclick = async () => { if (!confirm("회원 탈퇴 후에는 되돌릴 수 없습니다. 탈퇴할까요?")) return;
+  const r = await api("/api/me/leave", { method: "POST" }); if (r.ok) location.href = "/"; else $("e_w").textContent = detail(r); };
+load();
+</script></body></html>

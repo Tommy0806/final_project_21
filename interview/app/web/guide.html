@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2차 응시 안내 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+<header class="hd"><div class="in"><a class="logo" href="/me/applications"><i></i>정돌테크</a><span class="sub">2차 전형 · AI 화상면접</span></div></header>
+<div class="wrap">
+  <h1 class="t" id="ttl">2차 응시 안내</h1>
+  <div class="card">
+    <div id="period" style="font-size:17px">응시 기간을 불러오는 중…</div>
+    <div class="muted" style="margin:10px 0">진행 순서: ① 코딩 테스트 → ② 장치 점검 · 본인 확인 · 동의 → ③ 면접 안내 → ④ AI 화상면접 → ⑤ 응시 완료</div>
+    <div id="phase" class="note" style="margin-bottom:12px;border-style:solid"></div>
+    <h2 class="t">AI 화상면접 규칙</h2>
+    <ul class="list">
+      <li>10문항 · 1·2번은 경험·가치 질문, 3번부터 기술 질문(답변에 따라 더 깊게 묻거나 한 번 다시 물을 수 있음)</li>
+      <li>질문마다 생각 시간(1·2번 10초, 3번부터 20초) 뒤 녹음 · 답변 최대 3분 · 답변을 마치면 '답변 끝' 버튼 · 다시 녹음 불가</li>
+      <li>시작하면 끝까지 이어서 진행 · 끊겨도 같은 문항에서 이어서 할 수 있습니다 · 탭 이탈 등은 기록만 합니다</li>
+      <li>영상은 저장하지 않고, 음성은 텍스트로 바꾼 뒤 바로 지웁니다</li>
+    </ul>
+    <div class="muted">권장 환경: PC · Chrome 최신 · 웹캠·마이크 · 조용한 장소</div>
+  </div>
+  <div class="card">
+    <h2 class="t">AI 활용 안내</h2>
+    <ul class="list">
+      <li>AI가 질문을 만들고 답변을 글로 바꿔 평가 기준에 따라 정리합니다. <b>합격·불합격은 채용 담당자가 AI 정리와 기록을 보고 직접 결정합니다.</b></li>
+      <li>평가에 쓰는 것: 답변 내용(정확성·회사 상황 적용·깊이·구체성). 평가에 쓰지 않는 것: 표정·목소리 톤, 응시 감독 기록, 말하는 속도.</li>
+      <li>AI에는 이름·학교·연락처·주소 등을 가린 내용만 보냅니다. 답변 음성은 글로 바꾼 직후 지우고, 영상은 저장하지 않습니다.</li>
+      <li>보관: 불합격은 결과 안내 3일 뒤, 불참은 전형 마감 3일 뒤에 자료를 삭제합니다.</li>
+    </ul>
+  </div>
+  <div class="row"><a class="btn" href="/me/applications">지원 현황으로</a><span class="sp"></span>
+    <span id="state" class="muted"></span><button class="btn pri big" id="go" disabled>AI 화상면접 시작하기</button></div>
+</div>
+<script src="/static/common.js"></script>
+<script>
+const f = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}. ${d.getDate()}. (${"일월화수목금토"[d.getDay()]}) ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+(async () => {
+  const r = await api(`/api/interview/${AID}/guide-info`);
+  if (r.status === 401) { location.href = "/"; return; }
+  const g = r.data;
+  if (!g.eligible) { location.href = "/me/applications"; return; }          // 1차 합격자가 아닌 계정은 지원 현황으로
+  $("ttl").textContent = "2차 응시 안내 · " + g.title;
+  $("period").innerHTML = `응시 기간 <b>${g.exam_from ? f(g.exam_from) : "—"} ~ ${g.close_at ? f(g.close_at) : "—"}</b>` + (g.days_left != null ? ` <span class="badge blue">${g.days_left}일 남음</span>` : "");
+  const go = $("go");
+  if (g.ended) { $("state").textContent = "응시 기간이 끝났습니다"; return; }
+  if (g.before_window) { $("state").textContent = `응시 기간은 ${f(g.exam_from)}부터입니다`; return; }
+  go.disabled = !g.can_start;
+  if (g.phase === "coding") {                                                  // 코딩 테스트 → (끝나면) 장치 점검 → 화상 면접
+    $("phase").textContent = "지금은 ① 코딩 테스트 단계입니다. 시작하면 다시 시작할 수 없고, 코딩 테스트가 끝나면 AI 화상면접이 이어집니다. 시험 시간은 3번 문제 준비 시간을 넣지 않습니다.";
+    go.textContent = g.coding_started ? "이어서 응시하기" : "코딩 테스트 시작";
+    go.onclick = async () => {
+      if (!g.coding_started) {
+        if (!confirm("시작하면 다시 시작할 수 없습니다. 코딩 테스트 시간이 지나면 AI 화상면접이 이어집니다.")) return;
+        go.disabled = true; const s = await api(`/api/coding/${AID}/start`, { method: "POST" });
+        if (!s.ok) { const d = s.data && s.data.detail; $("state").textContent = (d && d.message) || "시작하지 못했습니다"; go.disabled = false; return; }
+      }
+      location.href = `/interview/${AID}/coding`;
+    };
+    return;
+  }
+  $("phase").textContent = "코딩 테스트를 마쳤습니다. 이제 ② 장치 점검 · 본인 확인 · 동의를 거쳐 AI 화상면접을 시작합니다.";
+  go.textContent = g.continue ? "이어서 응시하기" : "AI 화상면접 시작하기";
+  go.onclick = () => { location.href = g.continue ? `/interview/${AID}/ready` : `/interview/${AID}/precheck`; };
+})();
+</script></body></html>

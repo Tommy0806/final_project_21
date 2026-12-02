@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사전 점검 · 정돌테크</title><link rel="stylesheet" href="/static/light.css"></head>
+<body>
+<header class="hd"><div class="in"><a class="logo" href="/me/applications"><i></i>정돌테크</a><span class="sub">2차 전형 · AI 화상면접</span></div></header>
+<div class="wrap" style="max-width:1040px">
+  <div class="row" style="margin-bottom:14px"><h1 class="t" style="margin:0">사전 점검</h1><span class="sp"></span>
+    <span class="muted">장치·본인 확인이 안 되면</span><button class="btn" id="b_inq">문의하기</button></div>
+  <div class="grid2">
+    <div class="card"><h2 class="t">1. 장치 점검</h2>
+      <div id="rows" style="line-height:2.1">
+        <div>카메라 <span id="r_cam" class="muted">● 점검 전</span></div>
+        <div>마이크 <span id="r_mic" class="muted">● 점검 전</span> <span class="meter"><i id="lv"></i></span></div>
+        <div id="micHint" class="muted hidden" style="line-height:1.4">마이크에 대고 말해 보세요.</div>
+        <div>브라우저(Chrome) <span id="r_br" class="muted">● 점검 전</span> · 네트워크 <span id="r_net" class="muted">● 점검 전</span></div>
+        <div>화면 안 한 명 <span id="r_face" class="muted">● 점검 전</span></div>
+      </div>
+      <div class="cam" style="margin-top:12px;max-width:320px"><video id="pv" autoplay muted playsinline></video></div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="b_dev" disabled>점검 시작</button><span id="devmsg" class="muted"></span></div>
+    </div>
+    <div class="card"><h2 class="t">2. 동의</h2>
+      <label class="chk" style="background:#f3f4f6;border-radius:8px;padding:8px 10px"><input type="checkbox" id="c_all"><span><b>전체 동의</b> <small style="display:inline">(선택 항목 포함)</small></span></label>
+      <label class="chk"><input type="checkbox" id="c_voice"><span><b>음성 녹음 (필수)</b> <small>텍스트로 바꾼 직후 음성은 삭제합니다</small></span></label>
+      <label class="chk"><input type="checkbox" id="c_ai"><span><b>AI 평가 활용 · 외부 AI 처리 (필수)</b> <small>AI는 질문 생성·답변 정리를 돕고 합격 결정은 담당관이 합니다. 이름·연락처 등은 가려서 보냅니다. 거부하면 응시할 수 없습니다.</small></span></label>
+      <label class="chk"><input type="checkbox" id="c_bio"><span><b>얼굴 생체정보 대조 (선택)</b> <small>사진은 저장하지 않습니다 · 거부하면 담당자가 직접 본인 확인을 합니다</small></span></label>
+      <label class="chk"><input type="checkbox" id="c_aff"><span><b>표정 기반 참고 수치 (선택)</b> <small>평가에 반영되지 않으며, 동의하지 않으면 보고서에 "동의 없음"으로 표시됩니다</small></span></label>
+    </div>
+  </div>
+  <div class="card"><h2 class="t">3. 본인 확인</h2>
+    <div id="idoff" class="muted">얼굴 생체정보 대조에 동의하지 않으면 이 단계를 건너뜁니다. 면접은 그대로 진행되고 담당자가 직접 확인합니다.</div>
+    <div id="idon" class="hidden"><p class="muted">얼굴을 화면 가운데에 맞추고 촬영해 주세요. 사진은 저장하지 않습니다.</p>
+      <div class="row"><button class="btn" id="b_id">촬영하고 확인</button></div></div>
+    <div id="idres"></div>
+  </div>
+  <div id="err" class="res err hidden"></div>
+  <div class="row"><a class="btn" href="/interview/NaN/guide" id="b_back">이전</a><span class="sp"></span><button class="btn pri big" id="b_next" disabled>점검·동의 완료</button></div>
+</div>
+<script src="/static/common.js"></script>
+<script>
+document.getElementById("b_back").href = `/interview/${AID}/guide`;
+let stream = null, tries = 0, devOk = false, idDone = false, prepared = false;
+const need = () => $("c_voice").checked && $("c_ai").checked;
+function setErr(m) { $("err").textContent = m || ""; $("err").classList.toggle("hidden", !m); }
+function row(id, ok, text) { const e = $(id); e.className = ok ? "ok" : "err"; e.textContent = "● " + (text || (ok ? "정상" : "오류")); }
+function refresh() {
+  const bio = $("c_bio").checked;
+  $("idon").classList.toggle("hidden", !bio); $("idoff").classList.toggle("hidden", bio);
+  $("b_dev").disabled = !need();
+  $("b_next").disabled = !(need() && devOk && (idDone || !bio));
+}
+["c_voice", "c_ai", "c_bio", "c_aff"].forEach((i) => ($(i).onchange = () => { $("c_all").checked = ["c_voice", "c_ai", "c_bio", "c_aff"].every((x) => $(x).checked); refresh(); }));
+$("c_all").onchange = () => { ["c_voice", "c_ai", "c_bio", "c_aff"].forEach((i) => ($(i).checked = $("c_all").checked)); refresh(); };
+
+async function waitStage(want, ms = 90000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { const r = await api(`/api/interview/${AID}/state`); if (r.data && r.data.stage === want && !r.data.busy) return r.data; await new Promise((x) => setTimeout(x, 700)); }
+  return null;
+}
+async function ensureStarted() {            // 동의를 저장하고 그래프를 시작해 '장치 점검' 멈춤에 닿는다
+  if (prepared) return true;
+  const c = await api(`/api/interview/${AID}/consent`, { method: "POST", body: { external_ai: true, biometric: $("c_bio").checked, affect: $("c_aff").checked } });
+  if (!c.ok) { setErr("동의를 저장하지 못했습니다."); return false; }
+  await api(`/api/interview/${AID}/prepare`, { method: "POST" });
+  const st = await waitStage("device_check");
+  if (!st) { setErr("점검을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요."); return false; }
+  prepared = true; return true;
+}
+function level(st) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 512;
+  ctx.createMediaStreamSource(st).connect(an); const buf = new Uint8Array(an.fftSize); let peak = 0;
+  const tick = () => { an.getByteTimeDomainData(buf); let m = 0; buf.forEach((v) => (m = Math.max(m, Math.abs(v - 128)))); peak = Math.max(peak, m); $("lv").style.width = Math.min(100, m * 2.4) + "%"; requestAnimationFrame(tick); };
+  tick(); return () => peak;
+}
+function snap() { const v = $("pv"); const c = document.createElement("canvas"); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); return new Promise((r) => c.toBlob(r, "image/jpeg", 0.9)); }
+async function postFrame(path) { const fd = new FormData(); fd.append("file", await snap(), "frame.jpg"); const r = await fetch(path, { method: "POST", body: fd, credentials: "same-origin" }); return { ok: r.ok, data: await r.json().catch(() => ({})) }; }
+
+$("b_dev").onclick = async () => {
+  setErr(""); $("b_dev").disabled = true; $("devmsg").textContent = "점검 중…";
+  if (!(await ensureStarted())) { $("b_dev").disabled = false; return; }
+  let ok = true, code = null;
+  const ua = navigator.userAgent, chrome = (navigator.userAgentData ? navigator.userAgentData.brands.some((b) => b.brand === "Google Chrome") : /Chrome\//.test(ua) && !/Edg\/|OPR\//.test(ua));
+  row("r_br", chrome, chrome ? "정상" : "Chrome이 아닙니다"); if (!chrome) { ok = false; code = "NOT_CHROME"; }
+  const t0 = performance.now(); const h = await fetch("/healthz").catch(() => null); const ms = Math.round(performance.now() - t0);
+  row("r_net", !!(h && h.ok), h && h.ok ? `정상 (${ms}ms)` : "연결 불안정"); if (!(h && h.ok)) { ok = false; code = code || "NETWORK"; }
+  try {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); $("pv").srcObject = stream;
+    row("r_cam", stream.getVideoTracks().length > 0, stream.getVideoTracks().length ? "정상" : "카메라를 찾을 수 없습니다");
+    $("micHint").classList.remove("hidden"); const peakOf = level(stream);
+    await new Promise((x) => setTimeout(x, 5000)); const p = peakOf();                 // 5초 동안 말소리를 기다린다
+    const micOk = p >= 6; row("r_mic", micOk, micOk ? "정상" : "소리가 들리지 않습니다. 마이크에 대고 말해 보세요"); if (!micOk) { ok = false; code = code || "MIC_SILENT"; }
+    await new Promise((x) => setTimeout(x, 400));
+    const f = await postFrame(`/api/interview/${AID}/frame-check`);
+    const one = f.ok && f.data.faces === 1; row("r_face", one, one ? "정상" : f.data.faces === 0 ? "얼굴이 보이지 않습니다" : "얼굴이 한 명만 보이게 해 주세요"); if (!one) { ok = false; code = code || (f.data.faces ? "MULTI_FACE" : "NO_FACE"); }
+  } catch (e) {
+    ok = false; const den = e.name === "NotAllowedError"; code = den ? "DENIED" : "NO_DEVICE";
+    row("r_cam", false, den ? "권한 거부 — 주소창의 자물쇠에서 카메라와 마이크를 허용해 주세요" : "카메라·마이크를 찾을 수 없습니다"); row("r_mic", false, "확인 못 함");
+  }
+  $("micHint").classList.add("hidden");
+  if (ok) { devOk = true; $("devmsg").textContent = "모든 점검을 통과했습니다."; refresh(); return; }
+  tries++; devOk = false; $("devmsg").textContent = `점검 ${tries}/3 실패 — 안내에 따라 고친 뒤 다시 점검하세요.`;
+  await api(`/api/interview/${AID}/device`, { method: "POST", body: { ok: false, error_code: code } });   // 실패도 기록한다(최대 3회)
+  if (tries >= 3) { $("devmsg").textContent = "3회 실패했습니다. 문의하기를 눌러 주세요. 응시 기간이 끝나면 불참으로 처리됩니다."; return; }
+  await waitStage("device_check"); $("b_dev").disabled = false; refresh();
+};
+$("b_id").onclick = async () => {
+  $("idres").innerHTML = '<div class="res wait">확인 중…</div>';
+  const r = await postFrame(`/api/interview/${AID}/identity`);
+  const s = r.data.status;
+  const msg = { verified: ["ok", "✓ 본인 확인 완료 — 증명사진과 같은 사람입니다. 다음으로 넘어가세요."], mismatch: ["err", "증명사진과 달라 보입니다. 다시 확인하거나 이대로 진행하면 담당자가 직접 확인합니다."],
+    no_face: ["err", "얼굴이 보이지 않습니다. 얼굴을 화면 가운데에 맞춰 다시 촬영해 주세요."], skipped_no_reference: ["ok", "시험 지원자는 기준 사진이 없어 본인 확인을 건너뜁니다(기록됨)."],
+    human_review: ["ok", "담당자가 직접 본인 확인을 합니다. 면접은 그대로 진행됩니다."] }[s] || ["err", "확인하지 못했습니다. 다시 시도해 주세요."];
+  $("idres").innerHTML = `<div class="res ${msg[0]}">${msg[1]}</div>`; idDone = ["verified", "skipped_no_reference", "human_review", "mismatch"].includes(s);
+  if (s === "mismatch" || s === "no_face") { $("idres").innerHTML += '<div class="row" style="margin-top:8px"><button class="btn" id="b_retry">다시 확인</button></div>'; $("b_retry").onclick = () => $("b_id").click(); }
+  refresh();
+};
+$("b_inq").onclick = async () => { await api(`/api/interview/${AID}/device`, { method: "POST", body: { ok: false, error_code: "INQUIRY" } }).catch(() => {}); setErr(""); $("devmsg").textContent = "담당자에게 알렸습니다."; };
+$("b_next").onclick = async () => {
+  $("b_next").disabled = true; setErr("");
+  if (!(await ensureStarted())) { $("b_next").disabled = false; return; }
+  await waitStage("device_check");
+  const r = await api(`/api/interview/${AID}/device`, { method: "POST", body: { ok: true } });
+  if (!r.ok) { setErr("저장하지 못했습니다. 다시 시도해 주세요."); $("b_next").disabled = false; return; }
+  location.href = `/interview/${AID}/ready`;
+};
+(async () => {
+  const s = await api(`/api/interview/${AID}/state`);
+  if (s.status === 401) { location.href = "/"; return; }
+  const st = s.data.stage;
+  if (["ready", "live", "preparing"].includes(st)) { location.href = `/interview/${AID}/ready`; return; }
+  if (st === "done") { location.href = `/interview/${AID}/done`; return; }
+  if (st === "wait_staff") { $("devmsg").textContent = "장치 점검이 3회 실패했습니다. 담당자에게 알렸습니다."; $("b_dev").disabled = true; }
+  refresh();
+})();
+</script></body></html>

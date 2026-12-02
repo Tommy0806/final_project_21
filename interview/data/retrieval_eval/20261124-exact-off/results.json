@@ -1,0 +1,4536 @@
+{
+ "summary": {
+  "meta": {
+   "started": "20261124-213356",
+   "eval_set": "data\\retrieval_eval\\eval_set_v1.json",
+   "set_status": "draft-needs-owner-review",
+   "fusion": "off",
+   "exact_vector": false,
+   "embed_model": "bge-m3",
+   "rrf_k": 60,
+   "candidates_per_arm": 20,
+   "tail_fusion": null,
+   "scopes": null
+  },
+  "overall": {
+   "n": 53,
+   "recall": 0.782,
+   "success": 0.906,
+   "hit1": 0.774,
+   "mrr": 0.836,
+   "ndcg": 0.807,
+   "precision": 0.394
+  },
+  "overall_real": {
+   "n": 11,
+   "recall": 0.551,
+   "success": 0.909,
+   "hit1": 0.727,
+   "mrr": 0.818,
+   "ndcg": 0.743,
+   "precision": 0.545
+  },
+  "overall_synthetic": {
+   "n": 42,
+   "recall": 0.843,
+   "success": 0.905,
+   "hit1": 0.786,
+   "mrr": 0.841,
+   "ndcg": 0.824,
+   "precision": 0.354
+  },
+  "macro_over_scopes": {
+   "recall": 0.762,
+   "success": 0.917,
+   "hit1": 0.755,
+   "mrr": 0.833,
+   "ndcg": 0.787,
+   "precision": 0.39
+  },
+  "by_scope": {
+   "s0_jdcheck": {
+    "n": 5,
+    "recall": 0.636,
+    "success": 1.0,
+    "hit1": 0.6,
+    "mrr": 0.8,
+    "ndcg": 0.636,
+    "precision": 0.4
+   },
+   "s1_units": {
+    "n": 11,
+    "recall": 0.49,
+    "success": 0.818,
+    "hit1": 0.636,
+    "mrr": 0.712,
+    "ndcg": 0.645,
+    "precision": 0.424
+   },
+   "s2_main": {
+    "n": 11,
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "s2_tail1": {
+    "n": 13,
+    "recall": 0.923,
+    "success": 0.923,
+    "hit1": 0.769,
+    "mrr": 0.846,
+    "ndcg": 0.866,
+    "precision": 0.462
+   },
+   "s2_tail2": {
+    "n": 13,
+    "recall": 0.762,
+    "success": 0.846,
+    "hit1": 0.769,
+    "mrr": 0.808,
+    "ndcg": 0.788,
+    "precision": 0.462
+   }
+  },
+  "by_scope_source": {
+   "s0_jdcheck|real": {
+    "n": 5,
+    "recall": 0.636,
+    "success": 1.0,
+    "hit1": 0.6,
+    "mrr": 0.8,
+    "ndcg": 0.636,
+    "precision": 0.4
+   },
+   "s1_units|real": {
+    "n": 2,
+    "recall": 0.244,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "s1_units|synthetic": {
+    "n": 9,
+    "recall": 0.544,
+    "success": 0.778,
+    "hit1": 0.556,
+    "mrr": 0.648,
+    "ndcg": 0.566,
+    "precision": 0.296
+   },
+   "s2_main|synthetic": {
+    "n": 11,
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "s2_tail1|real": {
+    "n": 3,
+    "recall": 0.667,
+    "success": 0.667,
+    "hit1": 0.667,
+    "mrr": 0.667,
+    "ndcg": 0.667,
+    "precision": 0.333
+   },
+   "s2_tail1|synthetic": {
+    "n": 10,
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.8,
+    "mrr": 0.9,
+    "ndcg": 0.926,
+    "precision": 0.5
+   },
+   "s2_tail2|real": {
+    "n": 1,
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "s2_tail2|synthetic": {
+    "n": 12,
+    "recall": 0.792,
+    "success": 0.833,
+    "hit1": 0.75,
+    "mrr": 0.792,
+    "ndcg": 0.77,
+    "precision": 0.417
+   }
+  },
+  "gold_not_in_pool": [],
+  "replay_order_mismatch": [
+   "s0r-app3-u10",
+   "s0r-app5-u1"
+  ],
+  "replay_set_mismatch": [],
+  "tie_at_cut": [
+   "t2S-CSB-2"
+  ],
+  "cases_with_ties_in_topk": [
+   "mS-DRN-FE",
+   "mS-PAY-FE",
+   "mS-PAY-BE",
+   "mS-TKT-FE",
+   "t1S-PAY-FE",
+   "t1S-PAY-BE",
+   "t2S-FAC-1",
+   "t2S-PAY-1",
+   "s0r-app3-u10",
+   "s0r-app4-u5",
+   "s0r-app5-u1"
+  ],
+  "pythonhashseed": "0",
+  "embed_mismatch_total": 0
+ },
+ "cases": [
+  {
+   "id": "t1r-s1-i3",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=3).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 4012,
+   "fusion": null,
+   "pool_chunks": 49,
+   "pool_docs": 7,
+   "gold_docs": [
+    "PRJ-TKT-2"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-2"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-10#s9",
+     "doc_id": "INC-TKT-10",
+     "heading": "후속 조치",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-10#s2",
+     "doc_id": "INC-TKT-10",
+     "heading": "현상",
+     "bm25_rank": 9,
+     "vec_rank": 2,
+     "rrf": 0.03062,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "t1r-s1-i5",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=5).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 1015,
+   "fusion": null,
+   "pool_chunks": 61,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-MED-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-02#s9",
+     "doc_id": "INC-MED-02",
+     "heading": "후속 조치",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-02#s8",
+     "doc_id": "INC-MED-02",
+     "heading": "즉시 조치",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1r-s1-i7",
+   "scope": "s2_tail1",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=7).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 660,
+   "fusion": null,
+   "pool_chunks": 51,
+   "pool_docs": 5,
+   "gold_docs": [
+    "PRJ-DRN-2"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-2"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-DRN-2#s13",
+     "doc_id": "PRJ-DRN-2",
+     "heading": "스카이패스 상세 3.2. 다중 드론 화면 성능 — 현재 방식",
+     "bm25_rank": 4,
+     "vec_rank": 2,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-02#s9",
+     "doc_id": "INC-DRN-02",
+     "heading": "후속 조치",
+     "bm25_rank": 3,
+     "vec_rank": 3,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2r-s1-i8",
+   "scope": "s2_tail2",
+   "source": "real",
+   "query_source": "real:demo_db.interview_turn(session=1,item=8).answer",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 580,
+   "fusion": null,
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "PRJ-DRN-1",
+    "RES-DRN-04",
+    "RES-DRN-05",
+    "RES-DRN-06",
+    "RES-DRN-07"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-1",
+    "RES-DRN-04",
+    "RES-DRN-05",
+    "RES-DRN-06",
+    "RES-DRN-07"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-DRN-05#s4",
+     "doc_id": "RES-DRN-05",
+     "heading": "가설",
+     "bm25_rank": 1,
+     "vec_rank": 6,
+     "rrf": 0.03154,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-07#s1",
+     "doc_id": "RES-DRN-07",
+     "heading": "초록",
+     "bm25_rank": 14,
+     "vec_rank": 3,
+     "rrf": 0.02939,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "primary": {
+    "recall": 0.4,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   }
+  },
+  {
+   "id": "mS-CSB-FE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-CSB-3D#s3)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 273,
+   "fusion": null,
+   "pool_chunks": 56,
+   "pool_docs": 15,
+   "gold_docs": [
+    "PRJ-CSB-3D"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-CSB-3D"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-CSB-3D#s3",
+     "doc_id": "PRJ-CSB-3D",
+     "heading": "말동무 4. 상담 위젯과 화면 > 4.3 상담원 화면 구성 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-CSB-05-P#s6",
+     "doc_id": "INC-CSB-05-P",
+     "heading": "조치",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "PRJ-PAY-3D#s4",
+     "doc_id": "PRJ-PAY-3D",
+     "heading": "페이셈 2. 화면 구성 > 2.3 대용량 내역 조회와 내려받기 (중)",
+     "bm25_rank": 5,
+     "vec_rank": 6,
+     "rrf": 0.03054,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "PRJ-PAY-3D#s5",
+     "doc_id": "PRJ-PAY-3D",
+     "heading": "페이셈 2. 화면 구성 > 2.4 집계는 누가 계산하는가 (중)",
+     "bm25_rank": 3,
+     "vec_rank": 9,
+     "rrf": 0.03037,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-TKT-3#s40",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 3. 프론트엔드 기본 기술 > 3.8 예매 화면 사용성 시험 (중)",
+     "bm25_rank": 10,
+     "vec_rank": 4,
+     "rrf": 0.02991,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-CSB-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-CSB-3A#s4)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 339,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-CSB-3A"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-CSB-3A"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-CSB-3A#s4",
+     "doc_id": "PRJ-CSB-3A",
+     "heading": "말동무 1. 시스템 구성과 대화 흐름 > 1.4 의도 분류와 대화 상태 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-CSB-3C#s3",
+     "doc_id": "PRJ-CSB-3C",
+     "heading": "말동무 3. 대화 서버와 상담원 이관 > 3.3 상담원 이관 흐름 (중)",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-CSB-02-P#s5",
+     "doc_id": "INC-CSB-02-P",
+     "heading": "원인",
+     "bm25_rank": 4,
+     "vec_rank": 3,
+     "rrf": 0.0315,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "PRJ-CSB-3C#s4",
+     "doc_id": "PRJ-CSB-3C",
+     "heading": "말동무 3. 대화 서버와 상담원 이관 > 3.4 LLM 호출 관리 (중)",
+     "bm25_rank": 6,
+     "vec_rank": 4,
+     "rrf": 0.03078,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-CSB-3D#s3",
+     "doc_id": "PRJ-CSB-3D",
+     "heading": "말동무 4. 상담 위젯과 화면 > 4.3 상담원 화면 구성 (중)",
+     "bm25_rank": 3,
+     "vec_rank": 8,
+     "rrf": 0.03058,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-DRN-FE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-DRN-3#s9)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 86,
+   "fusion": null,
+   "pool_chunks": 56,
+   "pool_docs": 15,
+   "gold_docs": [
+    "PRJ-DRN-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-DRN-3#s9",
+     "doc_id": "PRJ-DRN-3",
+     "heading": "스카이패스 4. 관제 화면 기본 기술 > 4.2 3D 지도와 경로 편집 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-08-P#s4",
+     "doc_id": "INC-DRN-08-P",
+     "heading": "원인",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-DRN-08-P#s5",
+     "doc_id": "INC-DRN-08-P",
+     "heading": "후속 조치",
+     "bm25_rank": 4,
+     "vec_rank": 2,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-DRN-08-P#s2",
+     "doc_id": "INC-DRN-08-P",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 8,
+     "rrf": 0.03058,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-TKT-3#s14",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 3. 프론트엔드 기본 기술 > 3.5 좌석 지도 확대와 이동 (중)",
+     "bm25_rank": 13,
+     "vec_rank": 3,
+     "rrf": 0.02957,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-DRN-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-DRN-3#s6)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 85,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-DRN-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-DRN-3#s6",
+     "doc_id": "PRJ-DRN-3",
+     "heading": "스카이패스 3. 백엔드 기본 기술 > 3.2 임무 관리 API (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-DRN-3#s30",
+     "doc_id": "PRJ-DRN-3",
+     "heading": "스카이패스 5. 데이터팀의 기본 기술 > 5.6 임무 지연 원인 나누기 (중)",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-DRN-08-P#s4",
+     "doc_id": "INC-DRN-08-P",
+     "heading": "원인",
+     "bm25_rank": 10,
+     "vec_rank": 2,
+     "rrf": 0.03041,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-DRN-08-P#s1",
+     "doc_id": "INC-DRN-08-P",
+     "heading": "개요",
+     "bm25_rank": 4,
+     "vec_rank": 12,
+     "rrf": 0.02951,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-MED-3#s19",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 4. 백엔드플랫폼팀의 기본 기술 > 4.5 결과 조회 API와 캐시 (중)",
+     "bm25_rank": 9,
+     "vec_rank": 8,
+     "rrf": 0.0292,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-FAC-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-FAC-3D#s6)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 87,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-FAC-3D"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-FAC-3D"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-FAC-3D#s6",
+     "doc_id": "PRJ-FAC-3D",
+     "heading": "팩토리워치 6. 이상 탐지와 고장 예측 > 6.6 알림 설계와 오경보 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-11-P#s2",
+     "doc_id": "INC-MED-11-P",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 4,
+     "rrf": 0.0315,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-DRN-06-P#s5",
+     "doc_id": "INC-DRN-06-P",
+     "heading": "후속 조치",
+     "bm25_rank": 2,
+     "vec_rank": 6,
+     "rrf": 0.03128,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "PRJ-PAY-3A#s6",
+     "doc_id": "PRJ-PAY-3A",
+     "heading": "페이셈 3. 결제 흐름 > 3.4 결제 결과 알림과 순서 (중)",
+     "bm25_rank": 8,
+     "vec_rank": 3,
+     "rrf": 0.03058,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "INC-MED-11-P#s1",
+     "doc_id": "INC-MED-11-P",
+     "heading": "개요",
+     "bm25_rank": 5,
+     "vec_rank": 7,
+     "rrf": 0.03031,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-MED-FE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-MED-3#s10)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 88,
+   "fusion": null,
+   "pool_chunks": 56,
+   "pool_docs": 15,
+   "gold_docs": [
+    "PRJ-MED-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-MED-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-MED-3#s10",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 5. 프론트엔드팀의 기본 기술 > 5.2 영상 위 히트맵 겹치기 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-08-P#s2",
+     "doc_id": "INC-MED-08-P",
+     "heading": "현상",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "PRJ-MED-3#s24",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 5. 프론트엔드팀의 기본 기술 > 5.6 밝기·대비 조절 도구 (중)",
+     "bm25_rank": 3,
+     "vec_rank": 5,
+     "rrf": 0.03126,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-DRN-06-P#s5",
+     "doc_id": "INC-DRN-06-P",
+     "heading": "후속 조치",
+     "bm25_rank": 5,
+     "vec_rank": 15,
+     "rrf": 0.02872,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-DRN-3#s20",
+     "doc_id": "PRJ-DRN-3",
+     "heading": "스카이패스 3. 백엔드 기본 기술 > 3.7 점검 영상 저장과 썸네일 (중)",
+     "bm25_rank": 16,
+     "vec_rank": 6,
+     "rrf": 0.02831,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-MED-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-MED-3#s7)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 94,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-MED-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-MED-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-MED-3#s7",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 4. 백엔드플랫폼팀의 기본 기술 > 4.2 비동기 추론 대기열 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-11-P#s1",
+     "doc_id": "INC-MED-11-P",
+     "heading": "개요",
+     "bm25_rank": 4,
+     "vec_rank": 2,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-MED-08-P#s1",
+     "doc_id": "INC-MED-08-P",
+     "heading": "개요",
+     "bm25_rank": 3,
+     "vec_rank": 4,
+     "rrf": 0.0315,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-MED-11-P#s3",
+     "doc_id": "INC-MED-11-P",
+     "heading": "영향 범위",
+     "bm25_rank": 7,
+     "vec_rank": 3,
+     "rrf": 0.0308,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-TKT-3#s10",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 2. 백엔드 기본 기술 > 2.6 대기 순번과 예상 시간 계산 (중)",
+     "bm25_rank": 10,
+     "vec_rank": 6,
+     "rrf": 0.02944,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-PAY-FE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-PAY-3D#s4)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 87,
+   "fusion": null,
+   "pool_chunks": 56,
+   "pool_docs": 15,
+   "gold_docs": [
+    "PRJ-PAY-3D"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-PAY-3D"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-PAY-3D#s4",
+     "doc_id": "PRJ-PAY-3D",
+     "heading": "페이셈 2. 화면 구성 > 2.3 대용량 내역 조회와 내려받기 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-PAY-04-P#s4",
+     "doc_id": "INC-PAY-04-P",
+     "heading": "원인",
+     "bm25_rank": 3,
+     "vec_rank": 4,
+     "rrf": 0.0315,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "PRJ-MED-3#s19",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 4. 백엔드플랫폼팀의 기본 기술 > 4.5 결과 조회 API와 캐시 (중)",
+     "bm25_rank": 4,
+     "vec_rank": 15,
+     "rrf": 0.02896,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-MED-10-P#s5",
+     "doc_id": "INC-MED-10-P",
+     "heading": "후속 조치",
+     "bm25_rank": null,
+     "vec_rank": 2,
+     "rrf": 0.01613,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-PAY-3D#s5",
+     "doc_id": "PRJ-PAY-3D",
+     "heading": "페이셈 2. 화면 구성 > 2.4 집계는 누가 계산하는가 (중)",
+     "bm25_rank": 2,
+     "vec_rank": null,
+     "rrf": 0.01613,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-PAY-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-PAY-3A#s4)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 93,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-PAY-3A"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-PAY-3A"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-PAY-3A#s4",
+     "doc_id": "PRJ-PAY-3A",
+     "heading": "페이셈 3. 결제 흐름 > 3.2 멱등 키와 재시도 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-MED-3#s20",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 4. 백엔드플랫폼팀의 기본 기술 > 4.6 작업 재시도와 멱등 처리 (중)",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-TKT-08-P#s5",
+     "doc_id": "INC-TKT-08-P",
+     "heading": "후속 조치",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "PRJ-MED-3#s19",
+     "doc_id": "PRJ-MED-3",
+     "heading": "루미스캔 4. 백엔드플랫폼팀의 기본 기술 > 4.5 결과 조회 API와 캐시 (중)",
+     "bm25_rank": 5,
+     "vec_rank": 6,
+     "rrf": 0.03054,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "INC-MED-08-P#s5",
+     "doc_id": "INC-MED-08-P",
+     "heading": "후속 조치",
+     "bm25_rank": 9,
+     "vec_rank": 12,
+     "rrf": 0.02838,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-TKT-FE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-TKT-3#s6)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 82,
+   "fusion": null,
+   "pool_chunks": 56,
+   "pool_docs": 15,
+   "gold_docs": [
+    "PRJ-TKT-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-TKT-3#s6",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 3. 프론트엔드 기본 기술 > 3.2 좌석 지도 그리기 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-TKT-3#s14",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 3. 프론트엔드 기본 기술 > 3.5 좌석 지도 확대와 이동 (중)",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-TKT-03-P#s5",
+     "doc_id": "INC-TKT-03-P",
+     "heading": "후속 조치",
+     "bm25_rank": 3,
+     "vec_rank": 3,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "INC-TKT-03-P#s2",
+     "doc_id": "INC-TKT-03-P",
+     "heading": "현상",
+     "bm25_rank": 6,
+     "vec_rank": 4,
+     "rrf": 0.03078,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "PRJ-DRN-3#s9",
+     "doc_id": "PRJ-DRN-3",
+     "heading": "스카이패스 4. 관제 화면 기본 기술 > 4.2 3D 지도와 경로 편집 (중)",
+     "bm25_rank": 4,
+     "vec_rank": 6,
+     "rrf": 0.03078,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "mS-TKT-BE",
+   "scope": "s2_main",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.heading(PRJ-TKT-3#s3)",
+   "application_id": 1,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 80,
+   "fusion": null,
+   "pool_chunks": 105,
+   "pool_docs": 33,
+   "gold_docs": [
+    "PRJ-TKT-3"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-3"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-TKT-3#s3",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 2. 백엔드 기본 기술 > 2.2 좌석 선점 (중)",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-01-P#s2",
+     "doc_id": "INC-TKT-01-P",
+     "heading": "현상",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "INC-TKT-03-P#s5",
+     "doc_id": "INC-TKT-03-P",
+     "heading": "후속 조치",
+     "bm25_rank": 6,
+     "vec_rank": 2,
+     "rrf": 0.03128,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "PRJ-TKT-3#s38",
+     "doc_id": "PRJ-TKT-3",
+     "heading": "줄서기 2. 백엔드 기본 기술 > 2.9 부하 시험과 회귀 시험 자동화 (중)",
+     "bm25_rank": 3,
+     "vec_rank": 6,
+     "rrf": 0.03102,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "INC-TKT-03-P#s4",
+     "doc_id": "INC-TKT-03-P",
+     "heading": "원인",
+     "bm25_rank": 5,
+     "vec_rank": 5,
+     "rrf": 0.03077,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   }
+  },
+  {
+   "id": "t1S-CSB-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-CSB-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 310,
+   "fusion": null,
+   "pool_chunks": 36,
+   "pool_docs": 6,
+   "gold_docs": [
+    "INC-CSB-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-CSB-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-CSB-02#s2",
+     "doc_id": "INC-CSB-02",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "TST-CSB-02#s1",
+     "doc_id": "TST-CSB-02",
+     "heading": "개요",
+     "bm25_rank": 1,
+     "vec_rank": 5,
+     "rrf": 0.03178,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-CSB-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-CSB-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 415,
+   "fusion": null,
+   "pool_chunks": 68,
+   "pool_docs": 11,
+   "gold_docs": [
+    "INC-CSB-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-CSB-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-CSB-01#s1",
+     "doc_id": "INC-CSB-01",
+     "heading": "개요",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-CSB-01#s3",
+     "doc_id": "INC-CSB-01",
+     "heading": "영향 범위",
+     "bm25_rank": 1,
+     "vec_rank": 4,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-DRN-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-DRN-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 114,
+   "fusion": null,
+   "pool_chunks": 51,
+   "pool_docs": 5,
+   "gold_docs": [
+    "INC-DRN-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-DRN-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-DRN-02#s2",
+     "doc_id": "INC-DRN-02",
+     "heading": "현상",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-02#s10",
+     "doc_id": "INC-DRN-02",
+     "heading": "선택하지 않은 대안",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-DRN-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-DRN-04-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 289,
+   "fusion": null,
+   "pool_chunks": 72,
+   "pool_docs": 8,
+   "gold_docs": [
+    "INC-DRN-04"
+   ],
+   "gold_docs_in_pool": [
+    "INC-DRN-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-DRN-04#s6",
+     "doc_id": "INC-DRN-04",
+     "heading": "처음 세운 가설과 확인",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-DRN-04#s7",
+     "doc_id": "INC-DRN-04",
+     "heading": "원인",
+     "bm25_rank": 1,
+     "vec_rank": 4,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-MED-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-MED-02-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 117,
+   "fusion": null,
+   "pool_chunks": 61,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-MED-02"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-02#s9",
+     "doc_id": "INC-MED-02",
+     "heading": "후속 조치",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-02#s8",
+     "doc_id": "INC-MED-02",
+     "heading": "즉시 조치",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-MED-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-MED-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 600,
+   "fusion": null,
+   "pool_chunks": 124,
+   "pool_docs": 13,
+   "gold_docs": [
+    "INC-MED-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-MED-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-MED-01#s1",
+     "doc_id": "INC-MED-01",
+     "heading": "개요",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-MED-01#s4",
+     "doc_id": "INC-MED-01",
+     "heading": "탐지 경위",
+     "bm25_rank": 6,
+     "vec_rank": 1,
+     "rrf": 0.03154,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-PAY-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-PAY-04-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 233,
+   "fusion": null,
+   "pool_chunks": 20,
+   "pool_docs": 3,
+   "gold_docs": [
+    "INC-PAY-04"
+   ],
+   "gold_docs_in_pool": [
+    "INC-PAY-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "ISS-PAY-03#s1",
+     "doc_id": "ISS-PAY-03",
+     "heading": "현상",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-PAY-04#s1",
+     "doc_id": "INC-PAY-04",
+     "heading": "개요",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-PAY-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-PAY-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 429,
+   "fusion": null,
+   "pool_chunks": 72,
+   "pool_docs": 9,
+   "gold_docs": [
+    "INC-PAY-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-PAY-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-PAY-01#s5",
+     "doc_id": "INC-PAY-01",
+     "heading": "경과",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-PAY-01#s8",
+     "doc_id": "INC-PAY-01",
+     "heading": "즉시 조치",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-TKT-FE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-TKT-03-P)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 154,
+   "fusion": null,
+   "pool_chunks": 49,
+   "pool_docs": 7,
+   "gold_docs": [
+    "INC-TKT-03"
+   ],
+   "gold_docs_in_pool": [
+    "INC-TKT-03"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-07#s5",
+     "doc_id": "INC-TKT-07",
+     "heading": "경과",
+     "bm25_rank": 6,
+     "vec_rank": 2,
+     "rrf": 0.03128,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-03#s5",
+     "doc_id": "INC-TKT-03",
+     "heading": "경과",
+     "bm25_rank": 8,
+     "vec_rank": 1,
+     "rrf": 0.0311,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t1S-TKT-BE",
+   "scope": "s2_tail1",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.title(INC-TKT-01-P)",
+   "application_id": 1,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 718,
+   "fusion": null,
+   "pool_chunks": 159,
+   "pool_docs": 16,
+   "gold_docs": [
+    "INC-TKT-01"
+   ],
+   "gold_docs_in_pool": [
+    "INC-TKT-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "INC-TKT-01#s7",
+     "doc_id": "INC-TKT-01",
+     "heading": "원인",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "INC-TKT-01#s10",
+     "doc_id": "INC-TKT-01",
+     "heading": "선택하지 않은 대안",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-CSB-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 694,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-CSB-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-CSB-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-CSB-01#s9",
+     "doc_id": "RES-CSB-01",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-CSB-01#s2",
+     "doc_id": "RES-CSB-01",
+     "heading": "문제 정의",
+     "bm25_rank": 4,
+     "vec_rank": 2,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-CSB-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-CSB-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 305,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-CSB-03"
+   ],
+   "gold_docs_in_pool": [
+    "RES-CSB-03"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-CSB-03#s9",
+     "doc_id": "RES-CSB-03",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-CSB-03#s8",
+     "doc_id": "RES-CSB-03",
+     "heading": "막힌 지점",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": true,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-DRN-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-01#s1)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 306,
+   "fusion": null,
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "PRJ-DRN-1",
+    "RES-DRN-01"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-DRN-1",
+    "RES-DRN-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-DRN-1#s1",
+     "doc_id": "PRJ-DRN-1",
+     "heading": "스카이패스 난제 A. 사람과 지게차가 오가는 통로에서의 비행",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-05#s9",
+     "doc_id": "RES-DRN-05",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-DRN-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-DRN-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 306,
+   "fusion": null,
+   "pool_chunks": 53,
+   "pool_docs": 8,
+   "gold_docs": [
+    "RES-DRN-07"
+   ],
+   "gold_docs_in_pool": [
+    "RES-DRN-07"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-DRN-07#s2",
+     "doc_id": "RES-DRN-07",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-DRN-07#s1",
+     "doc_id": "RES-DRN-07",
+     "heading": "초록",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-FAC-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 516,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-FAC-04"
+   ],
+   "gold_docs_in_pool": [
+    "RES-FAC-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-FAC-04#s2",
+     "doc_id": "RES-FAC-04",
+     "heading": "문제 정의",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-FAC-04#s4",
+     "doc_id": "RES-FAC-04",
+     "heading": "가설",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-FAC-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-FAC-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 307,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-FAC-02"
+   ],
+   "gold_docs_in_pool": [
+    "RES-FAC-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-FAC-02#s2",
+     "doc_id": "RES-FAC-02",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-FAC-02#s8",
+     "doc_id": "RES-FAC-02",
+     "heading": "막힌 지점",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-MED-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 458,
+   "fusion": null,
+   "pool_chunks": 43,
+   "pool_docs": 7,
+   "gold_docs": [
+    "RES-MED-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-MED-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-MED-1#s1",
+     "doc_id": "PRJ-MED-1",
+     "heading": "루미스캔 난제 A: 하나의 모델로 여러 병원 장비에 버티기",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-MED-01#s1",
+     "doc_id": "RES-MED-01",
+     "heading": "가설",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-MED-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-MED-03#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 305,
+   "fusion": null,
+   "pool_chunks": 43,
+   "pool_docs": 7,
+   "gold_docs": [
+    "RES-MED-01",
+    "RES-MED-04"
+   ],
+   "gold_docs_in_pool": [
+    "RES-MED-01",
+    "RES-MED-04"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "PRJ-MED-1#s4",
+     "doc_id": "PRJ-MED-1",
+     "heading": "루미스캔 난제 D: 정답이 늦게 오는 운영 환경에서 성능 감시하기",
+     "bm25_rank": 1,
+     "vec_rank": 3,
+     "rrf": 0.03227,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "PRJ-MED-1#s1",
+     "doc_id": "PRJ-MED-1",
+     "heading": "루미스캔 난제 A: 하나의 모델로 여러 병원 장비에 버티기",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "t2S-PAY-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 487,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-PAY-01"
+   ],
+   "gold_docs_in_pool": [
+    "RES-PAY-01"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-PAY-01#s2",
+     "doc_id": "RES-PAY-01",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 3,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-PAY-01#s9",
+     "doc_id": "RES-PAY-01",
+     "heading": "한계와 남은 문제",
+     "bm25_rank": 3,
+     "vec_rank": 1,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-PAY-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-PAY-02#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 304,
+   "fusion": null,
+   "pool_chunks": 40,
+   "pool_docs": 4,
+   "gold_docs": [
+    "RES-PAY-02"
+   ],
+   "gold_docs_in_pool": [
+    "RES-PAY-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-PAY-02#s2",
+     "doc_id": "RES-PAY-02",
+     "heading": "문제 정의",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-PAY-02#s8",
+     "doc_id": "RES-PAY-02",
+     "heading": "막힌 지점",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-TKT-1",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-01#s11)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 592,
+   "fusion": null,
+   "pool_chunks": 76,
+   "pool_docs": 10,
+   "gold_docs": [
+    "RES-TKT-06"
+   ],
+   "gold_docs_in_pool": [
+    "RES-TKT-06"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-TKT-06#s2",
+     "doc_id": "RES-TKT-06",
+     "heading": "문제 정의",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-TKT-06#s1",
+     "doc_id": "RES-TKT-06",
+     "heading": "초록",
+     "bm25_rank": 3,
+     "vec_rank": 3,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.5
+   }
+  },
+  {
+   "id": "t2S-TKT-2",
+   "scope": "s2_tail2",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.chunk_text[:300](INC-TKT-02#s1)",
+   "application_id": 3,
+   "k": 2,
+   "gold_level": "doc",
+   "ms": 305,
+   "fusion": null,
+   "pool_chunks": 76,
+   "pool_docs": 10,
+   "gold_docs": [
+    "PRJ-TKT-1",
+    "RES-TKT-02"
+   ],
+   "gold_docs_in_pool": [
+    "PRJ-TKT-1",
+    "RES-TKT-02"
+   ],
+   "gold_chunks_n": 0,
+   "gold_chunks_in_pool": 0,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "RES-TKT-09#s2",
+     "doc_id": "RES-TKT-09",
+     "heading": "문제 정의",
+     "bm25_rank": 3,
+     "vec_rank": 2,
+     "rrf": 0.032,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "RES-TKT-07#s6",
+     "doc_id": "RES-TKT-07",
+     "heading": "진행한 실험",
+     "bm25_rank": 4,
+     "vec_rank": 4,
+     "rrf": 0.03125,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "s1r-app3",
+   "scope": "s1_units",
+   "source": "real",
+   "query_source": "real:demo_db.coding_result(session=3).s1_trace.retrieval.queries",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 545,
+   "fusion": null,
+   "pool_chunks": 39,
+   "pool_docs": 10,
+   "gold_docs": [
+    "CRT-JDC-FE",
+    "UNT-A34",
+    "UNT-A42"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE",
+    "UNT-A34",
+    "UNT-A42"
+   ],
+   "gold_chunks_n": 16,
+   "gold_chunks_in_pool": 16,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-01 렌더링 연산량 관리",
+     "bm25_rank": 1,
+     "vec_rank": 5,
+     "rrf": 0.03178,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-29",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-29 관제 실시간 차트 갱신",
+     "bm25_rank": 5,
+     "vec_rank": 6,
+     "rrf": 0.03054,
+     "gold_doc": true,
+     "gold_chunk": true
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.3333333333333333,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.46927872602275644,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.1875,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "primary": {
+    "recall": 0.1875,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "replay_same_topk": true,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-29"
+   ]
+  },
+  {
+   "id": "s1r-app5",
+   "scope": "s1_units",
+   "source": "real",
+   "query_source": "real:demo_db.coding_result(session=5).s1_trace.retrieval.queries",
+   "application_id": 5,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 306,
+   "fusion": null,
+   "pool_chunks": 39,
+   "pool_docs": 10,
+   "gold_docs": [
+    "CRT-JDC-FE",
+    "UNT-A20",
+    "UNT-A36"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE",
+    "UNT-A20",
+    "UNT-A36"
+   ],
+   "gold_chunks_n": 10,
+   "gold_chunks_in_pool": 10,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-03 트리 구조 순회",
+     "bm25_rank": 2,
+     "vec_rank": 3,
+     "rrf": 0.032,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "UNT-A36#s1",
+     "doc_id": "UNT-A36",
+     "heading": "UNT-A36 출입구에서 좌석 구역까지 최소 시간 (최단 경로(다익스트라))",
+     "bm25_rank": 7,
+     "vec_rank": 1,
+     "rrf": 0.03132,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-20",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-20 드론 경로 시각화",
+     "bm25_rank": 1,
+     "vec_rank": 8,
+     "rrf": 0.0311,
+     "gold_doc": true,
+     "gold_chunk": true
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 0.6666666666666666,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.7653606369886217,
+    "precision": 0.6666666666666666
+   },
+   "chunk": {
+    "recall": 0.3,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "primary": {
+    "recall": 0.3,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 1.0
+   },
+   "replay_same_topk": true,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-03",
+    "UNT-A36#s1",
+    "CRT-JDC-FE#JDC-FE-20"
+   ]
+  },
+  {
+   "id": "s1S-backtrack",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A46)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 502,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-30",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-30 연석 후보 탐색",
+     "bm25_rank": 5,
+     "vec_rank": 2,
+     "rrf": 0.03151,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+     "bm25_rank": 1,
+     "vec_rank": 11,
+     "rrf": 0.03048,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-04 문자열과 응답 파싱",
+     "bm25_rank": 4,
+     "vec_rank": 8,
+     "rrf": 0.03033,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s1S-bfsdfs",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A20)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 502,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 5,
+   "gold_chunks_in_pool": 5,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-03 트리 구조 순회",
+     "bm25_rank": 1,
+     "vec_rank": 10,
+     "rrf": 0.03068,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+     "bm25_rank": 2,
+     "vec_rank": 11,
+     "rrf": 0.03021,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "UNT-A07#s1",
+     "doc_id": "UNT-A07",
+     "heading": "UNT-A07 연속 좌석 블록 찾기 (투 포인터/슬라이딩 윈도우)",
+     "bm25_rank": 14,
+     "vec_rank": 1,
+     "rrf": 0.02991,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.2,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.46927872602275644,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 0.2,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.46927872602275644,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s1S-bitmask",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A44)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 504,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "UNT-A48#s1",
+     "doc_id": "UNT-A48",
+     "heading": "UNT-A48 컴포넌트 트리 깊이와 크기 (트리)",
+     "bm25_rank": 5,
+     "vec_rank": 4,
+     "rrf": 0.03101,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-24",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-24 검색어 강조 표시",
+     "bm25_rank": 10,
+     "vec_rank": 3,
+     "rrf": 0.03016,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-04 문자열과 응답 파싱",
+     "bm25_rank": 4,
+     "vec_rank": 9,
+     "rrf": 0.03012,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "s1S-hash",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A34)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 502,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 5,
+   "gold_chunks_in_pool": 5,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "UNT-A48#s1",
+     "doc_id": "UNT-A48",
+     "heading": "UNT-A48 컴포넌트 트리 깊이와 크기 (트리)",
+     "bm25_rank": 5,
+     "vec_rank": 3,
+     "rrf": 0.03126,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-23",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-23 컴포넌트 트리 공통 조상",
+     "bm25_rank": 6,
+     "vec_rank": 4,
+     "rrf": 0.03078,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-22",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-22 디자인 토큰 관리",
+     "bm25_rank": 10,
+     "vec_rank": 1,
+     "rrf": 0.03068,
+     "gold_doc": true,
+     "gold_chunk": true
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.2,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.23463936301137822,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 0.2,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.23463936301137822,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s1S-prefix",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A42)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 504,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 3,
+   "gold_chunks_in_pool": 3,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+     "bm25_rank": 2,
+     "vec_rank": 11,
+     "rrf": 0.03021,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "UNT-A07#s1",
+     "doc_id": "UNT-A07",
+     "heading": "UNT-A07 연속 좌석 블록 찾기 (투 포인터/슬라이딩 윈도우)",
+     "bm25_rank": 14,
+     "vec_rank": 1,
+     "rrf": 0.02991,
+     "gold_doc": false,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-19",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-19 Canvas 좌석 지도 클릭 판정",
+     "bm25_rank": 9,
+     "vec_rank": 5,
+     "rrf": 0.02988,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   },
+   "primary": {
+    "recall": 0.0,
+    "success": 0.0,
+    "hit1": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0,
+    "precision": 0.0
+   }
+  },
+  {
+   "id": "s1S-shortest",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A36)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 506,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-20",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-20 드론 경로 시각화",
+     "bm25_rank": 1,
+     "vec_rank": 9,
+     "rrf": 0.03089,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-29",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-29 관제 실시간 차트 갱신",
+     "bm25_rank": 8,
+     "vec_rank": 2,
+     "rrf": 0.03083,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-19",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-19 Canvas 좌석 지도 클릭 판정",
+     "bm25_rank": 9,
+     "vec_rank": 4,
+     "rrf": 0.03012,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s1S-sort",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A40)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 505,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 2,
+   "gold_chunks_in_pool": 2,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-01 렌더링 연산량 관리",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-08",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-08 요청 우선순위 판단",
+     "bm25_rank": 10,
+     "vec_rank": 1,
+     "rrf": 0.03068,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-26",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-26 화면 모듈 로딩 순서",
+     "bm25_rank": 14,
+     "vec_rank": 2,
+     "rrf": 0.02964,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s1S-tree",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A48)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 502,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 2,
+   "gold_chunks_in_pool": 2,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-03",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-03 트리 구조 순회",
+     "bm25_rank": 1,
+     "vec_rank": 3,
+     "rrf": 0.03227,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-23",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-23 컴포넌트 트리 공통 조상",
+     "bm25_rank": 4,
+     "vec_rank": 1,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-01 렌더링 연산량 관리",
+     "bm25_rank": 3,
+     "vec_rank": 4,
+     "rrf": 0.0315,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.6666666666666666
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.6666666666666666
+   }
+  },
+  {
+   "id": "s1S-twoptr",
+   "scope": "s1_units",
+   "source": "synthetic",
+   "query_source": "synthetic:corpus.unit_description(UNT-A07)",
+   "application_id": 3,
+   "k": 3,
+   "gold_level": "chunk",
+   "ms": 504,
+   "fusion": null,
+   "pool_chunks": 38,
+   "pool_docs": 9,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 1,
+   "gold_chunks_in_pool": 1,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-29",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-29 관제 실시간 차트 갱신",
+     "bm25_rank": 1,
+     "vec_rank": 9,
+     "rrf": 0.03089,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-19",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-19 Canvas 좌석 지도 클릭 판정",
+     "bm25_rank": 8,
+     "vec_rank": 4,
+     "rrf": 0.03033,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "UNT-A42#s1",
+     "doc_id": "UNT-A42",
+     "heading": "UNT-A42 구역별 남은 좌석 수 (누적 합)",
+     "bm25_rank": 13,
+     "vec_rank": 1,
+     "rrf": 0.03009,
+     "gold_doc": false,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.3333333333333333
+   }
+  },
+  {
+   "id": "s0r-app3-u10",
+   "scope": "s0_jdcheck",
+   "source": "real",
+   "query_source": "real:demo_db.resume_text_units(unit_id=10,field=career_duty)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 220,
+   "fusion": null,
+   "pool_chunks": 13,
+   "pool_docs": 1,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 2,
+   "gold_chunks_in_pool": 2,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-05",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-05 좌석 상태 구현 정확성",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-18 TypeScript 타입 설계",
+     "bm25_rank": 9,
+     "vec_rank": 1,
+     "rrf": 0.03089,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-01 렌더링 연산량 관리",
+     "bm25_rank": 7,
+     "vec_rank": 3,
+     "rrf": 0.0308,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-06",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-06 화면 경계값 처리",
+     "bm25_rank": 3,
+     "vec_rank": 7,
+     "rrf": 0.0308,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-12",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-12 중복 클릭 방지",
+     "bm25_rank": 4,
+     "vec_rank": 6,
+     "rrf": 0.03078,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.2
+   },
+   "replay_same_topk": false,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-06",
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-12"
+   ]
+  },
+  {
+   "id": "s0r-app3-u11",
+   "scope": "s0_jdcheck",
+   "source": "real",
+   "query_source": "real:demo_db.resume_text_units(unit_id=11,field=skills)",
+   "application_id": 3,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 499,
+   "fusion": null,
+   "pool_chunks": 13,
+   "pool_docs": 1,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 7,
+   "gold_chunks_in_pool": 7,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-15",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-15 웹 접근성",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-18 TypeScript 타입 설계",
+     "bm25_rank": 4,
+     "vec_rank": 1,
+     "rrf": 0.03202,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-05",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-05 좌석 상태 구현 정확성",
+     "bm25_rank": 6,
+     "vec_rank": 3,
+     "rrf": 0.03102,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 4,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-01",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-01 렌더링 연산량 관리",
+     "bm25_rank": 5,
+     "vec_rank": 4,
+     "rrf": 0.03101,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-22",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-22 디자인 토큰 관리",
+     "bm25_rank": 2,
+     "vec_rank": 9,
+     "rrf": 0.03062,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 0.42857142857142855,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.7227265726449519,
+    "precision": 0.6
+   },
+   "primary": {
+    "recall": 0.42857142857142855,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.7227265726449519,
+    "precision": 0.6
+   },
+   "replay_same_topk": true,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-15",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-01",
+    "CRT-JDC-FE#JDC-FE-22"
+   ]
+  },
+  {
+   "id": "s0r-app4-u5",
+   "scope": "s0_jdcheck",
+   "source": "real",
+   "query_source": "real:demo_db.resume_text_units(unit_id=5,field=career_duty)",
+   "application_id": 4,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 211,
+   "fusion": null,
+   "pool_chunks": 13,
+   "pool_docs": 1,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 2,
+   "gold_chunks_in_pool": 2,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-27",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-27 입력 폼 검증",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-18 TypeScript 타입 설계",
+     "bm25_rank": 2,
+     "vec_rank": 2,
+     "rrf": 0.03226,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-05",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-05 좌석 상태 구현 정확성",
+     "bm25_rank": 8,
+     "vec_rank": 3,
+     "rrf": 0.03058,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-12",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-12 중복 클릭 방지",
+     "bm25_rank": 3,
+     "vec_rank": 8,
+     "rrf": 0.03058,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 5,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-04 문자열과 응답 파싱",
+     "bm25_rank": 6,
+     "vec_rank": 5,
+     "rrf": 0.03054,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 1,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.2
+   },
+   "primary": {
+    "recall": 0.5,
+    "success": 1.0,
+    "hit1": 0.0,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "precision": 0.2
+   },
+   "replay_same_topk": true,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-27",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-12",
+    "CRT-JDC-FE#JDC-FE-04"
+   ]
+  },
+  {
+   "id": "s0r-app4-u6",
+   "scope": "s0_jdcheck",
+   "source": "real",
+   "query_source": "real:demo_db.resume_text_units(unit_id=6,field=skills)",
+   "application_id": 4,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 210,
+   "fusion": null,
+   "pool_chunks": 13,
+   "pool_docs": 1,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 4,
+   "gold_chunks_in_pool": 4,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-18 TypeScript 타입 설계",
+     "bm25_rank": 1,
+     "vec_rank": 1,
+     "rrf": 0.03279,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-27",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-27 입력 폼 검증",
+     "bm25_rank": 2,
+     "vec_rank": 4,
+     "rrf": 0.03175,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-04",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-04 문자열과 응답 파싱",
+     "bm25_rank": 4,
+     "vec_rank": 5,
+     "rrf": 0.03101,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-05",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-05 좌석 상태 구현 정확성",
+     "bm25_rank": 8,
+     "vec_rank": 2,
+     "rrf": 0.03083,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 5,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-06",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-06 화면 경계값 처리",
+     "bm25_rank": 3,
+     "vec_rank": 8,
+     "rrf": 0.03058,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 0,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 0.75,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.8048099750039491,
+    "precision": 0.6
+   },
+   "primary": {
+    "recall": 0.75,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.8048099750039491,
+    "precision": 0.6
+   },
+   "replay_same_topk": true,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-27",
+    "CRT-JDC-FE#JDC-FE-04",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-06"
+   ]
+  },
+  {
+   "id": "s0r-app5-u1",
+   "scope": "s0_jdcheck",
+   "source": "real",
+   "query_source": "real:demo_db.resume_text_units(unit_id=1,field=skills)",
+   "application_id": 5,
+   "k": 5,
+   "gold_level": "chunk",
+   "ms": 136,
+   "fusion": null,
+   "pool_chunks": 13,
+   "pool_docs": 1,
+   "gold_docs": [
+    "CRT-JDC-FE"
+   ],
+   "gold_docs_in_pool": [
+    "CRT-JDC-FE"
+   ],
+   "gold_chunks_n": 2,
+   "gold_chunks_in_pool": 2,
+   "hits": [
+    {
+     "rank": 1,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-18",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-18 TypeScript 타입 설계",
+     "bm25_rank": 2,
+     "vec_rank": 1,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-15",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-15 웹 접근성",
+     "bm25_rank": 1,
+     "vec_rank": 2,
+     "rrf": 0.03252,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-05",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-05 좌석 상태 구현 정확성",
+     "bm25_rank": 5,
+     "vec_rank": 4,
+     "rrf": 0.03101,
+     "gold_doc": true,
+     "gold_chunk": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-02",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-02 Map·Set 자료구조 활용",
+     "bm25_rank": 4,
+     "vec_rank": 5,
+     "rrf": 0.03101,
+     "gold_doc": true,
+     "gold_chunk": true
+    },
+    {
+     "rank": 5,
+     "chunk_id": "CRT-JDC-FE#JDC-FE-12",
+     "doc_id": "CRT-JDC-FE",
+     "heading": "JDC-FE-12 중복 클릭 방지",
+     "bm25_rank": 6,
+     "vec_rank": 6,
+     "rrf": 0.0303,
+     "gold_doc": true,
+     "gold_chunk": false
+    }
+   ],
+   "embed_mismatch": 0,
+   "tie_at_cut": false,
+   "ties_in_topk": 2,
+   "doc": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0,
+    "precision": 0.2
+   },
+   "chunk": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "precision": 0.4
+   },
+   "primary": {
+    "recall": 1.0,
+    "success": 1.0,
+    "hit1": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "precision": 0.4
+   },
+   "replay_same_topk": false,
+   "replay_same_set": true,
+   "recorded_topk": [
+    "CRT-JDC-FE#JDC-FE-15",
+    "CRT-JDC-FE#JDC-FE-18",
+    "CRT-JDC-FE#JDC-FE-02",
+    "CRT-JDC-FE#JDC-FE-05",
+    "CRT-JDC-FE#JDC-FE-12"
+   ]
+  }
+ ]
+}

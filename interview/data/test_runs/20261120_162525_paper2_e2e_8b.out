@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_E2E_PAPER_document_to_final_backend_traced _______________
+tests\test_e2e_paper.py:97: in test_E2E_PAPER_document_to_final_backend_traced
+    t0 = t(); w.codes = publish_paper_posting(w); mark("1_D_document_to_posting", t0); reached = "posting"
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_e2e_paper.py:49: in publish_paper_posting
+    wait_stage(c, rid, "확인 대기", E.TO["stage"])
+tests\test_e2e_paper.py:38: in wait_stage
+    raise AssertionError(f"문서 작업이 {it['stage']}: {it.get('hold_reason') or it.get('reject_reason')}")
+E   AssertionError: 문서 작업이 보류: translate_and_store가 3회 연속 JSONDecodeError(Invalid control character, 약 900번째 문자)로 실패했습니다. 재시도와 describe_figures 후 재시도도 같은 결과였습니다. 원문에 제어 문자가 섞여 있거나 번역 응답을 파싱하는 단계에 문제가 있을 가능성이 큽니다. 문서는 기술 문서(연구 논문, JARVIS 회로기판 설계 에이전트)로 분류하고 확정했습니다. 번역과 저장 전에 사람이 확인해야 합니다.
+----------------------------- Captured log setup ------------------------------
+WARNING  uvicorn.error:main.py:96 시험 판: 코딩 채점은 격리 컨테이너 없이 서버에서 지원자 코드를 그대로 실행합니다. 믿을 수 있는 사람만 응시하게 하세요.
+WARNING  trace:main.py:86 LangSmith 추적이 켜져 있습니다: 모든 LLM 호출의 입력·출력(기밀 tier 1·2 포함)이 기록됩니다. 실제 회사 문서·실제 지원자를 받기 전에 끄세요(tracing.langsmith_full=false).
+WARNING  uvicorn.error:main.py:87 LangSmith 추적이 켜져 있습니다: 모든 LLM 호출의 입력·출력(기밀 tier 1·2 포함)이 기록됩니다. 실제 회사 문서·실제 지원자를 받기 전에 끄세요(tracing.langsmith_full=false).
+=========================== short test summary info ===========================
+FAILED tests/test_e2e_paper.py::test_E2E_PAPER_document_to_final_backend_traced
+1 failed in 455.74s (0:07:35)

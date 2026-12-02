@@ -1,0 +1,25 @@
+/* 로그인·회원가입·간편 가입 마무리(CAN-002·003) 공통: 와이어프레임(wf-CAN-003-login, wf-CAN-002-social-signup)의 모양 */
+.lw{max-width:440px;margin:0 auto;padding:40px 20px 60px}.lw.wide{max-width:520px}
+.lw h1.t{margin:0 0 10px}.lw .lead{color:var(--mut);font-size:14px;margin:0 0 14px}
+.f{display:block;width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;margin:4px 0 4px;font-family:inherit}
+.f:focus{outline:2px solid #c7d2fe;border-color:var(--pri)}.f[readonly]{background:#f1f5f9;color:#475569}
+label{font-size:14px;color:#374151}.lab{font-size:14px;color:#374151;display:block}
+.fe{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
+.hint{color:var(--mut);font-size:13px}
+.err{color:var(--bad);font-weight:700}.err:not(:empty){margin-bottom:10px}
+.sysmsg{background:#fef2f2;color:var(--bad);border:1px solid #fecaca;border-radius:9px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-weight:700;font-size:15px;color:var(--fg);text-decoration:none}
+.gbtn:hover{background:#f8fafc}
+.sep{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:16px 0}.sep:before,.sep:after{content:"";flex:1;border-top:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:10px;margin:4px 0}.ph .f{margin:0;text-align:left}.ph .p1{width:90px}.ph .p2,.ph .p3{width:110px}.ph span{color:var(--mut)}
+.agree{margin:8px 0 2px}.agree .all{font-weight:800;display:flex;gap:8px;align-items:center}.agree .sub{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 0 2px;font-size:13px;color:#475569}
+.agree .sub label{font-size:13px;color:#475569;display:flex;gap:6px;align-items:center}
+.gacc{display:flex;align-items:center;gap:10px;margin-bottom:10px}.gacc .ok{background:#dcfce7;color:#166534;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.notice{border:2px dashed #fb923c;background:#fff7ed;color:#9a3412;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:700;margin-top:14px}
+.tm{border:2px dashed #fb923c;background:#fff7ed;border-radius:14px;padding:18px 20px;margin-top:18px}
+.tm .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tm .chip{background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.tm .tgl{width:100%;justify-content:center;display:flex;gap:6px}
+.pick{border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px;max-height:320px;overflow:auto}
+.pick button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+.pick button:hover{background:#f8fafc}.pick button:last-child{border-bottom:0}.pick small{color:var(--mut);margin-left:6px}

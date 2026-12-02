@@ -1,0 +1,93 @@
+{
+  "candidate_code": "N26",
+  "posting_code": "JP-DATA-01",
+  "headline": "형식이 제각각인 정산 파일을 맞추고 원본과 대조하는 데이터 개발자입니다.",
+  "pii": {
+    "name": "구다현",
+    "gender": "여",
+    "birth_date": "1997-07-07",
+    "phone": "010-0000-3026",
+    "email": "n26@example.com",
+    "address": "가상시 예시구 예시로 1 (가상 주소)",
+    "github_url": "https://github.com/example-n26"
+  },
+  "educations": [
+    {
+      "start_ym": "2016-03-01",
+      "end_ym": "2022-02-01",
+      "school": "새솔대학교",
+      "major": "통계학과",
+      "gpa": null,
+      "gpa_scale": null,
+      "status": "졸업"
+    }
+  ],
+  "awards": [],
+  "careers": [
+    {
+      "company": "모아정산",
+      "role": "데이터 개발",
+      "start_ym": "2022-03-01",
+      "end_ym": "2025-03-01",
+      "months": 36,
+      "total_text": "총 3년 0개월",
+      "summary_line": "가맹점 정산 파일 처리",
+      "duty_detail": "모아정산에서 가맹점 40곳이 보내는 정산 파일을 Java와 Python으로 읽어 표준 형식으로 맞추고 SQL로 일별 매출을 집계했습니다. 같은 거래가 두 파일에 들어오면 거래 번호로 한 번만 집계했고, 단계마다 원본 행 수와 변환 행 수를 대조했습니다.",
+      "is_relevant": true
+    }
+  ],
+  "certs": [
+    {
+      "acquired_ym": "2021-09-01",
+      "name": "SQL 개발자(SQLD)",
+      "issuer": "한국데이터산업진흥원"
+    }
+  ],
+  "trainings": [],
+  "skills": [
+    {
+      "field_raw": "프로그래밍",
+      "skill_text_raw": "Java, Python",
+      "description": "정산 파일 읽기·변환 작업",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터 처리",
+      "skill_text_raw": "Pandas, SQL",
+      "description": "열 이름 대응표, 일별 집계",
+      "is_empty": false
+    },
+    {
+      "field_raw": "데이터베이스",
+      "skill_text_raw": "PostgreSQL",
+      "description": "집계 결과 저장과 대조 쿼리",
+      "is_empty": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "정산 파일 표준화",
+      "topic": "가맹점 정산 파일 형식 통일",
+      "url": "https://example.com/n26",
+      "start_date": "2023-02-01",
+      "end_date": "2023-09-30",
+      "team_size": 3,
+      "motivation": "가맹점마다 엑셀, CSV, 고정 길이 텍스트로 형식이 달라 마감 때마다 손으로 합치던 일을 줄이려 했습니다.",
+      "env_raw": "Java, Python, Pandas, PostgreSQL",
+      "role": "데이터 담당. 열 이름 대응표, 변환 규칙, 대조 점검을 맡았습니다.",
+      "process_result": "가맹점별 열 이름 대응표로 거래일, 판매일자 같은 서로 다른 열 이름을 표준 이름으로 맞췄습니다. 허용하지 않는 날짜 형식은 추정해서 채우지 않고 확인 목록에 이유와 함께 남겼습니다. 단계마다 원본 행 수, 변환 행 수, 확인 목록 행 수를 기록해 합이 맞지 않으면 처리를 멈췄고, 같은 거래 번호는 한 번만 집계했습니다. 마감 작업이 이틀에서 반나절로 줄었습니다.",
+      "reflection": "추정해서 채운 값은 나중에 더 큰 오류가 된다는 것을 배웠습니다."
+    }
+  ],
+  "essays": {
+    "지원동기": "가맹점 정산 파일을 표준화하며 형식이 다른 데이터를 믿을 수 있게 만드는 일을 배웠습니다. 공연 기획사와 판매처의 정산 파일을 다루는 데이터팀에서 같은 원칙으로 일하고 싶어 지원했습니다.",
+    "기술수행경험": "정산 집계 금액이 가맹점이 보낸 합계와 맞지 않는 달이 있었습니다. 단계별 행 수를 대조해 변환 단계에서 행이 빠진 곳을 찾았고, 날짜 형식이 다른 행이 조용히 버려지고 있었습니다. 그 행들을 확인 목록으로 옮기고, 행 수 합이 맞지 않으면 처리를 멈추게 바꿨습니다.",
+    "입사후포부": "정산 파일 대응표와 대조 점검을 팀 기준에 맞추는 일부터 하겠습니다.",
+    "성격장단점": "장점은 숫자를 끝까지 맞추는 끈기입니다. 단점은 자동화보다 확인을 먼저 하느라 느릴 때가 있습니다."
+  },
+  "as_of": "2026-11-08",
+  "form_version": "v0.3",
+  "file_name": "N26_synthetic.json",
+  "warnings": [],
+  "file_sha256": "b0487b6b282c1e7383640ac5f1a0d59fef0a4036b645bb59c87c3b80d82c4f7e"
+}

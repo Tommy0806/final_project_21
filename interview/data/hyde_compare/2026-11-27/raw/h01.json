@@ -1,0 +1,340 @@
+{
+ "case": "h01",
+ "family": "BE",
+ "summaries": [
+  {
+   "slot": 1,
+   "type": "hash",
+   "partial": 55.0,
+   "quality": "하",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [
+    "자료구조 선택",
+    "시간 복잡도"
+   ],
+   "algorithms": [
+    "brute"
+   ],
+   "failed_groups": [
+    4,
+    5
+   ]
+  },
+  {
+   "slot": 2,
+   "type": "sort",
+   "partial": 100.0,
+   "quality": "상",
+   "timeout": false,
+   "warnings": [],
+   "weak_tags": [],
+   "algorithms": [
+    "sort"
+   ],
+   "failed_groups": []
+  }
+ ],
+ "summary_text": "1번(해시): 점수 55, 사용 알고리즘 ['완전탐색'], 약점 태그 ['자료구조 선택', '시간 복잡도'], 실패 그룹 [4, 5]\n2번(정렬): 점수 100, 사용 알고리즘 ['정렬'], 약점 태그 없음, 실패 그룹 없음",
+ "needed": [
+  "hash"
+ ],
+ "off": {
+  "on": false,
+  "hyde": "",
+  "hyde_s": 0.0,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-02",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-02 자료구조 선택",
+    "types": [
+     "hash",
+     "heap"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 해시, 힙, 큐 등 기본 자료구조의 특성을 알고 상황에 맞게 쓸 수 있는 분.\n- 역량 키워드: 자료구조, data structure, 해시맵, HashMap, 힙, heap, 큐\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류. 코드 리뷰 '복잡도'와 '언어 관용법' 항목 감점.\n- 약점 태그: 자료구조 선택\n- 연결 알고리즘 유형: 해시, 우선순위 큐/힙\n- 화상 면접 질문 방향: 리스트 대신 해시나 힙을 고른 이유를 조회와 삽입 비용으로 설명하는지 확인한다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-01",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-01 시간 복잡도 분석",
+    "types": [
+     "prefix",
+     "sort",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 입력 크기에 따라 알고리즘의 시간 복잡도를 계산하고 맞는 방법을 고를 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 빅오, Big-O, 입력 크기, 최적화\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 누적 합, 정렬\n- 화상 면접 질문 방향: 자신이 낸 풀이의 복잡도를 스스로 계산하고, 입력이 열 배 커질 때 무엇을 바꿀지 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "types": [
+     "hash",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 같은 원인에서 쏟아지는 알림을 시간 구간과 원인 키로 묶어 한 번만 보낼 수 있는 분.\n- 역량 키워드: 알림 묶기, alert grouping, 중복 제거, deduplication\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(알림마다 전체 목록 재탐색). 그룹1 같은 시각 경계에서 오답. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 자료구조 선택, 경계값 처리\n- 연결 알고리즘 유형: 해시, 투 포인터/슬라이딩 윈도우\n- 화상 면접 질문 방향: 묶는 시간 창을 너무 길게 잡으면 생기는 위험과 원인 키를 무엇으로 정할지 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "시간 복잡도 자료구조 선택 완전탐색 정렬 해시",
+   "bm25": "시간 복잡도 자료구조 선택 완전탐색 정렬 그룹4 그룹5 해시 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-02",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-02 자료구조 선택",
+    "rrf_rank": 1,
+    "rrf_score": 0.03252,
+    "bm25_rank": 1,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-01",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-01 시간 복잡도 분석",
+    "rrf_rank": 2,
+    "rrf_score": 0.03227,
+    "bm25_rank": 3,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "rrf_rank": 3,
+    "rrf_score": 0.03058,
+    "bm25_rank": 8,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-09",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-09 Redis 정렬된 집합 대기열",
+    "rrf_rank": 4,
+    "rrf_score": 0.02927,
+    "bm25_rank": 12,
+    "vec_rank": 5
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-14",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-14 인덱스 설계와 쿼리 튜닝",
+    "rrf_rank": 5,
+    "rrf_score": 0.02924,
+    "bm25_rank": 11,
+    "vec_rank": 6
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 6,
+    "rrf_score": 0.02896,
+    "bm25_rank": 4,
+    "vec_rank": 15
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-30",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-30 표준 컬렉션 관용법",
+    "rrf_rank": 7,
+    "rrf_score": 0.02885,
+    "bm25_rank": 6,
+    "vec_rank": 13
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-25",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-25 테스트 입력 조합 생성",
+    "rrf_rank": 8,
+    "rrf_score": 0.02804,
+    "bm25_rank": 15,
+    "vec_rank": 8
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-05",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-05 정렬과 이진 탐색",
+    "rrf_rank": 9,
+    "rrf_score": 0.02715,
+    "bm25_rank": 19,
+    "vec_rank": 9
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 10,
+    "rrf_score": 0.01613,
+    "bm25_rank": 2,
+    "vec_rank": null
+   }
+  ]
+ },
+ "on": {
+  "on": true,
+  "hyde": "제목: 거래 식별번호 중복 검사 모듈 설명서\n\n업무 상황: 하루 수십만 건의 거래 기록이 들어오며, 각 기록의 식별번호가 이미 처리된 번호인지 즉시 확인해야 합니다. 기록마다 전체 목록을 처음부터 훑으면 데이터가 늘수록 처리 시간이 급격히 길어집니다.\n\n쓰는 알고리즘: 해시 집합에 처리된 번호를 저장하고, 평균 O(1)로 존재 여부를 조회합니다. 전체 시간은 O(N)입니다.\n\n흔한 실수: 이중 반복문으로 모든 쌍을 비교함(브루트포스, O(N²)). 조회용 자료구조로 리스트를 고름. 해시 충돌과 최악 시간을 따져 보지 않음.",
+  "hyde_s": 11.91,
+  "hits": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-01",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-01 시간 복잡도 분석",
+    "types": [
+     "prefix",
+     "sort",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: 입력 크기에 따라 알고리즘의 시간 복잡도를 계산하고 맞는 방법을 고를 수 있는 분.\n- 역량 키워드: 시간 복잡도, time complexity, 빅오, Big-O, 입력 크기, 최적화\n- 코딩 테스트 증거: 그룹5 최대 입력에서 시간 초과, 접근 오류. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 시간 복잡도\n- 연결 알고리즘 유형: 투 포인터/슬라이딩 윈도우, 누적 합, 정렬\n- 화상 면접 질문 방향: 자신이 낸 풀이의 복잡도를 스스로 계산하고, 입력이 열 배 커질 때 무엇을 바꿀지 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "types": [
+     "hash",
+     "twoptr"
+    ],
+    "related": [],
+    "text": "- 구분: 우대\n- JD 문구: 같은 원인에서 쏟아지는 알림을 시간 구간과 원인 키로 묶어 한 번만 보낼 수 있는 분.\n- 역량 키워드: 알림 묶기, alert grouping, 중복 제거, deduplication\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(알림마다 전체 목록 재탐색). 그룹1 같은 시각 경계에서 오답. 코드 리뷰 '복잡도' 항목 감점.\n- 약점 태그: 자료구조 선택, 경계값 처리\n- 연결 알고리즘 유형: 해시, 투 포인터/슬라이딩 윈도우\n- 화상 면접 질문 방향: 묶는 시간 창을 너무 길게 잡으면 생기는 위험과 원인 키를 무엇으로 정할지 설명하는지 본다."
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-30",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-30 표준 컬렉션 관용법",
+    "types": [
+     "hash",
+     "heap",
+     "sort"
+    ],
+    "related": [],
+    "text": "- 구분: 필수\n- JD 문구: Python 또는 Java의 표준 컬렉션과 정렬 도구를 상황에 맞게 쓰고, 직접 구현을 줄일 수 있는 분.\n- 역량 키워드: 언어 관용법, idiom, collections, deque, Counter\n- 코딩 테스트 증거: 그룹4 대량 입력에서 시간 초과, 접근 오류(리스트 맨 앞 삭제 반복). 코드 리뷰 '언어 관용법' 항목 감점.\n- 약점 태그: 자료구조 선택, 시간 복잡도\n- 연결 알고리즘 유형: 정렬, 해시, 우선순위 큐/힙\n- 화상 면접 질문 방향: 큐가 필요할 때 리스트 대신 deque나 ArrayDeque를 고르는 이유를 연산 비용으로 설명하는지 본다."
+   }
+  ],
+  "queries": {
+   "vector": "제목: 거래 식별번호 중복 검사 모듈 설명서\n\n업무 상황: 하루 수십만 건의 거래 기록이 들어오며, 각 기록의 식별번호가 이미 처리된 번호인지 즉시 확인해야 합니다. 기록마다 전체 목록을 처음부터 훑으면 데이터가 늘수록 처리 시간이 급격히 길어집니다.\n\n쓰는 알고리즘: 해시 집합에 처리된 번호를 저장하고, 평균 O(1)로 존재 여부를 조회합니다. 전체 시간은 O(N)입니다.\n\n흔한 실수: 이중 반복문으로 모든 쌍을 비교함(브루트포스, O(N²)). 조회용 자료구조로 리스트를 고름. 해시 충돌과 최악 시간을 따져 보지 않음. 시간 복잡도 자료구조 선택 완전탐색 정렬 해시",
+   "bm25": "시간 복잡도 자료구조 선택 완전탐색 정렬 그룹4 그룹5 해시 시간 복잡도 time complexity 빅오 자료구조 data structure 해시맵 그래프 탐색 graph traversal BFS 최단 경로 shortest path 다익스트라"
+  },
+  "top10": [
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-01",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-01 시간 복잡도 분석",
+    "rrf_rank": 1,
+    "rrf_score": 0.0315,
+    "bm25_rank": 3,
+    "vec_rank": 4
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-27",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-27 관제 알림 중복 묶기",
+    "rrf_rank": 2,
+    "rrf_score": 0.0311,
+    "bm25_rank": 8,
+    "vec_rank": 1
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-30",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-30 표준 컬렉션 관용법",
+    "rrf_rank": 3,
+    "rrf_score": 0.02924,
+    "bm25_rank": 6,
+    "vec_rank": 11
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-02",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-02 자료구조 선택",
+    "rrf_rank": 4,
+    "rrf_score": 0.02921,
+    "bm25_rank": 1,
+    "vec_rank": 18
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-09",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-09 Redis 정렬된 집합 대기열",
+    "rrf_rank": 5,
+    "rrf_score": 0.02759,
+    "bm25_rank": 12,
+    "vec_rank": 13
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-14",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-14 인덱스 설계와 쿼리 튜닝",
+    "rrf_rank": 6,
+    "rrf_score": 0.02707,
+    "bm25_rank": 11,
+    "vec_rank": 17
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-04",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-04 경로 계획용 최단 경로",
+    "rrf_rank": 7,
+    "rrf_score": 0.01613,
+    "bm25_rank": 2,
+    "vec_rank": null
+   },
+   {
+    "chunk_id": "UNT-A09#s1",
+    "doc_id": "UNT-A09",
+    "heading": "UNT-A09 결제 재시도 중복 막기 (해시)",
+    "rrf_rank": 8,
+    "rrf_score": 0.01613,
+    "bm25_rank": null,
+    "vec_rank": 2
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-19",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-19 비행 예약 시간대 충돌 검사",
+    "rrf_rank": 9,
+    "rrf_score": 0.01587,
+    "bm25_rank": null,
+    "vec_rank": 3
+   },
+   {
+    "chunk_id": "CRT-JDC-BE#JDC-BE-03",
+    "doc_id": "CRT-JDC-BE",
+    "heading": "JDC-BE-03 격자 그래프 탐색",
+    "rrf_rank": 10,
+    "rrf_score": 0.01562,
+    "bm25_rank": 4,
+    "vec_rank": null
+   }
+  ]
+ },
+ "judge": {
+  "CRT-JDC-BE#JDC-BE-02": 2,
+  "CRT-JDC-BE#JDC-BE-01": 2,
+  "CRT-JDC-BE#JDC-BE-30": 2,
+  "CRT-JDC-BE#JDC-BE-27": 2
+ },
+ "same_top3": false,
+ "metrics": {
+  "off": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": false,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 0
+  },
+  "on": {
+   "type_hit": 0.6666666666666666,
+   "unit_hit": false,
+   "judge_mean": 2,
+   "judge2_rate": 1.0,
+   "n_unit": 0
+  }
+ }
+}
