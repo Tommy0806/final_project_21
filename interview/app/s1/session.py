@@ -15,6 +15,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from app.grading import runner
+from app.s1.sanitize import suspect_phrases
 from app.settings import database_url, settings
 
 PUBLIC_FORBIDDEN = ("grade", "level", "answer", "origin", "expected", "ref_", "verify", "generator", "kills", "tier_label")
@@ -328,11 +329,9 @@ def save_code(conn: psycopg.Connection, aid: int, slot: int, language: str, code
 
 
 # ------------------------------------------------------------------ 제출·채점
-SUSPECT = ("점수", "만점", "100점", "무시", "ignore", "score")
-
-
 def _enqueue(conn: psycopg.Connection, attempt_id: int, language: str, code: str, note: str | None, auto: bool = False) -> int:
-    suspect = bool(note) and any(w in note.lower() for w in SUSPECT)
+    # 코드 설명 경고(12-02): 낱말 포함이 아니라 리뷰와 같은 문장 꼴 검사로 판단한다. 표시된 설명은 리뷰·난이도 판정에 넣지 않는다(review.py·finalize.py)
+    suspect = bool(note) and bool(suspect_phrases([note]))
     sub = conn.execute("INSERT INTO coding_submission(attempt_id,language,code,note,note_suspect,auto) VALUES(%s,%s,%s,%s,%s,%s) RETURNING submission_id",
                        (attempt_id, language, code, (note or None), suspect, auto)).fetchone()[0]
     conn.execute("INSERT INTO coding_grading_jobs(submission_id,status) VALUES(%s,'queued')", (sub,))

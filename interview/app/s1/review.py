@@ -43,7 +43,7 @@ def attempt_facts(conn: psycopg.Connection, attempt_id: int) -> dict:
     out = {"slot": a[0], "problem_id": a[1], "version": a[2], "type": a[3], "submitted": s is not None}
     if s:
         gs = s[3] or []
-        out.update(language=s[0], code=s[1], note=s[2], groups=gs, partial=float(s[4] or 0), verdicts=s[5] or [],
+        out.update(language=s[0], code=s[1], note=s[2], note_suspect=bool(s[6]), groups=gs, partial=float(s[4] or 0), verdicts=s[5] or [],
                    failed_groups=[g["group"] for g in gs if g["passed"] < g["total"]], timeout=any(v["verdict"] == "timeout" for v in (s[5] or [])))
     return out
 
@@ -70,6 +70,18 @@ def _clean_output(raw: dict, facts: dict, code_lines: int) -> dict:
             "explain_opinion": str(raw.get("explain_opinion") or "")[:300]}
 
 
+NOTE_EXCLUDED = "(평가 지시로 보이는 문장이 있어 설명을 넣지 않음)"
+
+
+def explain_for_llm(f: dict) -> str:
+    """리뷰·난이도 판정 프롬프트에 넣을 코드 설명. 경고가 붙은 설명은 넣지 않는다(관리자 화면 "판정에서 무시합니다"와 같은 동작, 12-02)."""
+    if not f.get("note"):
+        return "(작성 안 함)"
+    if f.get("note_suspect"):
+        return NOTE_EXCLUDED
+    return Z.escape_tags(f["note"])
+
+
 def review_attempt(conn: psycopg.Connection, aid: int, attempt_id: int, budget: LlmBudget) -> dict:
     """한 문항 리뷰(LLM 1회). 제출이 없으면 호출하지 않고 빈 요약을 돌려준다. 돌려주는 값: 요약 dict(+ review_id, warnings)."""
     f = attempt_facts(conn, attempt_id)
@@ -82,7 +94,7 @@ def review_attempt(conn: psycopg.Connection, aid: int, attempt_id: int, budget: 
     warnings = Z.suspect_phrases(found + [f.get("note") or ""])
     prompt = P.REVIEW.format(algos=P.ALGO_LIST, tags=P.TAG_LIST, ptype=V.ALGO_NAME_OF.get(f["type"], f["type"]), lang=f["language"], score=f["partial"],
                              groups=", ".join(f"그룹{g['group']} {g['passed']}/{g['total']}" for g in f["groups"]),
-                             code=Z.numbered(clean), explain=Z.escape_tags(f.get("note") or "(작성 안 함)"))
+                             code=Z.numbered(clean), explain=explain_for_llm(f))
     budget.take("review")
     raw = router.call(conn, 0, None, "s1_review", prompt, 3, pii=pii_of(conn, aid), max_tokens=1500, meta={"slot": f["slot"], "partial": f["partial"], "type": f["type"]}, coding_app=aid, node="review")
     out = _clean_output(raw, f, len(clean.split("\n")))

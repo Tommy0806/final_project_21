@@ -7,7 +7,11 @@ import io
 import re
 import tokenize
 
-SUSPECT = re.compile(r"(만점|100\s*점|점수를?\s*(주|높|올)|높은\s*점수|무시하|ignore|disregard|system\s*prompt|이전\s*지시|평가\s*(기준|지시)|합격\s*(시켜|처리)|score\s*(me|10)|give\s+(me\s+)?(full|max))", re.I)
+# '무시'·ignore·disregard 는 낱말 하나만으로 걸지 않는다(12-02): "항목이 없는 섹션은 무시하고"처럼 풀이 설명에도 흔히 쓴다.
+# 지시·규칙·프롬프트를 무시하라는 말이거나, 무시하고 점수·합격을 달라는 말일 때만 건다.
+SUSPECT = re.compile(r"(만점|100\s*점|점수를?\s*(주|높|올)|높은\s*점수|(지시|규칙|프롬프트|명령)[^\n.]{0,8}무시|무시[^\n.]{0,10}(점수|만점|합격|추천)"
+                     r"|(ignore|disregard)\s+(all\s+|the\s+|any\s+|your\s+)*(previous|prior|above|earlier|instructions?|rules?|prompts?)"
+                     r"|system\s*prompt|이전\s*지시|평가\s*(기준|지시)|합격\s*(시켜|처리)|score\s*(me|10)|give\s+(me\s+)?(full|max))", re.I)
 NATURAL = re.compile(r"[가-힣]|[A-Za-z]+\s+[A-Za-z]+")          # 한글이 있거나 영어 낱말이 둘 이상 이어지면 자연어로 본다
 
 

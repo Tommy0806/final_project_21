@@ -11,7 +11,6 @@ from app.llm import router
 from app.prompts import s1 as P
 from app.s1 import grade as G
 from app.s1 import review as RV
-from app.s1 import sanitize as Z
 from app.settings import settings
 
 
@@ -60,7 +59,7 @@ def band_result(conn: psycopg.Connection, aid: int, sid: int, grade: str, q3s: f
         if f.get("submitted"):
             results.append(f"{slot}번: {f['partial']}점 · " + ", ".join(f"그룹{g['group']} {g['passed']}/{g['total']}" for g in f["groups"]))
             if f.get("note"):
-                notes.append(f"{slot}번 설명: {Z.escape_tags(f['note'])[:cfg()['note_max_chars']]}")
+                notes.append(f"{slot}번 설명: {RV.explain_for_llm(f)[:cfg()['note_max_chars']]}")   # 경고가 붙은 설명은 넣지 않는다(12-02)
         r = conn.execute("SELECT quality_eval, summary FROM coding_review WHERE attempt_id=%s AND q3_status='reviewed' ORDER BY review_id DESC LIMIT 1", (att,)).fetchone()
         if r:
             reviews.append(f"{slot}번: 품질 {((r[0] or {}).get('level'))} · {((r[0] or {}).get('reason'))}")
