@@ -78,6 +78,12 @@ flowchart LR
 | **숫자는 설정 한 곳에** | 기준값 · 상한 · 간격 · 모델 이름은 `config/settings.yaml`에만 있고 코드에는 쓰지 않습니다 |
 | **쌓기만 한다** | 결정 · 보고서 · 순위 판은 덮어쓰지 않고 새 행을 더합니다. DB 트리거가 변경을 거부합니다 |
 
+## 시스템 구성 (System Architecture)
+
+![Head-on 시스템 구성도: 사용자, app, ai, infra](docs/images/system-architecture.png)
+
+사용자, 앱(app), AI(ai), 저장소(infra)로 나눠 **로컬 PC 한 대** 위에서 구성했습니다. DB와 Redis만 Docker Compose 컨테이너로 띄우고, 서버와 모델은 로컬 PC에서 직접 실행합니다.
+
 ## AI 구성 (AI Architecture)
 
 ```mermaid
