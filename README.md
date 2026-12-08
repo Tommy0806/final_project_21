@@ -44,15 +44,20 @@ Head-on은 이 세 가지를 한 번에 다루는 시스템입니다. 가상 회
 ## 채용 흐름 (Hiring Flow)
 
 ```mermaid
-flowchart LR
-    D["D<br/>문서 편입 · 공고 초안"] --> P(["사람<br/>공고 게시"])
-    P --> A["지원<br/>이력서 PDF"]
-    A --> S0["S0<br/>1차 서류"]
-    S0 --> H1(["사람<br/>1차 합격 선택"])
-    H1 --> S1["S1<br/>코딩 테스트 3문항"]
-    S1 --> S2["S2<br/>AI 화상 면접 10문항"]
-    S2 --> S3["S3<br/>종합 보고서 · 순위"]
-    S3 --> H2(["사람<br/>최종 선발"])
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        D["D<br/>문서 편입 · 공고 초안"] --> P(["사람<br/>공고 게시"]) --> A["지원<br/>이력서 PDF"] --> S0["S0<br/>1차 서류"] --> H1(["사람<br/>1차 합격 선택"])
+    end
+    subgraph R2[" "]
+        direction LR
+        S1["S1<br/>코딩 테스트 3문항"] --> S2["S2<br/>AI 화상 면접 10문항"] --> S3["S3<br/>종합 보고서 · 순위"] --> H2(["사람<br/>최종 선발"])
+        H2 ~~~ X[" "]
+    end
+    R1 -->|"1차 합격 선택 이후"| R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
+    style X fill:none,stroke:none
 ```
 
 | 단계 | 하는 일 |
