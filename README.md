@@ -80,7 +80,7 @@ flowchart LR
 
 ## 시스템 구성 (System Architecture)
 
-![Head-on 시스템 구성도: 사용자, app, ai, infra](docs/images/system-architecture.png)
+![Head-on 시스템 구성도: 사용자, app, ai, infra](docs/images/system-architecture-v2.png)
 
 사용자, 앱(app), AI(ai), 저장소(infra)로 나눠 **로컬 PC 한 대** 위에서 구성했습니다. DB와 Redis만 Docker Compose 컨테이너로 띄우고, 서버와 모델은 로컬 PC에서 직접 실행합니다.
 
