@@ -2,9 +2,6 @@
 
 # Head-on
 
-### Humans decide. Code changes state. LLMs write.
-### 판단은 사람이, 상태 변경은 코드가, 글은 LLM이.
-
 **An AI-assisted hiring system: AI prepares everything from job posting to resume screening, coding test, video interview and final report, and the hiring manager makes every final call.**
 <br>
 공고 게시부터 서류 · 코딩 · 화상 면접 · 종합 보고서까지 AI가 준비하고, 합격 결정은 채용담당자가 내리는 AI 채용 보조 시스템
